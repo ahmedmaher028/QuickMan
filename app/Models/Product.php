@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ProductBadge;
+use App\Traits\Filterable;
+use App\Traits\HasActiveScope;
+use App\Traits\HasSlug;
+use App\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable([
+    'category_id',
+    'brand_id',
+    'name',
+    'slug',
+    'sku',
+    'barcode',
+    'short_description',
+    'description',
+    'price',
+    'compare_at_price',
+    'cost_price',
+    'unit_label',
+    'stock_quantity',
+    'low_stock_threshold',
+    'weight_grams',
+    'image_path',
+    'badge',
+    'nutrition_info',
+    'storage_instructions',
+    'origin',
+    'rating_avg',
+    'reviews_count',
+    'views_count',
+    'sales_count',
+    'is_featured',
+    'is_flash_deal',
+    'flash_ends_at',
+    'is_active',
+])]
+class Product extends Model
+{
+    use Filterable, HasActiveScope, HasFactory, HasSlug, LogsActivity, SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'price' => 'decimal:2',
+            'compare_at_price' => 'decimal:2',
+            'cost_price' => 'decimal:2',
+            'stock_quantity' => 'integer',
+            'low_stock_threshold' => 'integer',
+            'weight_grams' => 'integer',
+            'badge' => ProductBadge::class,
+            'nutrition_info' => 'array',
+            'rating_avg' => 'decimal:2',
+            'reviews_count' => 'integer',
+            'views_count' => 'integer',
+            'sales_count' => 'integer',
+            'is_featured' => 'boolean',
+            'is_flash_deal' => 'boolean',
+            'flash_ends_at' => 'datetime',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class)->latest();
+    }
+
+    public function approvedReviews(): HasMany
+    {
+        return $this->reviews()->where('is_approved', true);
+    }
+
+    public function bundles(): BelongsToMany
+    {
+        return $this->belongsToMany(Bundle::class)->withPivot('quantity');
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function isInStock(): bool
+    {
+        return $this->stock_quantity > 0;
+    }
+
+    public function isLowStock(): bool
+    {
+        return $this->stock_quantity > 0 && $this->stock_quantity <= $this->low_stock_threshold;
+    }
+
+    public function isOnSale(): bool
+    {
+        return $this->compare_at_price !== null && (float) $this->compare_at_price > (float) $this->price;
+    }
+
+    protected function discountPercentage(): Attribute
+    {
+        return Attribute::get(fn () => discount_percent((float) $this->price, $this->compare_at_price ? (float) $this->compare_at_price : null));
+    }
+
+    protected function profitMargin(): Attribute
+    {
+        return Attribute::get(function (): ?float {
+            if ($this->cost_price === null || (float) $this->price <= 0) {
+                return null;
+            }
+
+            return round((((float) $this->price - (float) $this->cost_price) / (float) $this->price) * 100, 1);
+        });
+    }
+
+    public function scopeInStock(Builder $query): Builder
+    {
+        return $query->where('stock_quantity', '>', 0);
+    }
+
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->whereColumn('stock_quantity', '<=', 'low_stock_threshold')
+            ->where('stock_quantity', '>', 0);
+    }
+
+    public function scopeOutOfStock(Builder $query): Builder
+    {
+        return $query->where('stock_quantity', '<=', 0);
+    }
+
+    public function scopeFeatured(Builder $query): Builder
+    {
+        return $query->where('is_featured', true);
+    }
+
+    public function scopeFlashDeals(Builder $query): Builder
+    {
+        return $query->where('is_flash_deal', true)
+            ->where(fn (Builder $q) => $q->whereNull('flash_ends_at')->orWhere('flash_ends_at', '>', now()));
+    }
+
+    public function scopeOnSale(Builder $query): Builder
+    {
+        return $query->whereNotNull('compare_at_price')
+            ->whereColumn('compare_at_price', '>', 'price');
+    }
+
+    protected function filterBySearch(Builder $query, string $value): void
+    {
+        $query->where(function (Builder $q) use ($value): void {
+            $q->where('name', 'like', "%{$value}%")
+                ->orWhere('short_description', 'like', "%{$value}%")
+                ->orWhere('sku', 'like', "%{$value}%")
+                ->orWhere('origin', 'like', "%{$value}%");
+        });
+    }
+
+    protected function filterByCategory(Builder $query, string $value): void
+    {
+        $query->whereHas('category', fn (Builder $q) => $q->where('slug', $value)->orWhere('id', $value));
+    }
+
+    protected function filterByBrand(Builder $query, string $value): void
+    {
+        $query->whereHas('brand', fn (Builder $q) => $q->where('slug', $value)->orWhere('id', $value));
+    }
+
+    protected function filterByBadge(Builder $query, string $value): void
+    {
+        $query->where('badge', $value);
+    }
+
+    protected function filterByMinPrice(Builder $query, float|string $value): void
+    {
+        $query->where('price', '>=', (float) $value);
+    }
+
+    protected function filterByMaxPrice(Builder $query, float|string $value): void
+    {
+        $query->where('price', '<=', (float) $value);
+    }
+
+    protected function filterByInStock(Builder $query, bool|string $value): void
+    {
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+            $query->inStock();
+        }
+    }
+
+    protected function filterByOnSale(Builder $query, bool|string $value): void
+    {
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+            $query->onSale();
+        }
+    }
+
+    protected function filterByStockState(Builder $query, string $value): void
+    {
+        match ($value) {
+            'low' => $query->lowStock(),
+            'out' => $query->outOfStock(),
+            'in' => $query->inStock(),
+            default => null,
+        };
+    }
+
+    protected function filterBySort(Builder $query, string $value): void
+    {
+        match ($value) {
+            'price_asc' => $query->orderBy('price'),
+            'price_desc' => $query->orderByDesc('price'),
+            'newest' => $query->latest(),
+            'rating' => $query->orderByDesc('rating_avg')->orderByDesc('reviews_count'),
+            'bestsellers' => $query->orderByDesc('sales_count'),
+            default => $query->orderByDesc('is_featured')->orderByDesc('sales_count'),
+        };
+    }
+}
