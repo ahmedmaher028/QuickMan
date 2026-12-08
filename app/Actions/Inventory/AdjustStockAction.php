@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Actions\Inventory;
+
+use App\Events\LowStockDetected;
+use App\Exceptions\InsufficientStockException;
+use App\Models\Product;
+
+class AdjustStockAction
+{
+    public function decrement(Product $product, int $quantity): Product
+    {
+        if ($product->stock_quantity < $quantity) {
+            throw new InsufficientStockException($product->name, $quantity, $product->stock_quantity);
+        }
+
+        $product->decrement('stock_quantity', $quantity);
+        $product->increment('sales_count', $quantity);
+        $product->refresh();
+
+        if ($product->stock_quantity <= $product->low_stock_threshold) {
+            LowStockDetected::dispatch($product);
+        }
+
+        return $product;
+    }
+
+    public function restock(Product $product, int $quantity, ?string $note = null): Product
+    {
+        $product->increment('stock_quantity', max(0, $quantity));
+        $product->refresh();
+        $product->recordActivity('stock_adjusted', "Restocked {$product->name} (+{$quantity})", [
+            'new_stock' => $product->stock_quantity,
+            'note' => $note,
+        ]);
+
+        return $product;
+    }
+
+    public function setExact(Product $product, int $quantity, ?string $note = null): Product
+    {
+        $previous = $product->stock_quantity;
+        $product->update(['stock_quantity' => max(0, $quantity)]);
+        $product->recordActivity('stock_adjusted', "Updated stock for {$product->name} ({$previous} → {$quantity})", [
+            'previous' => $previous,
+            'new_stock' => $product->stock_quantity,
+            'note' => $note,
+        ]);
+
+        return $product;
+    }
+}
