@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Actions\Orders\CancelOrderAction;
+use App\Actions\Orders\TransitionOrderStatusAction;
+use App\Enums\OrderStatus;
+use App\Enums\UserRole;
+use App\Exceptions\InvalidOrderTransitionException;
+use App\Exports\OrdersCsvExport;
+use App\Http\Controllers\Controller;
+use App\Models\DeliveryZone;
+use App\Models\Order;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class OrderController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $orders = Order::query()
+            ->with(['user', 'deliveryZone', 'rider'])
+            ->filter($request->only(['search', 'status', 'delivery_type', 'payment_status', 'zone']))
+            ->latest()
+            ->paginate((int) config('quickman.pagination.admin_default', 15))
+            ->withQueryString();
+
+        $zones = DeliveryZone::query()->orderBy('name')->get();
+        $statuses = OrderStatus::cases();
+
+        return view('admin.orders.index', compact('orders', 'zones', 'statuses'));
+    }
+
+    public function show(Order $order): View
+    {
+        $order->load(['user', 'rider', 'deliveryZone', 'deliverySlot', 'items', 'statusHistories.changedBy', 'coupon']);
+        $riders = User::query()->where('role', UserRole::Rider->value)->where('is_active', true)->orderBy('name')->get();
+
+        return view('admin.orders.show', compact('order', 'riders'));
+    }
+
+    public function updateStatus(Request $request, Order $order, TransitionOrderStatusAction $transition, CancelOrderAction $cancelOrder): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::enum(OrderStatus::class)],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $next = OrderStatus::from($validated['status']);
+
+        try {
+            if ($next === OrderStatus::Cancelled) {
+                $cancelOrder->execute($order, $request->user(), $validated['note'] ?? 'Cancelled by admin');
+            } else {
+                $transition->execute($order, $next, $request->user(), $validated['note'] ?? null);
+            }
+        } catch (InvalidOrderTransitionException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Order {$order->order_number} updated to {$next->label()}.");
+    }
+
+    public function assignRider(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'rider_id' => ['required', 'exists:users,id'],
+        ]);
+
+        $rider = User::query()->findOrFail($validated['rider_id']);
+        $order->update(['rider_id' => $rider->id]);
+        $order->recordActivity('rider_assigned', "Assigned rider {$rider->name} to {$order->order_number}");
+
+        return back()->with('success', "Assigned {$rider->name} to order {$order->order_number}.");
+    }
+
+    public function export(OrdersCsvExport $export): StreamedResponse
+    {
+        return $export->download();
+    }
+}

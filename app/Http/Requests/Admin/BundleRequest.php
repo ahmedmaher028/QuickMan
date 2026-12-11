@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class BundleRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->isAdmin();
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:160'],
+            'tagline' => ['nullable', 'string', 'max:220'],
+            'description' => ['nullable', 'string'],
+            'price' => ['required', 'numeric', 'min:1'],
+            'compare_at_price' => ['nullable', 'numeric', 'gt:price'],
+            'accent_color' => ['nullable', 'string', 'max:20'],
+            'servings' => ['required', 'integer', 'min:1', 'max:50'],
+            'product_ids' => ['required', 'array', 'min:2'],
+            'product_ids.*' => ['integer', 'exists:products,id'],
+            'is_featured' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ];
+    }
+}
