@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\HasActiveScope;
+use App\Traits\HasSlug;
+use App\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'name',
+    'slug',
+    'city',
+    'hub_name',
+    'hub_code',
+    'delivery_fee',
+    'min_order_amount',
+    'free_delivery_threshold',
+    'eta_minutes',
+    'latitude',
+    'longitude',
+    'coverage_notes',
+    'is_active',
+])]
+class DeliveryZone extends Model
+{
+    use HasActiveScope, HasSlug, LogsActivity;
+
+    protected function casts(): array
+    {
+        return [
+            'delivery_fee' => 'decimal:2',
+            'min_order_amount' => 'decimal:2',
+            'free_delivery_threshold' => 'decimal:2',
+            'eta_minutes' => 'integer',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function deliverySlots(): HasMany
+    {
+        return $this->hasMany(DeliverySlot::class);
+    }
+
+    public function availableSlots(): HasMany
+    {
+        return $this->deliverySlots()
+            ->where('is_active', true)
+            ->whereDate('slot_date', '>=', today())
+            ->whereColumn('reserved_count', '<', 'capacity')
+            ->orderBy('slot_date')
+            ->orderBy('starts_at');
+    }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(Address::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    protected function etaLabel(): Attribute
+    {
+        return Attribute::get(fn () => delivery_eta_label((int) $this->eta_minutes));
+    }
+}

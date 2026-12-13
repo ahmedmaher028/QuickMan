@@ -1,58 +1,168 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+   ____        _      _    __  __
+  / __ \ _   _(_) ___| | _|  \/  | __ _ _ __
+ | |  | | | | | |/ __| |/ / |\/| |/ _` | '_ \
+ | |__| | |_| | | (__|   <| |  | | (_| | | | |
+  \___\_\\__,_|_|\___|_|\_\_|  |_|\__,_|_| |_|
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### ⚡ **Your neighborhood, delivered at lightning speed.**
 
-## Contributing
+A full-stack **quick-commerce grocery & bakery platform** inspired by Breadfast's rapid fulfillment model — engineered with a **distinctive QuickMan identity**, **Laravel 13**, **Blade**, clean **Action/Service/DTO architecture**, a **comprehensive Admin Command Center**, **versioned REST API v1**, and **170+ atomic Git Flow commits**.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+![Laravel](https://img.shields.io/badge/Laravel-13.49-FF6B2B?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3+-0F172A?style=for-the-badge&logo=php&logoColor=white)
+![Blade](https://img.shields.io/badge/Frontend-Blade%20%2B%20Custom%20CSS-0D9488?style=for-the-badge)
+![Git Flow](https://img.shields.io/badge/Git%20Flow-170%2B%20Commits-FFB020?style=for-the-badge&logo=git&logoColor=0F172A)
+![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)
 
-## Code of Conduct
+</div>
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 🎨 Unique Brand Identity
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+QuickMan steps away from generic grocery templates with a warm, high-energy editorial identity:
 
-## License
+| Token | Hex | Role |
+|---|---|---|
+| **Midnight Slate** | `#0F172A` | Primary ink, dark navigation, admin sidebar & QuickWallet card |
+| **Tangerine Blaze** | `#FF6B2B` | Primary CTAs, QuickDrops flash badges & lightning logo mark |
+| **Saffron Gold** | `#FFB020` | Ratings, QuickPass perks, cart counters & highlights |
+| **Teal Fresh** | `#0D9488` | QuickNow 20–30 min ETA badges, cashback & stock indicators |
+| **Warm Cream** | `#FAF7F2` | Artisan market canvas (never sterile flat white) |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Signature Product Concepts
+- **⚡ QuickNow** — Instant 20–30 min delivery from chilled neighborhood **QuickHub** dark stores
+- **🌅 QuickDawn** — Scheduled next-morning delivery slots (5:00 AM – 1:00 PM) with live capacity tracking
+- **💳 QuickPass & QuickWallet** — Membership tier (4% cashback vs 1.5% standard), loyalty points & transactional wallet ledger
+- **🔥 QuickDrops** — Flash deals with live JavaScript countdown timers
+- **🥗 Chef-Curated Bundles** — One-click themed boxes (Cairo Morning Ritual, High-Protein Work Week, Friday Grill Night, Farm Harvest Box)
+- **📍 8 Egyptian QuickHubs** — Maadi, Zamalek, New Cairo, Heliopolis, Dokki & Mohandessin, Sheikh Zayed, Smouha (Alexandria), and Mansoura Central
+
+---
+
+## 🏗️ Architecture & Laravel Best Practices
+
+Built with pragmatic, real-world patterns practiced by **2+ year Laravel engineers** (no bloated abstractions — pure clean domain boundaries):
+
+```mermaid
+flowchart LR
+    HTTP["Web / API v1 Request"] --> MW["Middleware\n(SecurityHeaders · ActiveAccount · Admin)"]
+    MW --> FR["FormRequest\n(Validation + Custom Rules)"]
+    FR --> CTRL["Thin Controller"]
+    CTRL --> ACT["Action / Service Layer\n(PlaceOrder · CartService · CheckoutCalculator)"]
+    ACT --> PAY["PaymentGatewayManager\n(Strategy: COD · Wallet · Card)"]
+    ACT --> MOD["Eloquent Models\n(PHP 8.3 Attributes · Scopes · Enums)"]
+    ACT --> EVT["Domain Events\n(OrderPlaced · StatusChanged · LowStock)"]
+    EVT --> LST["Listeners & Notifications\n(Mail + Database · Cashback · Restock)"]
+    MOD --> OBS["Observers\n(Cache Invalidation · Rating Sync)"]
+    ACT --> AUD["ActivityLog Audit Trail"]
+```
+
+### Real-World Laravel Features Showcased
+
+| Feature | Implementation in QuickMan |
+|---|---|
+| **Laravel 13 Attributes** | `#[Fillable]` & `#[Hidden]` across all 25 Eloquent models |
+| **Backed PHP 8.3 Enums** | 10 domain enums (`OrderStatus` state machine, `DeliveryType`, `PaymentMethod`, `UserRole`, `ProductBadge`, etc.) |
+| **Readonly DTOs** | `CartItemData`, `CheckoutData`, `OrderSummaryData`, `ProductFilterData`, `AddressData` |
+| **Single-Responsibility Actions** | `PlaceOrderAction`, `TransitionOrderStatusAction`, `CancelOrderAction`, `ReorderAction`, `CreditWalletAction`, `DebitWalletAction`, `ApplyCouponAction`, `AdjustStockAction` |
+| **Strategy Pattern (Contracts)** | `PaymentGatewayInterface` with `CashOnDeliveryGateway`, `WalletPaymentGateway` & `CardMockGateway` |
+| **DB Transactions & Row Locking** | Atomic `lockForUpdate()` wallet debits/credits & QuickDawn slot capacity reservation |
+| **Events, Listeners & Notifications** | Order confirmation (Mail + Database), cashback & loyalty points payout, stock restoration on cancel, low-stock staff alerts |
+| **Eloquent Observers** | `ProductObserver`, `CategoryObserver`, `ReviewObserver` (auto cache invalidation & product rating recalculation) |
+| **Queued Jobs** | `WarmCatalogCacheJob`, `ProcessOrderInvoiceJob` |
+| **Custom Artisan Commands + Scheduler** | `quickman:check-low-stock`, `quickman:prune-abandoned-carts`, `quickman:generate-delivery-slots`, `quickman:warm-cache` in `routes/console.php` |
+| **Authorization (Policies & Gates)** | `OrderPolicy`, `AddressPolicy`, `SupportTicketPolicy` + RBAC `Role` / `Permission` matrix & Gates |
+| **Custom Middleware** | `EnsureUserIsAdmin`, `EnsureAccountIsActive`, `SecurityHeaders` |
+| **Custom Validation Rules** | `ValidEgyptianPhone`, `SufficientStock` |
+| **Custom Domain Exceptions** | `InsufficientStockException`, `InvalidCouponException`, `EmptyCartException`, `InvalidOrderTransitionException`, `ZoneUnavailableException`, `InsufficientWalletBalanceException` |
+| **Reusable Traits** | `HasSlug`, `HasActiveScope`, `LogsActivity`, `Filterable` |
+| **View Composers** | `ViewComposerServiceProvider` injects cached categories, active QuickHubs & live cart count |
+| **Streamed CSV Exports** | Chunked memory-safe `OrdersCsvExport` & `ProductsCsvExport` |
+| **Versioned REST API v1** | `/api/v1/*` with Eloquent API Resources (`ProductResource`, `CategoryResource`) |
+| **Global Autoloaded Helpers** | `format_egp()`, `setting()`, `active_route()`, `quickman_initials()`, `discount_percent()`, `delivery_eta_label()` |
+
+---
+
+## 🛠️ Comprehensive Admin Command Center (`/admin`)
+
+A full operations back-office built with a dedicated dark-slate sidebar UI:
+
+- **Operations Overview Dashboard** — Revenue KPIs, 14-day interactive revenue bar chart, order pipeline breakdown, top moving SKUs, low-stock alert panel & live audit trail
+- **Orders & Dispatch Console** — Search/filter by hub or status, state-machine guarded transitions, QuickMan rider assignment, full timeline history & CSV export
+- **Products & Inventory** — Full CRUD, image upload, inline stock updates, low/out-of-stock filters, one-click visibility toggle & CSV export
+- **Categories, Brands & Chef Bundles** — Hierarchical categories, local artisan brand tags & multi-product bundle builder
+- **Customers & QuickWallet** — Lifetime spend analytics, QuickPass grant/revoke, account suspension & transactional wallet credit/debit ledger
+- **Coupons & Campaign Banners** — Percentage/fixed/free-delivery promo engine & live hero/promo storefront banners
+- **QuickHub Zones & Slots** — Dark-store coverage toggles + one-click **4-day QuickDawn slot generator**
+- **Reviews Moderation** — Approve/hide/delete customer reviews with automatic product rating recalculation
+- **Support Tickets Desk** — Multi-message threaded customer help desk with priority & resolution states
+- **Staff, Riders & RBAC Matrix** — Role assignments backed by granular permissions
+- **System Audit Logs** — Full searchable history of creations, updates, deletions, rider assignments & stock adjustments
+- **Store Settings & Cache Controls** — Grouped runtime configuration + one-click flush & warm cache
+
+---
+
+## 🚀 Getting Started
+
+```bash
+# 1. Install PHP dependencies
+composer install
+
+# 2. Configure environment & database
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite   # or configure MySQL/PostgreSQL in .env
+
+# 3. Migrate & seed the rich QuickMan demo dataset
+php artisan migrate --seed
+
+# 4. Link storage (for product image uploads)
+php artisan storage:link
+
+# 5. Launch local server
+php artisan serve
+```
+
+> **Note:** No Node.js / npm build step is required — QuickMan ships with a crisp custom CSS design system (`public/assets/css/`) and lightweight vanilla JS (`public/assets/js/quickman.js`) ready out of the box.
+
+### Demo Credentials (password: `password`)
+| Role | Email | Access |
+|---|---|---|
+| **Super Admin** | `admin@quickman.eg` | Full Admin Command Center + Storefront |
+| **Operations Manager** | `ops@quickman.eg` | Orders, Inventory, Hubs & Dispatch |
+| **Support Agent** | `support@quickman.eg` | Tickets, Reviews & Customer Lookup |
+| **Customer (QuickPass)** | `customer@quickman.eg` | Storefront, Wallet (`EGP 380`), Orders |
+
+### Useful Artisan Commands
+```bash
+php artisan quickman:generate-delivery-slots --days=4
+php artisan quickman:check-low-stock --notify
+php artisan quickman:prune-abandoned-carts --days=7
+php artisan quickman:warm-cache
+php artisan test
+```
+
+---
+
+## 🌐 API v1 Quick Reference
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/health` | Service status & version heartbeat |
+| `GET` | `/api/v1/categories` | Active departments with product counts |
+| `GET` | `/api/v1/products` | Filterable catalog (`?q=&category=&sort=&on_sale=1`) |
+| `GET` | `/api/v1/products/{slug}` | Single product resource payload |
+| `GET` | `/api/v1/zones` | Active QuickHub delivery zones & ETAs |
+
+---
+
+## 🌿 Git Flow & Commit History
+
+QuickMan was developed using **Git Flow** with feature branches (`chore/*`, `feature/*`, `test/*`, `docs/*`) merged cleanly into `develop` via `--no-ff`, tagged on `main` as `v1.0.0`, following **Conventional Commits** (`feat`, `fix`, `chore`, `style`, `test`, `docs`, `refactor`).
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`CHANGELOG.md`](CHANGELOG.md) for deep technical notes.

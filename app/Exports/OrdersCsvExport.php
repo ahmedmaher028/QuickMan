@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\Order;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class OrdersCsvExport
+{
+    public function download(): StreamedResponse
+    {
+        $filename = 'quickman-orders-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function (): void {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Order #', 'Customer', 'Email', 'Zone', 'Delivery Type', 'Status', 'Payment', 'Total (EGP)', 'Placed At']);
+
+            Order::query()->with(['user', 'deliveryZone'])->latest()->chunk(200, function ($orders) use ($handle): void {
+                foreach ($orders as $order) {
+                    fputcsv($handle, [
+                        $order->order_number,
+                        $order->user?->name,
+                        $order->user?->email,
+                        $order->deliveryZone?->name,
+                        $order->delivery_type?->label(),
+                        $order->status?->label(),
+                        $order->payment_status?->label(),
+                        number_format((float) $order->total, 2, '.', ''),
+                        $order->created_at?->toDateTimeString(),
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+}
