@@ -79,6 +79,28 @@ if (! function_exists('discount_percent')) {
     }
 }
 
+if (! function_exists('product_image_url')) {
+    /**
+     * Build a public URL for seeded catalog images or uploaded media.
+     */
+    function product_image_url(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        if (str_starts_with($path, 'assets/')) {
+            return asset($path);
+        }
+
+        return asset('storage/'.$path);
+    }
+}
+
 if (! function_exists('delivery_eta_label')) {
     /**
      * Format an ETA minute count into a concise storefront label.
