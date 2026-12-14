@@ -56,8 +56,8 @@ class AnalyticsService
             ->selectRaw('DATE(created_at) as day, SUM(total) as revenue, COUNT(*) as orders_count')
             ->where('created_at', '>=', now()->subDays($days - 1)->startOfDay())
             ->whereNotIn('status', [OrderStatus::Cancelled->value, OrderStatus::Refunded->value])
-            ->groupBy('day')
-            ->orderBy('day')
+            ->groupByRaw('DATE(created_at)')
+            ->orderByRaw('DATE(created_at)')
             ->get()
             ->keyBy('day');
 

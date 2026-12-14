@@ -14,8 +14,9 @@ A full-stack **quick-commerce grocery & bakery platform** inspired by Breadfast'
 
 ![Laravel](https://img.shields.io/badge/Laravel-13.49-FF6B2B?style=for-the-badge&logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.3+-0F172A?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![Blade](https://img.shields.io/badge/Frontend-Blade%20%2B%20Custom%20CSS-0D9488?style=for-the-badge)
-![Git Flow](https://img.shields.io/badge/Git%20Flow-170%2B%20Commits-FFB020?style=for-the-badge&logo=git&logoColor=0F172A)
+![Git Flow](https://img.shields.io/badge/Git%20Flow-180%2B%20Commits-FFB020?style=for-the-badge&logo=git&logoColor=0F172A)
 ![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)
 
 </div>
@@ -113,12 +114,12 @@ A full operations back-office built with a dedicated dark-slate sidebar UI:
 # 1. Install PHP dependencies
 composer install
 
-# 2. Configure environment & database
+# 2. Configure environment & MySQL database
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite   # or configure MySQL/PostgreSQL in .env
+mysql -u root -p < database/mysql-init.sql   # creates `quickman` & `quickman_testing` (utf8mb4)
 
-# 3. Migrate & seed the rich QuickMan demo dataset
+# 3. Migrate & seed the rich QuickMan demo dataset into MySQL
 php artisan migrate --seed
 
 # 4. Link storage (for product image uploads)
