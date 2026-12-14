@@ -138,6 +138,7 @@ class CatalogSeeder extends Seeder
                     'stock_quantity' => $p['stock'],
                     'low_stock_threshold' => 10,
                     'weight_grams' => rand(180, 1100),
+                    'image_path' => 'assets/products/'.$slug.'.jpg',
                     'badge' => $p['badge'],
                     'nutrition_info' => [
                         'Calories' => rand(85, 340).' kcal',
