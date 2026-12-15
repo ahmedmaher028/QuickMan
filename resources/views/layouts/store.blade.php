@@ -4,40 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'QuickMan — Your Neighborhood, Delivered at Lightning Speed')</title>
+    <title>@yield('title', 'QuickMan — Fresh Groceries Delivered')</title>
+    <meta name="description" content="@yield('meta_description', setting('store_tagline', 'Fresh groceries and everyday essentials from your neighborhood.'))">
     <link rel="stylesheet" href="{{ asset('assets/css/quickman.css') }}">
 </head>
 <body>
     @if(setting('announcement_bar_enabled', true))
-        <div class="qm-announcement">
-            ⚡ {!! e(setting('announcement_bar_text', 'Use code QUICK50 for EGP 50 off your first basket · Free delivery over EGP 450!')) !!}
+        <div class="announcement">
+            {{ setting('announcement_bar_text', 'Free delivery on orders over EGP 450 · Use QUICK50 for EGP 50 off your first order') }}
         </div>
     @endif
 
-    <header class="qm-header">
+    <header class="site-header">
         <div class="container">
-            <div class="qm-header-inner">
-                <a href="{{ route('home') }}" class="qm-logo">
-                    <span class="qm-logo-mark">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-                    </span>
-                    <span>Quick<span class="accent">Man</span></span>
+            <div class="header-inner">
+                <a href="{{ route('home') }}" class="brand" aria-label="QuickMan home">
+                    <span class="brand-mark"><x-icon name="leaf" :size="21" /></span>
+                    <span>Quick<em>Man</em></span>
                 </a>
 
-                <form action="{{ route('shop.index') }}" method="GET" class="qm-search">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search sourdough, avocados, espresso, pharmacy...">
+                <form action="{{ route('shop.index') }}" method="GET" class="header-search" role="search">
+                    <x-icon name="search" :size="18" />
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Search groceries, coffee, bakery..." aria-label="Search products">
                 </form>
 
-                <div class="qm-nav-actions">
+                <div class="header-actions">
                     @if(isset($activeZones) && $activeZones->isNotEmpty())
-                        <form action="{{ route('cart.zone.set') }}" method="POST" class="qm-zone-select">
+                        <form action="{{ route('cart.zone.set') }}" method="POST" class="zone-switcher">
                             @csrf
-                            <span>Hub:</span>
-                            <select name="delivery_zone_id" onchange="this.form.submit()" aria-label="Select delivery zone">
+                            <x-icon name="map-pin" :size="16" />
+                            <select name="delivery_zone_id" onchange="this.form.submit()" aria-label="Choose delivery area">
                                 @foreach($activeZones as $zone)
-                                    <option value="{{ $zone->id }}" @selected($currentCart?->delivery_zone_id === $zone->id)>
-                                        {{ $zone->name }} ({{ $zone->eta_minutes }}m)
+                                    <option value="{{ $zone->id }}" @selected(($currentCart?->delivery_zone_id ?? session('quickman_delivery_zone_id')) === $zone->id)>
+                                        {{ $zone->name }} · {{ $zone->eta_label }}
                                     </option>
                                 @endforeach
                             </select>
@@ -46,97 +45,156 @@
 
                     @auth
                         @if(auth()->user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="btn btn-outline btn-sm">Admin</a>
+                            <a href="{{ route('admin.dashboard') }}" class="header-link">
+                                <x-icon name="grid" :size="18" />
+                                <span>Admin</span>
+                            </a>
                         @endif
-                        <a href="{{ route('account.index') }}" class="btn btn-outline btn-sm">{{ auth()->user()->name }}</a>
+                        <a href="{{ route('account.index') }}" class="header-link">
+                            <x-icon name="user" :size="18" />
+                            <span>{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</span>
+                        </a>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Sign in</a>
+                        <a href="{{ route('login') }}" class="header-link">
+                            <x-icon name="user" :size="18" />
+                            <span>Sign in</span>
+                        </a>
                     @endauth
 
-                    <a href="{{ route('cart.index') }}" class="cart-pill">
-                        <span>Basket</span>
-                        <span class="cart-badge">{{ $cartCount ?? 0 }}</span>
+                    <a href="{{ route('cart.index') }}" class="cart-button" aria-label="Open basket">
+                        <x-icon name="bag" :size="18" />
+                        <span class="cart-label">Basket</span>
+                        <span class="cart-count">{{ $cartCount ?? 0 }}</span>
                     </a>
+
+                    <button type="button" class="mobile-toggle" data-drawer-open aria-label="Open menu">
+                        <x-icon name="menu" />
+                    </button>
                 </div>
             </div>
 
-            <nav class="qm-nav-strip" aria-label="Primary categories">
-                <a href="{{ route('home') }}" class="qm-nav-link {{ active_route('home') }}">Home</a>
-                <a href="{{ route('shop.index') }}" class="qm-nav-link {{ active_route('shop.index') }}">All Market</a>
-                <a href="{{ route('deals.index') }}" class="qm-nav-link highlight {{ active_route('deals.index') }}">🔥 QuickDrops</a>
-                <a href="{{ route('bundles.index') }}" class="qm-nav-link {{ active_route('bundles.index') }}">Bundles</a>
-                @foreach($navCategories ?? [] as $navCat)
-                    <a href="{{ route('categories.show', $navCat) }}" class="qm-nav-link {{ request()->route('category')?->id === $navCat->id ? 'is-active' : '' }}">
-                        {{ $navCat->name }}
-                    </a>
-                @endforeach
+            <nav class="category-nav" aria-label="Shop navigation">
+                <div class="category-nav-inner">
+                    <a href="{{ route('home') }}" class="nav-link {{ active_route('home') }}">Home</a>
+                    <a href="{{ route('shop.index') }}" class="nav-link {{ active_route('shop.index') }}">All groceries</a>
+                    <a href="{{ route('deals.index') }}" class="nav-link is-deal {{ active_route('deals.index') }}">Weekly deals</a>
+                    <a href="{{ route('bundles.index') }}" class="nav-link {{ active_route('bundles.index') }}">Bundles</a>
+                    @foreach($navCategories ?? [] as $navCat)
+                        <a href="{{ route('categories.show', $navCat) }}" class="nav-link {{ request()->route('category')?->id === $navCat->id ? 'is-active' : '' }}">
+                            {{ $navCat->name }}
+                        </a>
+                    @endforeach
+                </div>
             </nav>
         </div>
     </header>
 
-    <main class="container">
-        @if(session('success'))
-            <div class="qm-alert qm-alert-success" data-autodismiss>
-                <span>✓ {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:inherit;">×</button>
+    <div class="mobile-drawer" data-drawer>
+        <div class="drawer-panel">
+            <div class="drawer-head">
+                <span class="brand">
+                    <span class="brand-mark"><x-icon name="leaf" :size="19" /></span>
+                    <span>Quick<em>Man</em></span>
+                </span>
+                <button type="button" class="btn btn-outline btn-icon" data-drawer-close aria-label="Close menu">
+                    <x-icon name="close" :size="18" />
+                </button>
             </div>
-        @endif
+            <nav class="drawer-links" aria-label="Mobile navigation">
+                <a href="{{ route('home') }}">Home</a>
+                <a href="{{ route('shop.index') }}">All groceries</a>
+                <a href="{{ route('deals.index') }}">Weekly deals</a>
+                <a href="{{ route('bundles.index') }}">Bundles</a>
+                @foreach($navCategories ?? [] as $navCat)
+                    <a href="{{ route('categories.show', $navCat) }}">{{ $navCat->name }}</a>
+                @endforeach
+            </nav>
+            <div class="drawer-actions">
+                @auth
+                    <a href="{{ route('account.index') }}" class="btn btn-outline btn-block">My account</a>
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline btn-block">Admin dashboard</a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-outline btn-block">Sign in</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-block">Create account</a>
+                @endauth
+            </div>
+        </div>
+    </div>
 
-        @if(session('error'))
-            <div class="qm-alert qm-alert-error" data-autodismiss>
-                <span>! {{ session('error') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:inherit;">×</button>
+    <main class="container page-wrap">
+        @if(session('success') || session('error') || $errors->any())
+            <div class="flash-stack">
+                @if(session('success'))
+                    <div class="alert alert-success" data-autodismiss role="status">
+                        <span>{{ session('success') }}</span>
+                        <button type="button" class="alert-close" data-dismiss aria-label="Dismiss message"><x-icon name="close" :size="16" /></button>
+                    </div>
+                @endif
+                @if(session('error'))
+                    <div class="alert alert-error" data-autodismiss role="alert">
+                        <span>{{ session('error') }}</span>
+                        <button type="button" class="alert-close" data-dismiss aria-label="Dismiss message"><x-icon name="close" :size="16" /></button>
+                    </div>
+                @endif
+                @if($errors->any())
+                    <div class="alert alert-error" role="alert">
+                        <span>Please check the highlighted fields and try again.</span>
+                        <button type="button" class="alert-close" data-dismiss aria-label="Dismiss message"><x-icon name="close" :size="16" /></button>
+                    </div>
+                @endif
             </div>
         @endif
 
         @yield('content')
     </main>
 
-    <footer class="qm-footer">
+    <footer class="site-footer">
         <div class="container">
-            <div class="qm-footer-grid">
-                <div>
-                    <div class="qm-logo" style="color:#fff;margin-bottom:12px;">
-                        <span class="qm-logo-mark">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-                        </span>
-                        <span>Quick<span class="accent">Man</span></span>
-                    </div>
-                    <p style="font-size:14px;color:#94A3B8;max-width:340px;">
-                        Fresh neighborhood bakery, farm produce, barista coffee, chef meals, and daily essentials — dispatched from hyperlocal QuickHubs across Cairo, Giza, Alexandria, and Mansoura.
-                    </p>
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="{{ route('home') }}" class="brand">
+                        <span class="brand-mark"><x-icon name="leaf" :size="20" /></span>
+                        <span style="color:#fff">Quick<em style="color:#f5c577">Man</em></span>
+                    </a>
+                    <p>Your neighborhood grocery store, with fresh bakery, produce, coffee and everyday essentials delivered from local hubs.</p>
                 </div>
 
-                <div>
-                    <h4>Explore</h4>
-                    <a href="{{ route('shop.index') }}">All Products</a>
-                    <a href="{{ route('deals.index') }}">QuickDrops Deals</a>
-                    <a href="{{ route('bundles.index') }}">Chef Bundles</a>
-                    <a href="{{ route('cart.index') }}">Your Basket</a>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <a href="{{ route('shop.index') }}">All groceries</a>
+                    <a href="{{ route('deals.index') }}">Weekly deals</a>
+                    <a href="{{ route('bundles.index') }}">Bundles</a>
+                    <a href="{{ route('cart.index') }}">Your basket</a>
                 </div>
 
-                <div>
+                <div class="footer-col">
                     <h4>Account</h4>
-                    <a href="{{ route('account.index') }}">My QuickPass & Wallet</a>
-                    <a href="{{ route('orders.index') }}">Order Tracking</a>
-                    <a href="{{ route('login') }}">Sign In</a>
-                    <a href="{{ route('register') }}">Create Account</a>
+                    @auth
+                        <a href="{{ route('account.index') }}">Account overview</a>
+                        <a href="{{ route('orders.index') }}">Your orders</a>
+                    @else
+                        <a href="{{ route('login') }}">Sign in</a>
+                        <a href="{{ route('register') }}">Create account</a>
+                    @endauth
+                    <a href="{{ route('account.index') }}#support">Customer support</a>
                 </div>
 
-                <div>
-                    <h4>QuickDawn Morning Drops</h4>
-                    <p style="font-size:13.5px;color:#94A3B8;margin:0 0 12px;">Get weekly flash drop codes and new QuickHub announcements.</p>
-                    <form action="{{ route('newsletter.subscribe') }}" method="POST" style="display:flex;gap:8px;">
+                <div class="footer-col footer-newsletter">
+                    <h4>Weekly offers</h4>
+                    <p>New deals and seasonal picks, sent once a week.</p>
+                    <form action="{{ route('newsletter.subscribe') }}" method="POST" class="newsletter-form">
                         @csrf
-                        <input type="email" name="email" required placeholder="you@domain.com" class="form-control" style="background:#1E293B;border-color:#334155;color:#fff;">
-                        <button type="submit" class="btn btn-primary btn-sm">Join</button>
+                        <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address">
+                        <button type="submit">Join</button>
                     </form>
                 </div>
             </div>
 
-            <div class="qm-footer-bottom">
-                <span>© {{ date('Y') }} QuickMan Market. Crafted with Laravel 13 &amp; Blade.</span>
-                <span>Support: {{ setting('support_phone', '+20 100 555 0199') }} · {{ setting('support_email', 'hello@quickman.eg') }}</span>
+            <div class="footer-bottom">
+                <span>© {{ date('Y') }} QuickMan. All rights reserved.</span>
+                <span>{{ setting('support_phone', '+20 100 555 0199') }} · {{ setting('support_email', 'hello@quickman.eg') }}</span>
             </div>
         </div>
     </footer>
