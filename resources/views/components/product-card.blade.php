@@ -1,62 +1,63 @@
 @props(['product'])
+
 @php
-    $emojiMap = [
-        'quick-bakery' => '🥐',
-        'farm-produce' => '🥑',
-        'dairy-eggs' => '🥛',
-        'roastery-coffee' => '☕',
-        'quick-kitchen' => '🥗',
-        'meat-poultry' => '🥩',
-        'pantry-staples' => '🫒',
-        'snacks-drinks' => '🧃',
-        'home-cleaning' => '🫧',
-        'quickrx-care' => '💊',
-    ];
-    $icon = $emojiMap[$product->category?->slug] ?? '🛍️';
+    $imageUrl = product_image_url($product->image_path);
     $discount = $product->discount_percentage;
+    $categorySlug = $product->category?->slug;
 @endphp
-<article class="prod-card">
-    <a href="{{ route('products.show', $product) }}" class="prod-media" style="background: linear-gradient(145deg, {{ ($product->category?->color_hex ?? '#FF6B2B').'14' }} 0%, #FAF7F2 100%);">
-        @if($product->image_path)
-            <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}">
+
+<article class="product-card">
+    <a href="{{ route('products.show', $product) }}" class="product-media" aria-label="{{ $product->name }}">
+        @if($imageUrl)
+            <img src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy">
         @else
-            <span aria-hidden="true">{{ $icon }}</span>
+            <span class="fallback"><x-icon name="bag" :size="34" /></span>
         @endif
 
         @if($product->badge)
-            <span class="badge badge-{{ $product->badge->color() }} badge-top">{{ $product->badge->label() }}</span>
+            <span class="badge badge-{{ $product->badge->color() }} product-badge">{{ $product->badge->label() }}</span>
         @endif
 
         @if($discount)
-            <span class="discount-pill">-{{ $discount }}%</span>
+            <span class="product-discount">-{{ $discount }}%</span>
+        @endif
+
+        @if($product->is_flash_deal && $product->flash_ends_at)
+            <span class="product-timer" data-countdown="{{ $product->flash_ends_at->toIso8601String() }}">Ending soon</span>
         @endif
     </a>
 
-    <div class="prod-body">
-        <div class="prod-meta">{{ $product->category?->name ?? 'Market' }}</div>
-        <a href="{{ route('products.show', $product) }}" class="prod-title">{{ $product->name }}</a>
-        <div class="prod-unit">
-            {{ $product->unit_label }}
+    <div class="product-body">
+        <div class="product-meta">
+            <span>{{ $product->category?->name ?? 'Market' }}</span>
             @if($product->reviews_count > 0)
-                · <strong style="color:#D97706;">★ {{ number_format((float) $product->rating_avg, 1) }}</strong>
+                <span class="product-rating">
+                    <x-icon name="star" :size="12" />
+                    {{ number_format((float) $product->rating_avg, 1) }}
+                </span>
             @endif
         </div>
 
-        <div class="prod-footer">
+        <a href="{{ route('products.show', $product) }}" class="product-title">{{ $product->name }}</a>
+        <span class="product-unit">{{ $product->unit_label }}</span>
+
+        <div class="product-footer">
             <div>
-                <span class="prod-price">{{ format_egp($product->price, false) }}</span>
-                @if($product->compare_at_price)
-                    <span class="prod-compare">{{ format_egp($product->compare_at_price, false) }}</span>
+                <span class="product-price">{{ format_egp($product->price, false) }}</span>
+                @if($product->isOnSale())
+                    <span class="product-compare">{{ format_egp($product->compare_at_price, false) }}</span>
                 @endif
             </div>
 
             @if($product->isInStock())
                 <form method="POST" action="{{ route('cart.add', $product) }}">
                     @csrf
-                    <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+                    <button type="submit" class="add-button" aria-label="Add {{ $product->name }} to basket">
+                        <x-icon name="plus" :size="17" />
+                    </button>
                 </form>
             @else
-                <span class="badge badge-slate">Sold Out</span>
+                <span class="sold-out-label">Sold out</span>
             @endif
         </div>
     </div>

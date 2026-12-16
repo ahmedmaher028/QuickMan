@@ -1,102 +1,153 @@
 @extends('layouts.store')
-@section('title', 'QuickMan — Fresh Neighborhood Market & 25-Min Delivery')
+@section('title', 'QuickMan — Fresh Groceries & Bakery Delivered')
 
 @section('content')
     @php
-        $catEmoji = [
-            'quick-bakery' => '🥐', 'farm-produce' => '🥑', 'dairy-eggs' => '🥛',
-            'roastery-coffee' => '☕', 'quick-kitchen' => '🥗', 'meat-poultry' => '🥩',
-            'pantry-staples' => '🫒', 'snacks-drinks' => '🧃', 'home-cleaning' => '🫧',
-            'quickrx-care' => '💊',
+        $categoryIcons = [
+            'quick-bakery' => 'croissant',
+            'farm-produce' => 'leaf',
+            'dairy-eggs' => 'milk',
+            'roastery-coffee' => 'coffee',
+            'quick-kitchen' => 'chef-hat',
+            'meat-poultry' => 'drumstick',
+            'pantry-staples' => 'jar',
+            'snacks-drinks' => 'cup-soda',
+            'home-cleaning' => 'sparkles',
+            'quickrx-care' => 'heart-pulse',
+        ];
+        $heroImages = [
+            asset('assets/products/country-sourdough-boule.jpg'),
+            asset('assets/products/ismailia-sweet-strawberries.jpg'),
+            asset('assets/products/ethiopian-yirgacheffe-beans.jpg'),
         ];
     @endphp
 
-    {{-- Hero Banner --}}
-    <section class="qm-hero" style="background: {{ $heroBanner->bg_gradient ?? 'linear-gradient(130deg, #0F172A 0%, #1E293B 58%, #FF6B2B 145%)' }};">
-        <div style="position:relative;z-index:1;">
-            <span class="qm-hero-badge">⚡ {{ $heroBanner->badge_text ?? 'QUICKNOW · 25 MIN AVG' }}</span>
-            <h1>{{ $heroBanner->title ?? 'Warm bakery & farm groceries at your door in 25 minutes.' }}</h1>
-            <p>{{ $heroBanner->subtitle ?? 'Order instantly with QuickNow or reserve your exact morning window with QuickDawn starting at 5:00 AM.' }}</p>
-            <div class="qm-hero-actions">
-                <a href="{{ url($heroBanner->cta_url ?? '/shop') }}" class="btn btn-primary btn-lg">{{ $heroBanner->cta_label ?? 'Explore Fresh Market' }}</a>
-                <a href="{{ route('deals.index') }}" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.28);">View QuickDrops</a>
-            </div>
-        </div>
+    <section class="hero">
+        <div class="hero-content">
+            @if($heroBanner?->badge_text)
+                <span class="hero-eyebrow"><x-icon name="truck" :size="14" /> {{ $heroBanner->badge_text }}</span>
+            @endif
+            <h1 class="hero-title">{{ $heroBanner?->title ?? 'Fresh groceries and bakery, delivered in about 25 minutes.' }}</h1>
+            <p class="hero-text">{{ $heroBanner?->subtitle ?? 'Shop local produce, small-batch coffee, and everyday essentials from the hub nearest you.' }}</p>
 
-        <div class="qm-hero-stats">
-            <div class="qm-hero-card">
-                <div class="num">25m</div>
-                <div class="lbl">Avg. QuickNow ETA</div>
-            </div>
-            <div class="qm-hero-card">
-                <div class="num">5 AM</div>
-                <div class="lbl">First QuickDawn Slot</div>
-            </div>
-            <div class="qm-hero-card">
-                <div class="num">4%</div>
-                <div class="lbl">QuickPass Cashback</div>
-            </div>
-            <div class="qm-hero-card">
-                <div class="num">{{ $zones->count() }}</div>
-                <div class="lbl">Active QuickHubs</div>
-            </div>
-        </div>
-    </section>
-
-    {{-- Dual Delivery Modes --}}
-    <section class="grid-2" style="margin-bottom:36px;">
-        <div class="qm-card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;border-left:5px solid var(--qm-teal);">
-            <div>
-                <span class="badge badge-teal">⚡ QuickNow</span>
-                <h3 style="margin:8px 0 4px;font-size:19px;">Instant Doorstep Drop</h3>
-                <p style="margin:0;color:var(--qm-muted);font-size:14px;">Dispatched live from your nearest chilled QuickHub dark store in 20–30 minutes, 24/7.</p>
-            </div>
-            <a href="{{ route('shop.index') }}" class="btn btn-teal btn-sm">Shop Now</a>
-        </div>
-        <div class="qm-card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;border-left:5px solid var(--qm-accent);">
-            <div>
-                <span class="badge badge-orange">🌅 QuickDawn</span>
-                <h3 style="margin:8px 0 4px;font-size:19px;">Scheduled Morning Delivery</h3>
-                <p style="margin:0;color:var(--qm-muted);font-size:14px;">Reserve a 5 AM–1 PM window so warm sourdough &amp; espresso greet you at sunrise.</p>
-            </div>
-            <a href="{{ route('bundles.index') }}" class="btn btn-primary btn-sm">Morning Boxes</a>
-        </div>
-    </section>
-
-    {{-- Categories --}}
-    <section class="qm-section">
-        <div class="qm-section-head">
-            <div>
-                <h2>Shop by Department</h2>
-                <p>Curated aisles built for daily living, fresh cooking, and late-night cravings.</p>
-            </div>
-            <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">All Categories →</a>
-        </div>
-
-        <div class="grid-cats">
-            @foreach($featuredCategories as $category)
-                <a href="{{ route('categories.show', $category) }}" class="cat-card">
-                    <div class="cat-icon-box" style="background:{{ $category->color_hex }}1A;">
-                        <span>{{ $catEmoji[$category->slug] ?? '🛍️' }}</span>
-                    </div>
-                    <h3>{{ $category->name }}</h3>
-                    <span>{{ $category->products_count }} items</span>
+            <div class="hero-actions">
+                <a href="{{ url($heroBanner?->cta_url ?? '/shop') }}" class="btn btn-primary btn-lg">
+                    {{ $heroBanner?->cta_label ?? 'Start shopping' }}
+                    <x-icon name="arrow-right" :size="17" />
                 </a>
-            @endforeach
+                <a href="{{ route('deals.index') }}" class="btn btn-outline btn-lg">This week's deals</a>
+            </div>
+
+            <div class="hero-points">
+                <span><x-icon name="check" :size="15" /> Same-day delivery</span>
+                <span><x-icon name="check" :size="15" /> Morning slots from 5 AM</span>
+                <span><x-icon name="check" :size="15" /> Free delivery over EGP 450</span>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-photo hero-photo-main"><img src="{{ $heroImages[0] }}" alt=""></div>
+            <div class="hero-photo hero-photo-small"><img src="{{ $heroImages[1] }}" alt=""></div>
+            <div class="hero-photo hero-photo-top"><img src="{{ $heroImages[2] }}" alt=""></div>
+            <div class="hero-float-card">
+                <x-icon name="clock" :size="22" />
+                <div>
+                    <strong>25–35 min average</strong>
+                    <span>From {{ $zones->count() }} neighborhood hubs</span>
+                </div>
+            </div>
         </div>
     </section>
 
-    {{-- Flash Deals / QuickDrops --}}
-    @if($flashDeals->isNotEmpty())
-        <section class="qm-section">
-            <div class="qm-section-head">
-                <div>
-                    <h2>🔥 QuickDrops Flash Deals</h2>
-                    <p>Limited-batch markdowns pulled fresh from QuickMan Oven &amp; partner growers.</p>
-                </div>
-                <a href="{{ route('deals.index') }}" class="btn btn-primary btn-sm">See All Deals →</a>
+    <section class="trust-strip" aria-label="Why shop with QuickMan">
+        <div class="trust-item">
+            <span class="trust-icon"><x-icon name="truck" :size="19" /></span>
+            <div><strong>Fast local delivery</strong><span>Dispatched from your nearest hub</span></div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon"><x-icon name="leaf" :size="19" /></span>
+            <div><strong>Fresh every morning</strong><span>Bakery and produce restocked daily</span></div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon"><x-icon name="credit-card" :size="19" /></span>
+            <div><strong>Flexible payment</strong><span>Cash, card or QuickWallet</span></div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon"><x-icon name="shield" :size="19" /></span>
+            <div><strong>Easy issue resolution</strong><span>Support tickets answered in-app</span></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Delivery options</span>
+                <h2>Shop your way</h2>
+                <p>Order for right now or book a morning window for fresh bread and coffee.</p>
             </div>
-            <div class="grid-products">
+        </div>
+
+        <div class="delivery-grid">
+            <div class="delivery-option">
+                <div class="delivery-option-left">
+                    <span class="delivery-option-icon green"><x-icon name="truck" :size="21" /></span>
+                    <div>
+                        <h3>QuickNow</h3>
+                        <p>Same-day delivery in about 20–35 minutes from the hub covering your address.</p>
+                    </div>
+                </div>
+                <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">Shop now</a>
+            </div>
+
+            <div class="delivery-option">
+                <div class="delivery-option-left">
+                    <span class="delivery-option-icon orange"><x-icon name="clock" :size="21" /></span>
+                    <div>
+                        <h3>QuickDawn</h3>
+                        <p>Reserve a scheduled morning slot between 5 AM and 1 PM. Perfect for breakfast boxes.</p>
+                    </div>
+                </div>
+                <a href="{{ route('bundles.index') }}" class="btn btn-outline btn-sm">Morning boxes</a>
+            </div>
+        </div>
+    </section>
+
+    @if($featuredCategories->isNotEmpty())
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Departments</span>
+                    <h2>Shop by category</h2>
+                </div>
+                <a href="{{ route('shop.index') }}" class="link-arrow">All groceries <x-icon name="arrow-right" :size="15" /></a>
+            </div>
+
+            <div class="category-grid">
+                @foreach($featuredCategories as $category)
+                    <a href="{{ route('categories.show', $category) }}" class="category-tile">
+                        <span class="cat-icon" style="background: {{ $category->color_hex ? $category->color_hex.'1a' : '#eaf4ee' }}; color: {{ $category->color_hex ?: '#1f6f50' }};">
+                            <x-icon :name="$categoryIcons[$category->slug] ?? 'bag'" :size="23" />
+                        </span>
+                        <h3>{{ $category->name }}</h3>
+                        <span>{{ $category->products_count }} {{ Str::plural('item', $category->products_count) }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if($flashDeals->isNotEmpty())
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Weekly deals</span>
+                    <h2>Fresh markdowns before they sell out</h2>
+                    <p>Limited batches from our bakery, roastery and partner growers.</p>
+                </div>
+                <a href="{{ route('deals.index') }}" class="link-arrow">All deals <x-icon name="arrow-right" :size="15" /></a>
+            </div>
+
+            <div class="product-grid">
                 @foreach($flashDeals as $product)
                     <x-product-card :product="$product" />
                 @endforeach
@@ -104,105 +155,88 @@
         </section>
     @endif
 
-    {{-- Promo Banners --}}
     @if($promoBanners->isNotEmpty())
-        <section class="grid-2 qm-section">
-            @foreach($promoBanners as $banner)
-                <div class="promo-card" style="background: {{ $banner->bg_gradient }};">
-                    <div>
-                        @if($banner->badge_text)
-                            <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;margin-bottom:10px;">{{ $banner->badge_text }}</span>
-                        @endif
-                        <h3>{{ $banner->title }}</h3>
-                        <p>{{ $banner->subtitle }}</p>
-                    </div>
-                    <div>
-                        <a href="{{ url($banner->cta_url) }}" class="btn btn-outline btn-sm" style="background:#fff;border:none;">{{ $banner->cta_label }} →</a>
-                    </div>
-                </div>
-            @endforeach
-        </section>
-    @endif
-
-    {{-- Featured Essentials --}}
-    <section class="qm-section">
-        <div class="qm-section-head">
-            <div>
-                <h2>Neighborhood Favorites</h2>
-                <p>Most-reordered picks across Cairo, Giza, Alexandria, and Mansoura.</p>
-            </div>
-            <a href="{{ route('shop.index', ['sort' => 'rating']) }}" class="btn btn-outline btn-sm">Top Rated →</a>
-        </div>
-        <div class="grid-products">
-            @foreach($featuredProducts as $product)
-                <x-product-card :product="$product" />
-            @endforeach
-        </div>
-    </section>
-
-    {{-- Chef-Curated Bundles --}}
-    @if($bundles->isNotEmpty())
-        <section class="qm-section">
-            <div class="qm-section-head">
-                <div>
-                    <h2>Chef-Curated Bundles</h2>
-                    <p>One-tap boxes designed to save time and up to 18% versus buying separately.</p>
-                </div>
-                <a href="{{ route('bundles.index') }}" class="btn btn-outline btn-sm">All Bundles →</a>
-            </div>
-            <div class="grid-bundles">
-                @foreach($bundles as $bundle)
-                    <div class="bundle-card">
-                        <div class="bundle-head" style="background: {{ $bundle->accent_color }};">
-                            <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:8px;">
-                                Serves {{ $bundle->servings }}
-                                @if($bundle->discount_percentage) · Save {{ $bundle->discount_percentage }}% @endif
-                            </span>
-                            <h3 style="font-size:20px;">{{ $bundle->name }}</h3>
-                            <p style="margin:6px 0 0;font-size:13px;opacity:0.9;">{{ $bundle->tagline }}</p>
+        <section class="section">
+            <div class="promo-grid">
+                @foreach($promoBanners as $banner)
+                    <article class="promo-card" style="background: {{ $banner->bg_gradient ?: 'linear-gradient(125deg, #7C2D12 0%, #C2410C 62%, #EA7A3C 100%)' }};">
+                        <div>
+                            @if($banner->badge_text)
+                                <span class="badge badge-solid">{{ $banner->badge_text }}</span>
+                            @endif
+                            <h3 style="margin-top: 10px;">{{ $banner->title }}</h3>
+                            <p>{{ $banner->subtitle }}</p>
                         </div>
-                        <div class="bundle-body">
-                            <ul class="bundle-items">
-                                @foreach($bundle->products->take(4) as $item)
-                                    <li>✓ {{ $item->pivot->quantity }}× {{ $item->name }}</li>
-                                @endforeach
-                            </ul>
-                            <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:10px;">
-                                <div>
-                                    <strong style="font-size:20px;">{{ format_egp($bundle->price, false) }}</strong>
-                                    @if($bundle->compare_at_price)
-                                        <span style="font-size:12.5px;color:var(--qm-muted);text-decoration:line-through;display:block;">{{ format_egp($bundle->compare_at_price, false) }}</span>
-                                    @endif
-                                </div>
-                                <form method="POST" action="{{ route('cart.add-bundle', $bundle) }}">
-                                    @csrf
-                                    <button type="submit" class="btn btn-dark btn-sm">Add Box</button>
-                                </form>
+                        @if($banner->cta_label)
+                            <div>
+                                <a href="{{ url($banner->cta_url ?? '/shop') }}" class="btn btn-light btn-sm">
+                                    {{ $banner->cta_label }}
+                                    <x-icon name="arrow-right" :size="15" />
+                                </a>
                             </div>
-                        </div>
-                    </div>
+                        @endif
+                    </article>
                 @endforeach
             </div>
         </section>
     @endif
 
-    {{-- Coverage Hubs --}}
-    <section class="qm-section qm-card">
-        <div class="qm-section-head" style="margin-bottom:14px;">
+    @if($featuredProducts->isNotEmpty())
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Popular right now</span>
+                    <h2>Neighborhood favorites</h2>
+                    <p>Most-reordered picks across our delivery areas.</p>
+                </div>
+                <a href="{{ route('shop.index', ['sort' => 'rating']) }}" class="link-arrow">Top rated <x-icon name="arrow-right" :size="15" /></a>
+            </div>
+
+            <div class="product-grid">
+                @foreach($featuredProducts as $product)
+                    <x-product-card :product="$product" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if($bundles->isNotEmpty())
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Curated boxes</span>
+                    <h2>Bundle your week and save</h2>
+                    <p>Curated boxes for breakfast, meal prep and family dinners, ready in one tap.</p>
+                </div>
+                <a href="{{ route('bundles.index') }}" class="link-arrow">All bundles <x-icon name="arrow-right" :size="15" /></a>
+            </div>
+
+            <div class="bundle-grid">
+                @foreach($bundles as $bundle)
+                    <x-bundle-card :bundle="$bundle" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <section class="section">
+        <div class="section-head">
             <div>
-                <h2>Active QuickHub Dark Stores</h2>
-                <p>Chilled micro-fulfillment hubs powering rapid neighborhood delivery.</p>
+                <span class="eyebrow">Coverage</span>
+                <h2>Delivery areas</h2>
+                <p>Each neighborhood is served by its own hub with chilled storage and local riders.</p>
             </div>
         </div>
-        <div class="grid-products" style="grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));">
+
+        <div class="zone-grid">
             @foreach($zones as $zone)
-                <div style="padding:14px;border:1px solid var(--qm-border);border-radius:14px;background:var(--qm-cream);">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <strong>{{ $zone->name }}</strong>
-                        <span class="badge badge-teal">{{ $zone->eta_minutes }}m</span>
+                <div class="zone-card">
+                    <div class="zone-card-top">
+                        <h3>{{ $zone->name }}</h3>
+                        <span class="badge badge-teal">{{ $zone->eta_minutes }} min</span>
                     </div>
-                    <div style="font-size:12.5px;color:var(--qm-muted);margin-top:4px;">{{ $zone->city }} · {{ $zone->hub_name }}</div>
-                    <div style="font-size:12px;margin-top:6px;color:var(--qm-ink-soft);">Free delivery over {{ format_egp($zone->free_delivery_threshold, false) }}</div>
+                    <p>{{ $zone->city }} · {{ $zone->hub_name }}</p>
+                    <span class="zone-note">Free delivery over {{ format_egp($zone->free_delivery_threshold, false) }} · Delivery {{ format_egp($zone->delivery_fee, false) }}</span>
                 </div>
             @endforeach
         </div>

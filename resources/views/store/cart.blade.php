@@ -2,99 +2,164 @@
 @section('title', 'Your Basket — QuickMan')
 
 @section('content')
-    <div style="padding-top:26px;">
-        <h1 style="font-size:32px;font-weight:800;margin-bottom:18px;">Your QuickMan Basket</h1>
+    <div class="page-head">
+        <div>
+            <h1>Your basket</h1>
+            <p>{{ $cart->itemCount() }} {{ Str::plural('item', $cart->itemCount()) }} ready to check out</p>
+        </div>
+        <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">
+            <x-icon name="arrow-right" :size="15" style="transform: rotate(180deg);" /> Continue shopping
+        </a>
+    </div>
 
-        @if($cart->isEmpty())
-            <div class="qm-card" style="text-align:center;padding:56px 24px;">
-                <div style="font-size:54px;margin-bottom:12px;">🛒</div>
-                <h2>Your basket is currently empty</h2>
-                <p style="color:var(--qm-muted);margin:8px 0 22px;">Fill it with warm croissants, farm produce, and barista espresso in seconds.</p>
-                <a href="{{ route('shop.index') }}" class="btn btn-primary btn-lg">Start Shopping</a>
-            </div>
-        @else
-            <div class="grid-2" style="grid-template-columns:1.45fr 0.75fr;align-items:start;">
-                <div class="qm-card table-wrap">
-                    <table class="qm-table">
-                        <thead>
-                            <tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach($cart->items as $item)
-                                <tr>
-                                    <td>
-                                        <a href="{{ route('products.show', $item->product) }}" style="font-weight:700;">{{ $item->product?->name }}</a>
-                                        <div style="font-size:12px;color:var(--qm-muted);">{{ $item->product?->unit_label }}</div>
-                                    </td>
-                                    <td>{{ format_egp($item->effectivePrice()) }}</td>
-                                    <td>
-                                        <form method="POST" action="{{ route('cart.update', $item) }}" style="display:flex;gap:6px;">
-                                            @csrf @method('PATCH')
-                                            <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ $item->product?->stock_quantity ?? 25 }}" class="form-control" style="width:72px;padding:6px 8px;">
-                                            <button type="submit" class="btn btn-outline btn-sm">Set</button>
-                                        </form>
-                                    </td>
-                                    <td><strong>{{ format_egp($item->lineTotal()) }}</strong></td>
-                                    <td>
-                                        <form method="POST" action="{{ route('cart.remove', $item) }}">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm">×</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+    @if($cart->isEmpty())
+        <div class="panel empty-state">
+            <div class="empty-icon"><x-icon name="bag" :size="28" /></div>
+            <h2>Your basket is empty</h2>
+            <p>Add fresh bakery, produce and pantry staples from your nearest hub to get started.</p>
+            <a href="{{ route('shop.index') }}" class="btn btn-primary btn-lg">Browse groceries</a>
+        </div>
+    @else
+        <div class="two-col">
+            <section class="panel cart-card">
+                <div class="cart-list">
+                    @foreach($cart->items as $item)
+                        @php
+                            $product = $item->product;
+                            $imageUrl = product_image_url($product?->image_path);
+                        @endphp
+                        <article class="cart-item">
+                            <a href="{{ $product ? route('products.show', $product) : '#' }}" class="cart-thumb">
+                                @if($imageUrl)
+                                    <img src="{{ $imageUrl }}" alt="{{ $product?->name }}">
+                                @else
+                                    <x-icon name="bag" :size="26" />
+                                @endif
+                            </a>
 
-                <aside class="qm-card">
-                    <h3 style="font-size:19px;margin-bottom:14px;">Order Summary</h3>
+                            <div class="cart-info">
+                                <h3><a href="{{ $product ? route('products.show', $product) : '#' }}">{{ $product?->name ?? 'Unavailable product' }}</a></h3>
+                                <p>{{ $product?->unit_label }} · {{ format_egp($item->effectivePrice()) }} each</p>
 
-                    <form method="POST" action="{{ route('cart.coupon.apply') }}" style="display:flex;gap:8px;margin-bottom:14px;">
-                        @csrf
-                        <input type="text" name="coupon_code" value="{{ $coupon?->code }}" class="form-control" placeholder="Coupon (e.g. QUICK50)">
-                        <button type="submit" class="btn btn-dark btn-sm">Apply</button>
-                    </form>
+                                <div class="cart-item-controls">
+                                    <form method="POST" action="{{ route('cart.update', $item) }}" class="cart-qty-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <label class="visually-hidden" for="qty-{{ $item->id }}">Quantity for {{ $product?->name }}</label>
+                                        <input id="qty-{{ $item->id }}" type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ min($product?->stock_quantity ?? 25, 25) }}" class="form-control">
+                                        <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                                    </form>
 
-                    @if($coupon)
-                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;background:var(--qm-teal-soft);color:var(--qm-teal);padding:8px 12px;border-radius:10px;margin-bottom:12px;">
-                            <span><strong>{{ $coupon->code }}</strong> applied</span>
-                            <form method="POST" action="{{ route('cart.coupon.remove') }}">
-                                @csrf @method('DELETE')
-                                <button type="submit" style="border:none;background:none;color:inherit;font-weight:700;cursor:pointer;">Remove</button>
-                            </form>
-                        </div>
-                    @endif
+                                    <form method="POST" action="{{ route('cart.remove', $item) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--qm-rose);">
+                                            <x-icon name="trash" :size="14" /> Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
 
-                    <div style="font-size:14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--qm-border);padding-top:12px;">
-                        <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><strong>{{ format_egp($summary->subtotal) }}</strong></div>
-                        @if($summary->discountAmount > 0)
-                            <div style="display:flex;justify-content:space-between;color:var(--qm-teal);"><span>Discount</span><strong>-{{ format_egp($summary->discountAmount) }}</strong></div>
-                        @endif
-                        <div style="display:flex;justify-content:space-between;">
-                            <span>Delivery</span>
-                            <strong>{{ $summary->deliveryFee == 0 ? 'FREE' : format_egp($summary->deliveryFee) }}</strong>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;font-size:18px;border-top:1px solid var(--qm-border);padding-top:10px;margin-top:4px;">
-                            <strong>Total</strong><strong>{{ format_egp($summary->total) }}</strong>
-                        </div>
-                        <div style="font-size:12px;color:var(--qm-teal);">✨ Est. QuickWallet cashback: {{ format_egp($summary->estimatedCashback) }}</div>
-                    </div>
-
-                    <a href="{{ route('checkout.index') }}" class="btn btn-primary btn-lg" style="width:100%;margin-top:18px;">Proceed to Checkout →</a>
-                </aside>
-            </div>
-        @endif
-
-        @if($suggested->isNotEmpty())
-            <section class="qm-section">
-                <h2 style="font-size:21px;margin-bottom:14px;">Quick Add Before You Go</h2>
-                <div class="grid-products">
-                    @foreach($suggested as $item)
-                        <x-product-card :product="$item" />
+                            <div class="cart-item-end">
+                                <span class="cart-line-total">{{ format_egp($item->lineTotal()) }}</span>
+                                @if($product && $product->isLowStock())
+                                    <span class="badge badge-amber">Only {{ $product->stock_quantity }} left</span>
+                                @endif
+                            </div>
+                        </article>
                     @endforeach
                 </div>
             </section>
-        @endif
-    </div>
+
+            <aside class="panel summary-card">
+                <h2 class="summary-title">Order summary</h2>
+
+                @if(isset($activeZones) && $activeZones->isNotEmpty())
+                    <form method="POST" action="{{ route('cart.zone.set') }}" class="zone-form">
+                        @csrf
+                        <label class="form-label" for="cart-zone">Delivery area</label>
+                        <select id="cart-zone" name="delivery_zone_id" class="form-control" onchange="this.form.submit()">
+                            @foreach($activeZones as $zone)
+                                <option value="{{ $zone->id }}" @selected($cart->delivery_zone_id === $zone->id)>
+                                    {{ $zone->name }} · {{ $zone->eta_label }} · {{ format_egp($zone->delivery_fee, false) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <span class="form-hint">Delivery fee depends on the hub covering your address.</span>
+                    </form>
+                @endif
+
+                @if($coupon)
+                    <div class="coupon-pill">
+                        <span><strong>{{ $coupon->code }}</strong> applied</span>
+                        <form method="POST" action="{{ route('cart.coupon.remove') }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit">Remove</button>
+                        </form>
+                    </div>
+                @else
+                    <form method="POST" action="{{ route('cart.coupon.apply') }}" class="coupon-form">
+                        @csrf
+                        <label class="visually-hidden" for="coupon-code">Coupon code</label>
+                        <input id="coupon-code" type="text" name="coupon_code" value="{{ old('coupon_code') }}" class="form-control" placeholder="Promo code">
+                        <button type="submit" class="btn btn-outline btn-sm">Apply</button>
+                    </form>
+                @endif
+
+                <div class="summary-rows">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong>{{ format_egp($summary->subtotal) }}</strong>
+                    </div>
+                    @if($summary->discountAmount > 0)
+                        <div class="summary-row discount">
+                            <span>Discount</span>
+                            <strong>-{{ format_egp($summary->discountAmount) }}</strong>
+                        </div>
+                    @endif
+                    <div class="summary-row">
+                        <span>Delivery</span>
+                        <strong>{{ $summary->freeDeliveryApplied ? 'Free' : format_egp($summary->deliveryFee) }}</strong>
+                    </div>
+                    @if($summary->taxAmount > 0)
+                        <div class="summary-row">
+                            <span>VAT</span>
+                            <strong>{{ format_egp($summary->taxAmount) }}</strong>
+                        </div>
+                    @endif
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <strong>{{ format_egp($summary->total) }}</strong>
+                    </div>
+                </div>
+
+                <div class="cashback-note">
+                    <x-icon name="sparkles" :size="15" />
+                    Estimated QuickWallet cashback: {{ format_egp($summary->estimatedCashback) }}
+                </div>
+
+                <a href="{{ route('checkout.index') }}" class="btn btn-primary btn-lg btn-block">
+                    Proceed to checkout <x-icon name="arrow-right" :size="17" />
+                </a>
+                <p class="secure-note"><x-icon name="shield" :size="14" /> Delivery and payment options are confirmed at checkout.</p>
+            </aside>
+        </div>
+    @endif
+
+    @if($suggested->isNotEmpty())
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Add before you go</span>
+                    <h2>Often bought together</h2>
+                </div>
+            </div>
+            <div class="product-grid">
+                @foreach($suggested as $product)
+                    <x-product-card :product="$product" />
+                @endforeach
+            </div>
+        </section>
+    @endif
 @endsection

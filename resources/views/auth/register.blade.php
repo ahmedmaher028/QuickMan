@@ -1,45 +1,70 @@
 @extends('layouts.store')
-@section('title', 'Join QuickMan — Get EGP 50 Welcome Credit')
+@section('title', 'Create an account — QuickMan')
 
 @section('content')
-    <div style="max-width:480px;margin:40px auto;" class="qm-card">
-        <span class="badge badge-teal">🎁 EGP 50 Welcome Wallet Bonus</span>
-        <h1 style="font-size:28px;margin:10px 0 6px;">Create your account</h1>
-        <p style="color:var(--qm-muted);margin:0 0 22px;">Start ordering fresh groceries &amp; warm bakery in minutes.</p>
+    <div class="auth-shell">
+        <aside class="auth-side">
+            <div class="auth-side-content">
+                <a href="{{ route('home') }}" class="brand">
+                    <span class="brand-mark"><x-icon name="leaf" :size="20" /></span>
+                    <span>Quick<em style="color: #f5c577;">Man</em></span>
+                </a>
+                <h2>Fresh groceries from your neighborhood hub.</h2>
+                <p>Create an account to save addresses, track orders, and collect QuickWallet cashback.</p>
+                <ul class="auth-points">
+                    <li><x-icon name="check" :size="15" /> Welcome credit on your first order</li>
+                    <li><x-icon name="check" :size="15" /> Faster checkout with saved addresses</li>
+                    <li><x-icon name="check" :size="15" /> One-tap reorder from past baskets</li>
+                </ul>
+            </div>
+            <div class="auth-photos" aria-hidden="true">
+                <img src="{{ asset('assets/products/hass-avocados-ripe.jpg') }}" alt="">
+                <img src="{{ asset('assets/products/whole-farm-fresh-milk.jpg') }}" alt="">
+            </div>
+        </aside>
 
-        <form method="POST" action="{{ route('register.store') }}">
-            @csrf
-            <div class="form-group">
-                <label class="form-label">Full Name</label>
-                <input type="text" name="name" value="{{ old('name') }}" required class="form-control">
-                @error('name')<span class="form-error">{{ $message }}</span>@enderror
-            </div>
-            <div class="form-group">
-                <label class="form-label">Email Address</label>
-                <input type="email" name="email" value="{{ old('email') }}" required class="form-control">
-                @error('email')<span class="form-error">{{ $message }}</span>@enderror
-            </div>
-            <div class="form-group">
-                <label class="form-label">Egyptian Mobile Number</label>
-                <input type="text" name="phone" value="{{ old('phone') }}" placeholder="01012345678" required class="form-control">
-                @error('phone')<span class="form-error">{{ $message }}</span>@enderror
-            </div>
-            <div class="grid-2" style="gap:10px;">
-                <div class="form-group">
-                    <label class="form-label">Password</label>
-                    <input type="password" name="password" required class="form-control">
-                    @error('password')<span class="form-error">{{ $message }}</span>@enderror
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Confirm Password</label>
-                    <input type="password" name="password_confirmation" required class="form-control">
-                </div>
-            </div>
-            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Create Account &amp; Claim EGP 50</button>
-        </form>
+        <div class="auth-panel">
+            <h1 class="auth-title">Create your account</h1>
+            <p class="auth-subtitle">It takes less than a minute.</p>
 
-        <p style="text-align:center;font-size:14px;color:var(--qm-muted);margin:18px 0 0;">
-            Already have an account? <a href="{{ route('login') }}" style="color:var(--qm-accent);font-weight:700;">Sign in</a>
-        </p>
+            <form method="POST" action="{{ route('register.store') }}">
+                @csrf
+                <div class="form-group">
+                    <label class="form-label" for="name">Full name</label>
+                    <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name" class="form-control">
+                    @error('name')<span class="form-error">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email address</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" class="form-control">
+                    @error('email')<span class="form-error">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="phone">Mobile number</label>
+                    <input id="phone" type="text" name="phone" value="{{ old('phone') }}" placeholder="01012345678" required autocomplete="tel" class="form-control">
+                    @error('phone')<span class="form-error">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input id="password" type="password" name="password" required autocomplete="new-password" class="form-control">
+                        @error('password')<span class="form-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="password_confirmation">Confirm password</label>
+                        <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="form-control">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Create account</button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a href="{{ route('login') }}">Sign in</a>
+            </p>
+        </div>
     </div>
 @endsection
