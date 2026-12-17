@@ -1,44 +1,88 @@
 @extends('layouts.admin')
-@section('title', 'Staff, Riders & RBAC')
-@section('heading', 'Staff, Riders & RBAC Matrix')
+@section('title', 'Staff & Riders')
+@section('section', 'Operations')
+@section('heading', 'Staff &amp; riders')
 
 @section('content')
+    <div class="adm-page-head">
+        <div>
+            <h2 style="font-size: 20px;">Team members</h2>
+            <p>Admin users and QuickMan riders. Roles control access to admin sections.</p>
+        </div>
+    </div>
+
     <div class="adm-grid-main">
-        <div class="adm-card adm-table-wrap">
-            <table class="adm-table">
-                <thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Deliveries</th><th>Change Role</th></tr></thead>
-                <tbody>
-                    @foreach($staff as $member)
+        <section class="adm-card adm-card-flush">
+            <div class="adm-table-wrap">
+                <table class="adm-table">
+                    <thead>
                         <tr>
-                            <td><strong>{{ $member->name }}</strong></td>
-                            <td>{{ $member->email }}</td>
-                            <td><span class="badge badge-{{ $member->role->color() }}">{{ $member->role->label() }}</span></td>
-                            <td>{{ $member->assigned_deliveries_count }}</td>
-                            <td>
-                                <form method="POST" action="{{ route('admin.staff.role', $member) }}" style="display:flex;gap:6px;">
-                                    @csrf
-                                    <select name="role" class="adm-select" style="width:150px;padding:5px 8px;">
-                                        @foreach(\App\Enums\UserRole::cases() as $role)
-                                            <option value="{{ $role->value }}" @selected($member->role === $role)>{{ $role->label() }}</option>
-                                        @endforeach
-                                    </select>
-                                    <button class="adm-btn adm-btn-light adm-btn-sm">Save</button>
-                                </form>
-                            </td>
+                            <th>Member</th>
+                            <th>Role</th>
+                            <th>Deliveries</th>
+                            <th>Change role</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        <div class="adm-card">
-            <h3 style="margin-bottom:12px;">Defined Roles</h3>
-            @foreach($roles as $role)
-                <div style="padding:10px 0;border-bottom:1px solid #F1F5F9;">
-                    <strong>{{ $role->name }}</strong>
-                    <span class="badge badge-indigo" style="float:right;">{{ $role->permissions_count }} perms</span>
-                    <div style="font-size:12px;color:#64748B;">{{ $role->description }}</div>
+                    </thead>
+                    <tbody>
+                        @foreach($staff as $member)
+                            <tr>
+                                <td>
+                                    <div class="adm-row-title">{{ $member->name }}</div>
+                                    <div class="adm-row-sub">{{ $member->email }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ $member->role->color() }}">{{ $member->role->label() }}</span>
+                                    @if($member->roles->isNotEmpty())
+                                        <div class="adm-row-sub">{{ $member->roles->pluck('name')->join(', ') }}</div>
+                                    @endif
+                                </td>
+                                <td>{{ $member->assigned_deliveries_count }}</td>
+                                <td>
+                                    @if($member->id === auth()->id())
+                                        <span class="adm-muted adm-small">Current account</span>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.staff.role', $member) }}" class="adm-inline-form">
+                                            @csrf
+                                            <select name="role" class="adm-select" style="width: 170px; padding: 5px 8px;" aria-label="Role for {{ $member->name }}">
+                                                @foreach(\App\Enums\UserRole::cases() as $role)
+                                                    @continue($role === \App\Enums\UserRole::Customer)
+                                                    <option value="{{ $role->value }}" @selected(old('role', $member->role->value) === $role->value)>{{ $role->label() }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">Save</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>Defined roles</h3>
+                    <p>Permission sets attached to each role.</p>
                 </div>
-            @endforeach
-        </div>
+            </div>
+
+            @forelse($roles as $role)
+                <div class="adm-list-row">
+                    <div class="adm-list-row-main">
+                        <div class="adm-row-title">{{ $role->name }}</div>
+                        @if($role->description)
+                            <div class="adm-list-row-sub">{{ $role->description }}</div>
+                        @endif
+                    </div>
+                    <div class="adm-list-row-end">
+                        <span class="badge badge-indigo">{{ $role->permissions_count }} {{ Str::plural('permission', $role->permissions_count) }}</span>
+                    </div>
+                </div>
+            @empty
+                <p class="adm-empty" style="padding: 16px 0;">No roles defined.</p>
+            @endforelse
+        </section>
     </div>
 @endsection
