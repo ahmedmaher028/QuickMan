@@ -68,10 +68,21 @@ class OrderController extends Controller
     public function assignRider(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
-            'rider_id' => ['required', 'exists:users,id'],
+            'rider_id' => [
+                'required',
+                Rule::exists('users', 'id')
+                    ->where('role', UserRole::Rider->value)
+                    ->where('is_active', true)
+                    ->whereNull('deleted_at'),
+            ],
+        ], [
+            'rider_id.exists' => 'Select an active rider account.',
         ]);
 
-        $rider = User::query()->findOrFail($validated['rider_id']);
+        $rider = User::query()
+            ->where('role', UserRole::Rider->value)
+            ->where('is_active', true)
+            ->findOrFail((int) $validated['rider_id']);
         $order->update(['rider_id' => $rider->id]);
         $order->recordActivity('rider_assigned', "Assigned rider {$rider->name} to {$order->order_number}");
 

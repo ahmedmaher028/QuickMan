@@ -14,6 +14,7 @@ use App\Models\Wishlist;
 use App\Rules\ValidEgyptianPhone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -58,14 +59,16 @@ class AccountController extends Controller
     public function storeAddress(AddressRequest $request): RedirectResponse
     {
         $user = $request->user();
+        $data = $request->validated();
+        $makeDefault = $request->boolean('is_default') || ! $user->addresses()->exists();
 
-        if ($request->boolean('is_default') || $user->addresses()->count() === 0) {
-            $user->addresses()->update(['is_default' => false]);
-        }
+        DB::transaction(function () use ($user, $data, $makeDefault): void {
+            if ($makeDefault) {
+                $user->addresses()->update(['is_default' => false]);
+            }
 
-        $user->addresses()->create(array_merge($request->validated(), [
-            'is_default' => $request->boolean('is_default') || $user->addresses()->count() === 0,
-        ]));
+            $user->addresses()->create([...$data, 'is_default' => $makeDefault]);
+        });
 
         return back()->with('success', 'Delivery address saved.');
     }
