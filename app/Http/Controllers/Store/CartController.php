@@ -69,10 +69,14 @@ class CartController extends Controller
 
     public function update(Request $request, CartItem $item, CartService $cartService): RedirectResponse
     {
-        $quantity = (int) $request->input('quantity', 1);
+        $this->ensureItemBelongsToCurrentCart($item, $cartService);
+
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:'.(int) config('quickman.cart.max_quantity_per_item', 25)],
+        ]);
 
         try {
-            $cartService->updateQuantity($item, $quantity);
+            $cartService->updateQuantity($item, (int) $validated['quantity']);
         } catch (InsufficientStockException $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -82,6 +86,8 @@ class CartController extends Controller
 
     public function remove(CartItem $item, CartService $cartService): RedirectResponse
     {
+        $this->ensureItemBelongsToCurrentCart($item, $cartService);
+
         $cartService->removeItem($item);
 
         return back()->with('success', 'Item removed from your basket.');
@@ -116,5 +122,10 @@ class CartController extends Controller
         $cartService->setDeliveryZone($zone);
 
         return back()->with('success', "Delivering from {$zone->hub_name} ({$zone->eta_label}).");
+    }
+
+    private function ensureItemBelongsToCurrentCart(CartItem $item, CartService $cartService): void
+    {
+        abort_unless($item->cart_id === $cartService->current()->id, 404);
     }
 }
