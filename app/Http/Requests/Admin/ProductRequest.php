@@ -31,6 +31,8 @@ class ProductRequest extends FormRequest
             'unit_label' => ['required', 'string', 'max:50'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],
+            'weight_grams' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'storage_instructions' => ['nullable', 'string', 'max:500'],
             'origin' => ['nullable', 'string', 'max:80'],
             'badge' => ['nullable', Rule::enum(ProductBadge::class)],
             'image' => ['nullable', 'image', 'max:4096'],

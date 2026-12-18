@@ -27,7 +27,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load(['items', 'deliveryZone', 'deliverySlot', 'rider', 'statusHistories.changedBy']);
+        $order->load(['items', 'address.deliveryZone', 'deliveryZone', 'deliverySlot', 'rider', 'statusHistories.changedBy']);
 
         return view('account.order-show', compact('order'));
     }
