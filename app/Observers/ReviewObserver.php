@@ -2,28 +2,31 @@
 
 namespace App\Observers;
 
+use App\Models\Product;
 use App\Models\Review;
 
 class ReviewObserver
 {
     public function saved(Review $review): void
     {
-        $this->syncProductRating($review);
+        $this->syncProductRating($review->product_id);
     }
 
     public function deleted(Review $review): void
     {
-        $this->syncProductRating($review);
+        $this->syncProductRating($review->product_id);
     }
 
-    private function syncProductRating(Review $review): void
+    private function syncProductRating(int $productId): void
     {
-        $product = $review->product;
+        $product = Product::query()->find($productId);
         if (! $product) {
             return;
         }
 
-        $stats = $product->reviews()->where('is_approved', true)
+        $stats = Review::query()
+            ->where('product_id', $productId)
+            ->where('is_approved', true)
             ->selectRaw('AVG(rating) as avg_rating, COUNT(*) as count')
             ->first();
 
