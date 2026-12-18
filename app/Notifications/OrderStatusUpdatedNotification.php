@@ -25,7 +25,7 @@ class OrderStatusUpdatedNotification extends Notification
     {
         return [
             'title' => "Order {$this->order->order_number}: {$this->status->label()}",
-            'message' => "Your basket is now marked as {$this->status->label()}.",
+            'message' => "Order {$this->order->order_number} is now {$this->status->label()}.",
             'order_number' => $this->order->order_number,
             'status' => $this->status->value,
             'url' => '/orders/'.$this->order->order_number,
