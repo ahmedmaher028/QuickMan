@@ -22,12 +22,12 @@ class OrderConfirmationNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("QuickMan Order {$this->order->order_number} Confirmed!")
+            ->subject("QuickMan order {$this->order->order_number} received")
             ->greeting("Hi {$notifiable->name},")
-            ->line("We received your order {$this->order->order_number} totaling ".format_egp($this->order->total).'.')
-            ->line('Fulfillment: '.$this->order->delivery_type->label())
-            ->action('Track Live Order', url('/orders/'.$this->order->order_number))
-            ->line('Thank you for shopping at lightning speed with QuickMan!');
+            ->line("We have received your order {$this->order->order_number} for ".format_egp($this->order->total).'.')
+            ->line('Delivery: '.$this->order->delivery_type->label())
+            ->action('View order', url('/orders/'.$this->order->order_number))
+            ->line('We will notify you as soon as the status changes.');
     }
 
     public function toArray(object $notifiable): array
