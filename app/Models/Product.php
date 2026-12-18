@@ -90,7 +90,7 @@ class Product extends Model
 
     public function approvedReviews(): HasMany
     {
-        return $this->reviews()->where('is_approved', true);
+        return $this->hasMany(Review::class)->where('is_approved', true)->latest();
     }
 
     public function bundles(): BelongsToMany
