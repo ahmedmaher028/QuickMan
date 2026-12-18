@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
-use App\Models\Brand;
 use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\DeliveryZone;
@@ -24,27 +23,33 @@ class HomeController extends Controller
 
         $featuredCategories = Category::query()->active()->featured()->withCount(['products' => fn ($q) => $q->active()])->limit(8)->get();
 
-        $featuredProducts = Cache::remember(
+        $featuredProductIds = Cache::remember(
             'quickman.featured_products',
             (int) config('quickman.cache.featured_products_ttl', 900),
-            fn () => Product::query()->with(['category', 'brand'])->active()->featured()->inStock()->limit(8)->get()
+            fn () => Product::query()->active()->featured()->inStock()->orderByDesc('sales_count')->limit(8)->pluck('id')->all()
         );
 
-        $flashDeals = Cache::remember(
+        $flashDealIds = Cache::remember(
             'quickman.flash_deals',
             (int) config('quickman.cache.featured_products_ttl', 900),
-            fn () => Product::query()->with(['category', 'brand'])->active()->flashDeals()->inStock()->limit(4)->get()
+            fn () => Product::query()->active()->flashDeals()->inStock()->limit(4)->pluck('id')->all()
         );
 
-        $bakeryPicks = Product::query()
+        $featuredProducts = Product::query()
             ->with(['category', 'brand'])
-            ->active()
-            ->whereHas('category', fn ($q) => $q->whereIn('slug', ['quick-bakery', 'quick-kitchen']))
-            ->limit(4)
-            ->get();
+            ->whereIn('id', $featuredProductIds)
+            ->get()
+            ->sortBy(fn (Product $product) => array_search($product->id, $featuredProductIds, true))
+            ->values();
+
+        $flashDeals = Product::query()
+            ->with(['category', 'brand'])
+            ->whereIn('id', $flashDealIds)
+            ->get()
+            ->sortBy(fn (Product $product) => array_search($product->id, $flashDealIds, true))
+            ->values();
 
         $bundles = Bundle::query()->active()->where('is_featured', true)->with('products')->limit(4)->get();
-        $artisanBrands = Brand::query()->active()->artisan()->limit(6)->get();
         $zones = DeliveryZone::query()->active()->orderBy('city')->get();
 
         return view('store.home', compact(
@@ -53,9 +58,7 @@ class HomeController extends Controller
             'featuredCategories',
             'featuredProducts',
             'flashDeals',
-            'bakeryPicks',
             'bundles',
-            'artisanBrands',
             'zones',
         ));
     }

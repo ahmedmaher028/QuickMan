@@ -16,19 +16,19 @@ class WarmCatalogCacheJob implements ShouldQueue
     {
         Cache::put(
             'quickman.nav_categories',
-            Category::query()->active()->root()->orderBy('sort_order')->get(),
+            Category::query()->active()->root()->orderBy('sort_order')->limit(8)->get()->toArray(),
             (int) config('quickman.cache.categories_ttl', 3600)
         );
 
         Cache::put(
             'quickman.featured_products',
-            Product::query()->with(['category', 'brand'])->active()->featured()->inStock()->limit(8)->get(),
+            Product::query()->active()->featured()->inStock()->orderByDesc('sales_count')->limit(8)->pluck('id')->all(),
             (int) config('quickman.cache.featured_products_ttl', 900)
         );
 
         Cache::put(
             'quickman.flash_deals',
-            Product::query()->with(['category', 'brand'])->active()->flashDeals()->inStock()->limit(6)->get(),
+            Product::query()->active()->flashDeals()->inStock()->limit(4)->pluck('id')->all(),
             (int) config('quickman.cache.featured_products_ttl', 900)
         );
     }
