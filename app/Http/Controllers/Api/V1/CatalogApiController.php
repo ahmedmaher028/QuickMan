@@ -20,7 +20,7 @@ class CatalogApiController extends Controller
         return response()->json([
             'app' => config('quickman.brand.name', 'QuickMan'),
             'status' => 'operational',
-            'version' => '1.0.0',
+            'version' => '1.0.1',
             'timestamp' => now()->toIso8601String(),
         ]);
     }
