@@ -7,6 +7,7 @@ use App\Traits\HasSlug;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Category extends Model
 {
-    use HasActiveScope, HasSlug, LogsActivity, SoftDeletes;
+    use HasActiveScope, HasFactory, HasSlug, LogsActivity, SoftDeletes;
 
     protected function casts(): array
     {
