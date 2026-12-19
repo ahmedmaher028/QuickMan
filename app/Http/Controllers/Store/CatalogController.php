@@ -90,6 +90,6 @@ class CatalogController extends Controller
             ]
         );
 
-        return back()->with('success', 'Thanks for sharing your review with the QuickMan neighborhood!');
+        return back()->with('success', 'Your review has been posted.');
     }
 }

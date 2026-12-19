@@ -20,9 +20,9 @@ enum PaymentMethod: string
     public function description(): string
     {
         return match ($this) {
-            self::CashOnDelivery => 'Pay your QuickMan rider with cash or POS on arrival.',
-            self::Wallet => 'Instant checkout using your QuickWallet & cashback balance.',
-            self::Card => 'Simulated secure card payment (Visa / Mastercard / Meeza).',
+            self::CashOnDelivery => 'Pay the rider with cash or card on arrival.',
+            self::Wallet => 'Pay using your QuickWallet balance and cashback.',
+            self::Card => 'Visa, Mastercard or Meeza. No real charge is made in this demo.',
         };
     }
 }
