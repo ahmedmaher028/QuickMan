@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\ValidEgyptianPhone;
 use App\Services\CartService;
+use App\Support\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -67,6 +68,7 @@ class AuthController extends Controller
         ]);
 
         $user = User::query()->create([
+            'store_id' => app(StoreContext::class)->id(),
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],

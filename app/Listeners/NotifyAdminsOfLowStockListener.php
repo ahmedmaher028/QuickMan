@@ -13,6 +13,7 @@ class NotifyAdminsOfLowStockListener
     public function handle(LowStockDetected $event): void
     {
         $staff = User::query()
+            ->where('store_id', $event->product->store_id)
             ->whereIn('role', [UserRole::SuperAdmin->value, UserRole::Admin->value, UserRole::OperationsManager->value])
             ->get();
 

@@ -3,16 +3,15 @@
 namespace App\Services;
 
 use App\Models\StoreSetting;
+use App\Support\StoreContext;
 use Illuminate\Support\Facades\Cache;
 
 class SettingService
 {
-    private const CACHE_KEY = 'quickman.store_settings';
-
     public function all(): array
     {
         return Cache::remember(
-            self::CACHE_KEY,
+            $this->cacheKey(),
             (int) config('quickman.cache.settings_ttl', 3600),
             fn () => StoreSetting::query()->get()->mapWithKeys(
                 fn (StoreSetting $setting) => [$setting->key => $setting->typedValue()]
@@ -39,8 +38,13 @@ class SettingService
         $this->forgetCache();
     }
 
-    public function forgetCache(): void
+    public function forgetCache(?int $storeId = null): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::forget($this->cacheKey($storeId));
+    }
+
+    private function cacheKey(?int $storeId = null): string
+    {
+        return app(StoreContext::class)->cacheKey('store_settings', $storeId);
     }
 }

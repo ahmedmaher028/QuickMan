@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\User;
+use App\Support\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,13 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         $order->load(['user', 'rider', 'deliveryZone', 'deliverySlot', 'items', 'statusHistories.changedBy', 'coupon']);
-        $riders = User::query()->where('role', UserRole::Rider->value)->where('is_active', true)->orderBy('name')->get();
+        $storeId = app(StoreContext::class)->id();
+        $riders = User::query()
+            ->where('store_id', $storeId)
+            ->where('role', UserRole::Rider->value)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
         return view('admin.orders.show', compact('order', 'riders'));
     }
@@ -67,19 +74,23 @@ class OrderController extends Controller
 
     public function assignRider(Request $request, Order $order): RedirectResponse
     {
+        $storeId = app(StoreContext::class)->id();
+
         $validated = $request->validate([
             'rider_id' => [
                 'required',
                 Rule::exists('users', 'id')
+                    ->where('store_id', $storeId)
                     ->where('role', UserRole::Rider->value)
                     ->where('is_active', true)
                     ->whereNull('deleted_at'),
             ],
         ], [
-            'rider_id.exists' => 'Select an active rider account.',
+            'rider_id.exists' => 'Select an active rider account for this store.',
         ]);
 
         $rider = User::query()
+            ->where('store_id', $storeId)
             ->where('role', UserRole::Rider->value)
             ->where('is_active', true)
             ->findOrFail((int) $validated['rider_id']);

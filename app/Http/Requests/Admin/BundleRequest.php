@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\StoreContext;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BundleRequest extends FormRequest
 {
@@ -13,6 +15,8 @@ class BundleRequest extends FormRequest
 
     public function rules(): array
     {
+        $storeId = app(StoreContext::class)->id();
+
         return [
             'name' => ['required', 'string', 'max:160'],
             'tagline' => ['nullable', 'string', 'max:220'],
@@ -22,7 +26,7 @@ class BundleRequest extends FormRequest
             'accent_color' => ['nullable', 'string', 'max:20'],
             'servings' => ['required', 'integer', 'min:1', 'max:50'],
             'product_ids' => ['required', 'array', 'min:2'],
-            'product_ids.*' => ['integer', 'exists:products,id'],
+            'product_ids.*' => ['integer', Rule::exists('products', 'id')->where('store_id', $storeId)],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
         ];

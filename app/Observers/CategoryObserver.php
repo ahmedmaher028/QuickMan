@@ -3,17 +3,25 @@
 namespace App\Observers;
 
 use App\Models\Category;
+use App\Support\StoreContext;
 use Illuminate\Support\Facades\Cache;
 
 class CategoryObserver
 {
     public function saved(Category $category): void
     {
-        Cache::forget('quickman.nav_categories');
+        $this->forgetCache($category);
     }
 
     public function deleted(Category $category): void
     {
-        Cache::forget('quickman.nav_categories');
+        $this->forgetCache($category);
+    }
+
+    private function forgetCache(Category $category): void
+    {
+        $context = app(StoreContext::class);
+
+        Cache::forget($context->cacheKey('nav_categories', $category->store_id));
     }
 }

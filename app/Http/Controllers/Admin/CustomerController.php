@@ -9,6 +9,7 @@ use App\Enums\WalletTransactionType;
 use App\Exceptions\InsufficientWalletBalanceException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,6 +20,7 @@ class CustomerController extends Controller
     public function index(Request $request): View
     {
         $customers = User::query()
+            ->where('store_id', app(StoreContext::class)->id())
             ->where('role', UserRole::Customer->value)
             ->withCount('orders')
             ->withSum('orders as lifetime_spend', 'total')
@@ -32,6 +34,7 @@ class CustomerController extends Controller
 
     public function show(User $customer): View
     {
+        $this->ensureCustomerBelongsToCurrentStore($customer);
         $customer->load(['addresses.deliveryZone', 'orders.deliveryZone', 'walletTransactions', 'supportTickets']);
 
         return view('admin.customers.show', compact('customer'));
@@ -39,6 +42,7 @@ class CustomerController extends Controller
 
     public function toggleActive(User $customer): RedirectResponse
     {
+        $this->ensureCustomerBelongsToCurrentStore($customer);
         $customer->update(['is_active' => ! $customer->is_active]);
 
         return back()->with('success', "{$customer->name} is now ".($customer->is_active ? 'active' : 'suspended').'.');
@@ -46,6 +50,7 @@ class CustomerController extends Controller
 
     public function toggleQuickPass(User $customer): RedirectResponse
     {
+        $this->ensureCustomerBelongsToCurrentStore($customer);
         $enable = ! $customer->is_quickpass_member;
         $customer->update([
             'is_quickpass_member' => $enable,
@@ -58,6 +63,7 @@ class CustomerController extends Controller
     public function adjustWallet(Request $request, User $customer, CreditWalletAction $credit, DebitWalletAction $debit): RedirectResponse
     {
         Gate::authorize('adjust-wallet');
+        $this->ensureCustomerBelongsToCurrentStore($customer);
 
         $validated = $request->validate([
             'direction' => ['required', 'in:credit,debit'],
@@ -76,5 +82,10 @@ class CustomerController extends Controller
         }
 
         return back()->with('success', 'QuickWallet balance updated for '.$customer->name.'.');
+    }
+
+    private function ensureCustomerBelongsToCurrentStore(User $customer): void
+    {
+        abort_unless((int) $customer->store_id === app(StoreContext::class)->id(), 404);
     }
 }

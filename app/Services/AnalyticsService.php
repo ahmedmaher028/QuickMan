@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Support\StoreContext;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +19,11 @@ class AnalyticsService
 {
     public function dashboardStats(): array
     {
-        return Cache::remember('quickman.admin.dashboard_stats', (int) config('quickman.cache.analytics_ttl', 300), function (): array {
+        $context = app(StoreContext::class);
+
+        return Cache::remember($context->cacheKey('admin.dashboard_stats'), (int) config('quickman.cache.analytics_ttl', 300), function () use ($context): array {
+            $storeId = $context->id();
+
             $totalRevenue = (float) Order::query()
                 ->whereNotIn('status', [OrderStatus::Cancelled->value, OrderStatus::Refunded->value])
                 ->sum('total');
@@ -38,8 +43,8 @@ class AnalyticsService
                 'total_orders' => $totalOrders,
                 'active_pipeline' => $activePipeline,
                 'avg_order_value' => $avgOrderValue,
-                'customers_count' => User::query()->where('role', UserRole::Customer->value)->count(),
-                'quickpass_members' => User::query()->where('is_quickpass_member', true)->count(),
+                'customers_count' => User::query()->where('store_id', $storeId)->where('role', UserRole::Customer->value)->count(),
+                'quickpass_members' => User::query()->where('store_id', $storeId)->where('is_quickpass_member', true)->count(),
                 'products_count' => Product::query()->count(),
                 'low_stock_count' => Product::query()->lowStock()->count(),
                 'out_of_stock_count' => Product::query()->outOfStock()->count(),
@@ -100,8 +105,8 @@ class AnalyticsService
             ->get();
     }
 
-    public function forgetCache(): void
+    public function forgetCache(?int $storeId = null): void
     {
-        Cache::forget('quickman.admin.dashboard_stats');
+        Cache::forget(app(StoreContext::class)->cacheKey('admin.dashboard_stats', $storeId));
     }
 }

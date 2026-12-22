@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\StoreSetting;
 use App\Models\User;
 use App\Services\SettingService;
+use App\Support\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -21,7 +22,10 @@ class StaffController extends Controller
 {
     public function index(): View
     {
-        $staff = User::query()->staff()->with('roles')->withCount('assignedDeliveries')->orderBy('role')->get();
+        $staff = User::query()
+            ->where('store_id', app(StoreContext::class)->id())
+            ->staff()
+            ->with('roles')->withCount('assignedDeliveries')->orderBy('role')->get();
         $roles = Role::query()->withCount('permissions')->get();
 
         return view('admin.staff.index', compact('staff', 'roles'));
@@ -30,6 +34,7 @@ class StaffController extends Controller
     public function updateRole(Request $request, User $user): RedirectResponse
     {
         Gate::authorize('manage-staff');
+        abort_unless((int) $user->store_id === app(StoreContext::class)->id(), 404);
 
         $validated = $request->validate([
             'role' => ['required', Rule::enum(UserRole::class)],

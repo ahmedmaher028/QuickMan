@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\DeliveryZone;
 use App\Models\NewsletterSubscriber;
 use App\Models\Product;
+use App\Support\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -23,14 +24,16 @@ class HomeController extends Controller
 
         $featuredCategories = Category::query()->active()->featured()->withCount(['products' => fn ($q) => $q->active()])->limit(8)->get();
 
+        $context = app(StoreContext::class);
+
         $featuredProductIds = Cache::remember(
-            'quickman.featured_products',
+            $context->cacheKey('featured_products'),
             (int) config('quickman.cache.featured_products_ttl', 900),
             fn () => Product::query()->active()->featured()->inStock()->orderByDesc('sales_count')->limit(8)->pluck('id')->all()
         );
 
         $flashDealIds = Cache::remember(
-            'quickman.flash_deals',
+            $context->cacheKey('flash_deals'),
             (int) config('quickman.cache.featured_products_ttl', 900),
             fn () => Product::query()->active()->flashDeals()->inStock()->limit(4)->pluck('id')->all()
         );
