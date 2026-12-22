@@ -2,11 +2,13 @@
 
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\ResolveStore;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,7 +21,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
             EnsureAccountIsActive::class,
+            ResolveStore::class,
         ]);
+
+        $middleware->api(append: [
+            ResolveStore::class,
+        ]);
+
+        $middleware->appendToPriorityList(StartSession::class, ResolveStore::class);
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
