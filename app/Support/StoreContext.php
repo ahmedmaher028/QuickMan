@@ -47,6 +47,11 @@ class StoreContext
         return $this->store ??= Store::defaultStore();
     }
 
+    public function cacheKey(string $key, ?int $storeId = null): string
+    {
+        return 'quickman.store.'.($storeId ?? $this->id()).'.'.$key;
+    }
+
     /**
      * Run a callback while another store is the active tenant context.
      *
