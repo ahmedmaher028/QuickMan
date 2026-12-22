@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
+    'store_id',
     'user_id',
     'event',
     'subject_type',
@@ -18,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class ActivityLog extends Model
 {
+    use BelongsToStore;
+
     protected function casts(): array
     {
         return [

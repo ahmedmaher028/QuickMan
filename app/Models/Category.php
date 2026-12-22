@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use App\Traits\HasActiveScope;
 use App\Traits\HasSlug;
 use App\Traits\LogsActivity;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
+    'store_id',
     'parent_id',
     'name',
     'slug',
@@ -27,7 +29,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Category extends Model
 {
-    use HasActiveScope, HasFactory, HasSlug, LogsActivity, SoftDeletes;
+    use BelongsToStore, HasActiveScope, HasFactory, HasSlug, LogsActivity, SoftDeletes;
 
     protected function casts(): array
     {

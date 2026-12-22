@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Observers\CategoryObserver;
 use App\Observers\ProductObserver;
 use App\Observers\ReviewObserver;
+use App\Support\StoreContext;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -17,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(StoreContext::class);
     }
 
     public function boot(): void

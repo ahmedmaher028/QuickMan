@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SupportTicketStatus;
+use App\Traits\BelongsToStore;
 use App\Traits\Filterable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
+    'store_id',
     'ticket_number',
     'user_id',
     'order_id',
@@ -23,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class SupportTicket extends Model
 {
-    use Filterable;
+    use BelongsToStore, Filterable;
 
     protected function casts(): array
     {

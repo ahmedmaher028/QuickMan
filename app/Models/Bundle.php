@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use App\Traits\HasActiveScope;
 use App\Traits\HasSlug;
 use App\Traits\LogsActivity;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
+    'store_id',
     'name',
     'slug',
     'tagline',
@@ -25,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 ])]
 class Bundle extends Model
 {
-    use HasActiveScope, HasSlug, LogsActivity;
+    use BelongsToStore, HasActiveScope, HasSlug, LogsActivity;
 
     protected function casts(): array
     {

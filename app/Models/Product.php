@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProductBadge;
+use App\Traits\BelongsToStore;
 use App\Traits\Filterable;
 use App\Traits\HasActiveScope;
 use App\Traits\HasSlug;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
+    'store_id',
     'category_id',
     'brand_id',
     'name',
@@ -49,7 +51,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Product extends Model
 {
-    use Filterable, HasActiveScope, HasFactory, HasSlug, LogsActivity, SoftDeletes;
+    use BelongsToStore, Filterable, HasActiveScope, HasFactory, HasSlug, LogsActivity, SoftDeletes;
 
     protected function casts(): array
     {
