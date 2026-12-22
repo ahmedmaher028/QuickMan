@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\UserRole;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\StoreContext;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -12,6 +13,8 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        $storeId = app(StoreContext::class)->id();
+
         $staff = [
             ['name' => 'Ahmed Maher', 'email' => 'admin@quickman.eg', 'role' => UserRole::SuperAdmin, 'phone' => '01005550101', 'wallet' => 1250.00, 'quickpass' => true],
             ['name' => 'Salma El-Masry', 'email' => 'ops@quickman.eg', 'role' => UserRole::OperationsManager, 'phone' => '01005550102', 'wallet' => 420.00, 'quickpass' => true],
@@ -26,6 +29,7 @@ class UserSeeder extends Seeder
             $user = User::query()->firstOrCreate(
                 ['email' => $item['email']],
                 [
+                    'store_id' => $storeId,
                     'name' => $item['name'],
                     'password' => Hash::make('password'),
                     'role' => $item['role'],
@@ -63,6 +67,7 @@ class UserSeeder extends Seeder
             User::query()->firstOrCreate(
                 ['email' => $item['email']],
                 [
+                    'store_id' => $storeId,
                     'name' => $item['name'],
                     'password' => Hash::make('password'),
                     'role' => UserRole::Customer,

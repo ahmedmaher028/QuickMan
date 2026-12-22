@@ -12,8 +12,10 @@ use App\Models\DeliveryZone;
 use App\Models\Product;
 use App\Services\CartService;
 use App\Services\CheckoutCalculator;
+use App\Support\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CartController extends Controller
@@ -117,7 +119,9 @@ class CartController extends Controller
 
     public function setZone(Request $request, CartService $cartService): RedirectResponse
     {
-        $request->validate(['delivery_zone_id' => ['required', 'exists:delivery_zones,id']]);
+        $request->validate([
+            'delivery_zone_id' => ['required', Rule::exists('delivery_zones', 'id')->where('store_id', app(StoreContext::class)->id())],
+        ]);
         $zone = DeliveryZone::query()->findOrFail($request->integer('delivery_zone_id'));
         $cartService->setDeliveryZone($zone);
 
