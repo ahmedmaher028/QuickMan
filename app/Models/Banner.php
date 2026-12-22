@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use App\Traits\HasActiveScope;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
+    'store_id',
     'title',
     'subtitle',
     'badge_text',
@@ -24,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Banner extends Model
 {
-    use HasActiveScope, LogsActivity;
+    use BelongsToStore, HasActiveScope, LogsActivity;
 
     protected function casts(): array
     {

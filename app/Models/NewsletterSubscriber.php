@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
+    'store_id',
     'email',
     'name',
     'zone_preference',
@@ -15,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class NewsletterSubscriber extends Model
 {
+    use BelongsToStore;
+
     protected function casts(): array
     {
         return [

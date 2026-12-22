@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CouponType;
+use App\Traits\BelongsToStore;
 use App\Traits\HasActiveScope;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
+    'store_id',
     'code',
     'title',
     'description',
@@ -27,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Coupon extends Model
 {
-    use HasActiveScope, LogsActivity;
+    use BelongsToStore, HasActiveScope, LogsActivity;
 
     protected function casts(): array
     {
