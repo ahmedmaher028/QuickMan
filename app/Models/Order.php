@@ -6,6 +6,7 @@ use App\Enums\DeliveryType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Traits\BelongsToStore;
 use App\Traits\Filterable;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
+    'store_id',
     'order_number',
     'user_id',
     'rider_id',
@@ -50,7 +52,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Order extends Model
 {
-    use Filterable, HasFactory, LogsActivity, SoftDeletes;
+    use BelongsToStore, Filterable, HasFactory, LogsActivity, SoftDeletes;
 
     protected function casts(): array
     {

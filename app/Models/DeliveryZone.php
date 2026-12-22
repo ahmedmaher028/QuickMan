@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use App\Traits\HasActiveScope;
 use App\Traits\HasSlug;
 use App\Traits\LogsActivity;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
+    'store_id',
     'name',
     'slug',
     'city',
@@ -28,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class DeliveryZone extends Model
 {
-    use HasActiveScope, HasFactory, HasSlug, LogsActivity;
+    use BelongsToStore, HasActiveScope, HasFactory, HasSlug, LogsActivity;
 
     protected function casts(): array
     {

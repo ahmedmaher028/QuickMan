@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
+    'store_id',
     'user_id',
     'delivery_zone_id',
     'label',
@@ -22,7 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Address extends Model
 {
-    use SoftDeletes;
+    use BelongsToStore, SoftDeletes;
 
     protected function casts(): array
     {
