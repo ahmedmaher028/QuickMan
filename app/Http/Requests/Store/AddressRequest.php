@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Store;
 
 use App\Rules\ValidEgyptianPhone;
-use App\Support\StoreContext;
+use App\Services\StoreContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

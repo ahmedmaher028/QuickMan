@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Orders\CancelOrderAction;
-use App\Actions\Orders\TransitionOrderStatusAction;
 use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Exceptions\InvalidOrderTransitionException;
@@ -12,7 +10,8 @@ use App\Http\Controllers\Controller;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\User;
-use App\Support\StoreContext;
+use App\Services\OrderService;
+use App\Services\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,7 +49,7 @@ class OrderController extends Controller
         return view('admin.orders.show', compact('order', 'riders'));
     }
 
-    public function updateStatus(Request $request, Order $order, TransitionOrderStatusAction $transition, CancelOrderAction $cancelOrder): RedirectResponse
+    public function updateStatus(Request $request, Order $order, OrderService $orders): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', Rule::enum(OrderStatus::class)],
@@ -61,9 +60,9 @@ class OrderController extends Controller
 
         try {
             if ($next === OrderStatus::Cancelled) {
-                $cancelOrder->execute($order, $request->user(), $validated['note'] ?? 'Cancelled by admin');
+                $orders->cancel($order, $request->user(), $validated['note'] ?? 'Cancelled by admin');
             } else {
-                $transition->execute($order, $next, $request->user(), $validated['note'] ?? null);
+                $orders->transition($order, $next, $request->user(), $validated['note'] ?? null);
             }
         } catch (InvalidOrderTransitionException $e) {
             return back()->with('error', $e->getMessage());

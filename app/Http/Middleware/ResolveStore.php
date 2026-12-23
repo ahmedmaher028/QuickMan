@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Store;
-use App\Support\StoreContext;
+use App\Services\StoreContext;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;

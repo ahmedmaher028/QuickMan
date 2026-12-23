@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\DTOs\OrderSummaryData;
 use App\Enums\DeliveryType;
 use App\Models\Cart;
 use App\Models\Coupon;
@@ -18,7 +17,7 @@ class CheckoutCalculator
         ?Coupon $coupon = null,
         ?User $user = null,
         float $tipAmount = 0.0,
-    ): OrderSummaryData {
+    ): array {
         $cart->loadMissing('items.product');
 
         $subtotal = $cart->subtotal();
@@ -51,16 +50,16 @@ class CheckoutCalculator
         $cashbackRate = $user ? $user->cashbackRate() : (float) config('quickman.loyalty.cashback_rate_standard', 0.015);
         $estimatedCashback = round($total * $cashbackRate, 2);
 
-        return new OrderSummaryData(
-            subtotal: $subtotal,
-            discountAmount: $discountAmount,
-            deliveryFee: $deliveryFee,
-            taxAmount: $taxAmount,
-            tipAmount: max(0.0, $tipAmount),
-            total: $total,
-            estimatedCashback: $estimatedCashback,
-            freeDeliveryApplied: $freeDeliveryApplied,
-            couponCode: $coupon?->code,
-        );
+        return [
+            'subtotal' => round($subtotal, 2),
+            'discount_amount' => round($discountAmount, 2),
+            'delivery_fee' => round($deliveryFee, 2),
+            'tax_amount' => round($taxAmount, 2),
+            'tip_amount' => round(max(0.0, $tipAmount), 2),
+            'total' => $total,
+            'estimated_cashback' => $estimatedCashback,
+            'free_delivery_applied' => $freeDeliveryApplied,
+            'coupon_code' => $coupon?->code,
+        ];
     }
 }

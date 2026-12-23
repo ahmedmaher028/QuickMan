@@ -3,7 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Category;
-use App\Support\StoreContext;
+use App\Services\StoreContext;
 use Illuminate\Support\Facades\Cache;
 
 class CategoryObserver

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Inventory\AdjustStockAction;
 use App\Exports\ProductsCsvExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\InventoryService;
 use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,14 +92,14 @@ class ProductController extends Controller
         return back()->with('success', "Product \"{$product->name}\" moved to trash.");
     }
 
-    public function adjustStock(Request $request, Product $product, AdjustStockAction $adjustStock): RedirectResponse
+    public function adjustStock(Request $request, Product $product, InventoryService $inventory): RedirectResponse
     {
         $validated = $request->validate([
             'stock_quantity' => ['required', 'integer', 'min:0', 'max:99999'],
             'note' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $adjustStock->setExact($product, (int) $validated['stock_quantity'], $validated['note'] ?? null);
+        $inventory->setExact($product, (int) $validated['stock_quantity'], $validated['note'] ?? null);
 
         return back()->with('success', "Stock for {$product->name} updated to {$validated['stock_quantity']}.");
     }

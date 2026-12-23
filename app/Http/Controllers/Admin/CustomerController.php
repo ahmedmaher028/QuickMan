@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Wallet\CreditWalletAction;
-use App\Actions\Wallet\DebitWalletAction;
 use App\Enums\UserRole;
 use App\Enums\WalletTransactionType;
 use App\Exceptions\InsufficientWalletBalanceException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Support\StoreContext;
+use App\Services\StoreContext;
+use App\Services\WalletService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -60,7 +59,7 @@ class CustomerController extends Controller
         return back()->with('success', 'QuickPass membership '.($enable ? 'activated' : 'revoked')." for {$customer->name}.");
     }
 
-    public function adjustWallet(Request $request, User $customer, CreditWalletAction $credit, DebitWalletAction $debit): RedirectResponse
+    public function adjustWallet(Request $request, User $customer, WalletService $wallet): RedirectResponse
     {
         Gate::authorize('adjust-wallet');
         $this->ensureCustomerBelongsToCurrentStore($customer);
@@ -73,9 +72,9 @@ class CustomerController extends Controller
 
         try {
             if ($validated['direction'] === 'credit') {
-                $credit->execute($customer, (float) $validated['amount'], WalletTransactionType::Credit, $validated['description']);
+                $wallet->credit($customer, (float) $validated['amount'], WalletTransactionType::Credit, $validated['description']);
             } else {
-                $debit->execute($customer, (float) $validated['amount'], $validated['description']);
+                $wallet->debit($customer, (float) $validated['amount'], $validated['description']);
             }
         } catch (InsufficientWalletBalanceException $e) {
             return back()->with('error', $e->getMessage());

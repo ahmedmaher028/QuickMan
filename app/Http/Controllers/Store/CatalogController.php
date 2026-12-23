@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\DTOs\ProductFilterData;
 use App\Enums\ProductBadge;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\ReviewRequest;
@@ -21,12 +20,12 @@ class CatalogController extends Controller
 {
     public function index(Request $request): View
     {
-        $filterDto = ProductFilterData::fromArray($request->all());
+        $filters = Product::normalizeFilters($request->all());
 
         $products = Product::query()
             ->with(['category', 'brand'])
             ->active()
-            ->filter($filterDto->toArray())
+            ->filter($filters)
             ->paginate((int) config('quickman.pagination.storefront_products', 12))
             ->withQueryString();
 
@@ -34,7 +33,7 @@ class CatalogController extends Controller
         $brands = Brand::query()->active()->orderBy('name')->get();
         $badges = ProductBadge::cases();
 
-        return view('store.shop', compact('products', 'categories', 'brands', 'badges', 'filterDto'));
+        return view('store.shop', compact('products', 'categories', 'brands', 'badges', 'filters'));
     }
 
     public function category(Category $category, Request $request): View

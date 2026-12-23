@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Events\LowStockDetected;
 use App\Models\Product;
 use App\Models\Store;
-use App\Support\StoreContext;
+use App\Services\InventoryService;
+use App\Services\StoreContext;
 use Illuminate\Console\Command;
 
 class CheckLowStockCommand extends Command
@@ -14,7 +14,7 @@ class CheckLowStockCommand extends Command
 
     protected $description = 'Inspect QuickHub inventory and report products at or below low-stock thresholds';
 
-    public function handle(): int
+    public function handle(InventoryService $inventory): int
     {
         $context = app(StoreContext::class);
         $stores = Store::query()->active()->orderBy('id')->get();
@@ -39,7 +39,7 @@ class CheckLowStockCommand extends Command
                 ];
 
                 if ($this->option('notify')) {
-                    $context->run($store, fn () => LowStockDetected::dispatch($product));
+                    $inventory->notifyLowStock($product);
                     $notified++;
                 }
             }
