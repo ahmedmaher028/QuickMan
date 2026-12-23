@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             CatalogSeeder::class,
             MarketingSeeder::class,
             CommerceSeeder::class,
+            BulkDemoSeeder::class,
         ]);
     }
 }
