@@ -1,12 +1,15 @@
 <?php
 
-namespace App\Actions\Inventory;
+namespace App\Services;
 
-use App\Events\LowStockDetected;
+use App\Enums\UserRole;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Product;
+use App\Models\User;
+use App\Notifications\LowStockAlertNotification;
+use Illuminate\Support\Facades\Notification;
 
-class AdjustStockAction
+class InventoryService
 {
     public function decrement(Product $product, int $quantity): Product
     {
@@ -19,7 +22,7 @@ class AdjustStockAction
         $product->refresh();
 
         if ($product->stock_quantity <= $product->low_stock_threshold) {
-            LowStockDetected::dispatch($product);
+            $this->notifyLowStock($product);
         }
 
         return $product;
@@ -48,5 +51,17 @@ class AdjustStockAction
         ]);
 
         return $product;
+    }
+
+    public function notifyLowStock(Product $product): void
+    {
+        $staff = User::query()
+            ->where('store_id', $product->store_id)
+            ->whereIn('role', [UserRole::SuperAdmin->value, UserRole::Admin->value, UserRole::OperationsManager->value])
+            ->get();
+
+        if ($staff->isNotEmpty()) {
+            Notification::send($staff, new LowStockAlertNotification($product));
+        }
     }
 }

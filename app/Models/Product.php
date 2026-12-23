@@ -141,6 +141,25 @@ class Product extends Model
         });
     }
 
+    public static function normalizeFilters(array $input): array
+    {
+        $sort = $input['sort'] ?? null;
+
+        return [
+            'search' => filled($input['q'] ?? null) ? trim((string) $input['q']) : null,
+            'category' => filled($input['category'] ?? null) ? trim((string) $input['category']) : null,
+            'brand' => filled($input['brand'] ?? null) ? trim((string) $input['brand']) : null,
+            'badge' => filled($input['badge'] ?? null) ? trim((string) $input['badge']) : null,
+            'min_price' => filled($input['min_price'] ?? null) ? (float) $input['min_price'] : null,
+            'max_price' => filled($input['max_price'] ?? null) ? (float) $input['max_price'] : null,
+            'in_stock' => filter_var($input['in_stock'] ?? false, FILTER_VALIDATE_BOOLEAN) ?: null,
+            'on_sale' => filter_var($input['on_sale'] ?? false, FILTER_VALIDATE_BOOLEAN) ?: null,
+            'sort' => in_array($sort, ['featured', 'price_asc', 'price_desc', 'newest', 'rating', 'bestsellers'], true)
+                ? $sort
+                : 'featured',
+        ];
+    }
+
     public function scopeInStock(Builder $query): Builder
     {
         return $query->where('stock_quantity', '>', 0);

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\DTOs\ProductFilterData;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ProductResource;
@@ -34,11 +33,11 @@ class CatalogApiController extends Controller
 
     public function products(Request $request): AnonymousResourceCollection
     {
-        $filters = ProductFilterData::fromArray($request->all());
+        $filters = Product::normalizeFilters($request->all());
         $products = Product::query()
             ->with(['category', 'brand'])
             ->active()
-            ->filter($filters->toArray())
+            ->filter($filters)
             ->paginate(min(50, max(1, $request->integer('per_page', 12))));
 
         return ProductResource::collection($products);

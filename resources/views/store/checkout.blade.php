@@ -159,33 +159,33 @@
             <div class="summary-rows">
                 <div class="summary-row">
                     <span>Subtotal</span>
-                    <strong>{{ format_egp($summary->subtotal) }}</strong>
+                    <strong>{{ format_egp($summary['subtotal']) }}</strong>
                 </div>
-                @if($summary->discountAmount > 0)
+                @if($summary['discount_amount'] > 0)
                     <div class="summary-row discount">
                         <span>Discount</span>
-                        <strong>-{{ format_egp($summary->discountAmount) }}</strong>
+                        <strong>-{{ format_egp($summary['discount_amount']) }}</strong>
                     </div>
                 @endif
                 <div class="summary-row">
                     <span>Delivery</span>
-                    <strong>{{ $summary->freeDeliveryApplied ? 'Free' : format_egp($summary->deliveryFee) }}</strong>
+                    <strong>{{ $summary['free_delivery_applied'] ? 'Free' : format_egp($summary['delivery_fee']) }}</strong>
                 </div>
-                @if($summary->taxAmount > 0)
+                @if($summary['tax_amount'] > 0)
                     <div class="summary-row">
                         <span>VAT</span>
-                        <strong>{{ format_egp($summary->taxAmount) }}</strong>
+                        <strong>{{ format_egp($summary['tax_amount']) }}</strong>
                     </div>
                 @endif
                 <div class="summary-total">
                     <span>Estimated total</span>
-                    <strong>{{ format_egp($summary->total) }}</strong>
+                    <strong>{{ format_egp($summary['total']) }}</strong>
                 </div>
             </div>
 
             <div class="cashback-note">
                 <x-icon name="sparkles" :size="15" />
-                You will earn about {{ format_egp($summary->estimatedCashback) }} in QuickWallet.
+                You will earn about {{ format_egp($summary['estimated_cashback']) }} in QuickWallet.
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg btn-block" @disabled($addresses->isEmpty())>

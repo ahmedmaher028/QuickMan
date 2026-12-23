@@ -4,8 +4,7 @@ namespace App\Observers;
 
 use App\Models\Product;
 use App\Models\Review;
-use App\Models\Scopes\StoreScope;
-use App\Support\StoreContext;
+use App\Services\StoreContext;
 use Illuminate\Support\Facades\Cache;
 
 class ReviewObserver
@@ -22,13 +21,13 @@ class ReviewObserver
 
     private function syncProductRating(int $productId): void
     {
-        $product = Product::query()->withoutGlobalScope(StoreScope::class)->find($productId);
+        $product = Product::query()->withoutGlobalScope('store')->find($productId);
         if (! $product) {
             return;
         }
 
         $stats = Review::query()
-            ->withoutGlobalScope(StoreScope::class)
+            ->withoutGlobalScope('store')
             ->where('store_id', $product->store_id)
             ->where('product_id', $productId)
             ->where('is_approved', true)

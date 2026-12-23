@@ -6,7 +6,7 @@ use App\Enums\DeliverySlotPeriod;
 use App\Models\DeliverySlot;
 use App\Models\DeliveryZone;
 use App\Models\Store;
-use App\Support\StoreContext;
+use App\Services\StoreContext;
 use Illuminate\Console\Command;
 
 class GenerateDeliverySlotsCommand extends Command

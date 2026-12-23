@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\Wallet\CreditWalletAction;
 use App\Enums\UserRole;
 use App\Enums\WalletTransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\ValidEgyptianPhone;
 use App\Services\CartService;
-use App\Support\StoreContext;
+use App\Services\StoreContext;
+use App\Services\WalletService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -58,7 +58,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request, CartService $cartService, CreditWalletAction $creditWallet): RedirectResponse
+    public function register(Request $request, CartService $cartService, WalletService $wallet): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -80,7 +80,7 @@ class AuthController extends Controller
 
         $bonus = (float) config('quickman.loyalty.welcome_bonus', 50);
         if ($bonus > 0) {
-            $creditWallet->execute(
+            $wallet->credit(
                 user: $user,
                 amount: $bonus,
                 type: WalletTransactionType::Bonus,

@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Actions\Coupons;
+namespace App\Services;
 
 use App\Exceptions\InvalidCouponException;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\User;
 
-class ApplyCouponAction
+class CouponService
 {
-    public function execute(string $code, float $subtotal, ?User $user = null): Coupon
+    public function validate(string $code, float $subtotal, ?User $user = null): Coupon
     {
         $normalized = strtoupper(trim($code));
         $coupon = Coupon::query()->where('code', $normalized)->first();

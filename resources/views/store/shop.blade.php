@@ -1,7 +1,7 @@
 @extends('layouts.store')
 
 @php
-    $activeCategory = $filterDto->categorySlug ? $categories->firstWhere('slug', $filterDto->categorySlug) : null;
+    $activeCategory = $filters['category'] ? $categories->firstWhere('slug', $filters['category']) : null;
 @endphp
 
 @section('title', ($activeCategory?->name ?? 'Shop Groceries').' — QuickMan')
@@ -24,8 +24,8 @@
             <h1>{{ $activeCategory?->name ?? 'All groceries' }}</h1>
             <p>
                 {{ $products->total() }} {{ Str::plural('product', $products->total()) }}
-                @if($filterDto->search)
-                    matching "{{ $filterDto->search }}"
+                @if($filters['search'])
+                    matching "{{ $filters['search'] }}"
                 @endif
             </p>
         </div>
@@ -37,12 +37,12 @@
                 @endif
             @endforeach
             <select name="sort" class="form-control sort-select" onchange="this.form.submit()" aria-label="Sort products">
-                <option value="featured" @selected($filterDto->sort === 'featured')>Sort: Featured</option>
-                <option value="price_asc" @selected($filterDto->sort === 'price_asc')>Price: Low to high</option>
-                <option value="price_desc" @selected($filterDto->sort === 'price_desc')>Price: High to low</option>
-                <option value="rating" @selected($filterDto->sort === 'rating')>Highest rated</option>
-                <option value="newest" @selected($filterDto->sort === 'newest')>Newest</option>
-                <option value="bestsellers" @selected($filterDto->sort === 'bestsellers')>Best selling</option>
+                <option value="featured" @selected($filters['sort'] === 'featured')>Sort: Featured</option>
+                <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Price: Low to high</option>
+                <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Price: High to low</option>
+                <option value="rating" @selected($filters['sort'] === 'rating')>Highest rated</option>
+                <option value="newest" @selected($filters['sort'] === 'newest')>Newest</option>
+                <option value="bestsellers" @selected($filters['sort'] === 'bestsellers')>Best selling</option>
             </select>
         </form>
     </div>
@@ -52,13 +52,13 @@
             <h3 class="filter-title"><x-icon name="filter" :size="17" /> Filters</h3>
 
             <form method="GET" action="{{ route('shop.index') }}">
-                @if($filterDto->sort !== 'featured')
-                    <input type="hidden" name="sort" value="{{ $filterDto->sort }}">
+                @if($filters['sort'] !== 'featured')
+                    <input type="hidden" name="sort" value="{{ $filters['sort'] }}">
                 @endif
 
                 <div class="form-group">
                     <label class="form-label" for="filter-q">Keyword</label>
-                    <input id="filter-q" type="text" name="q" value="{{ $filterDto->search }}" class="form-control" placeholder="Search items...">
+                    <input id="filter-q" type="text" name="q" value="{{ $filters['search'] }}" class="form-control" placeholder="Search items...">
                 </div>
 
                 <div class="form-group">
@@ -66,7 +66,7 @@
                     <select id="filter-category" name="category" class="form-control">
                         <option value="">All categories</option>
                         @foreach($categories as $category)
-                            <option value="{{ $category->slug }}" @selected($filterDto->categorySlug === $category->slug)>
+                            <option value="{{ $category->slug }}" @selected($filters['category'] === $category->slug)>
                                 {{ $category->name }} ({{ $category->products_count }})
                             </option>
                         @endforeach
@@ -78,7 +78,7 @@
                     <select id="filter-brand" name="brand" class="form-control">
                         <option value="">All brands</option>
                         @foreach($brands as $brand)
-                            <option value="{{ $brand->slug }}" @selected($filterDto->brandSlug === $brand->slug)>{{ $brand->name }}</option>
+                            <option value="{{ $brand->slug }}" @selected($filters['brand'] === $brand->slug)>{{ $brand->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -88,7 +88,7 @@
                     <select id="filter-badge" name="badge" class="form-control">
                         <option value="">Any badge</option>
                         @foreach($badges as $badge)
-                            <option value="{{ $badge->value }}" @selected($filterDto->badge === $badge->value)>{{ $badge->label() }}</option>
+                            <option value="{{ $badge->value }}" @selected($filters['badge'] === $badge->value)>{{ $badge->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -96,19 +96,19 @@
                 <div class="filter-range">
                     <div>
                         <label class="form-label" for="filter-min">Min EGP</label>
-                        <input id="filter-min" type="number" name="min_price" value="{{ $filterDto->minPrice }}" class="form-control" min="0" step="5">
+                        <input id="filter-min" type="number" name="min_price" value="{{ $filters['min_price'] }}" class="form-control" min="0" step="5">
                     </div>
                     <div>
                         <label class="form-label" for="filter-max">Max EGP</label>
-                        <input id="filter-max" type="number" name="max_price" value="{{ $filterDto->maxPrice }}" class="form-control" min="0" step="5">
+                        <input id="filter-max" type="number" name="max_price" value="{{ $filters['max_price'] }}" class="form-control" min="0" step="5">
                     </div>
                 </div>
 
                 <label class="checkbox-row">
-                    <input type="checkbox" name="in_stock" value="1" @checked($filterDto->inStockOnly)> In stock only
+                    <input type="checkbox" name="in_stock" value="1" @checked($filters['in_stock'])> In stock only
                 </label>
                 <label class="checkbox-row">
-                    <input type="checkbox" name="on_sale" value="1" @checked($filterDto->onSaleOnly)> On sale only
+                    <input type="checkbox" name="on_sale" value="1" @checked($filters['on_sale'])> On sale only
                 </label>
 
                 <button type="submit" class="btn btn-primary btn-block">Apply filters</button>

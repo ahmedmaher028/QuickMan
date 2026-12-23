@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Actions\Coupons\ApplyCouponAction;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InvalidCouponException;
 use App\Http\Controllers\Controller;
@@ -12,7 +11,8 @@ use App\Models\DeliveryZone;
 use App\Models\Product;
 use App\Services\CartService;
 use App\Services\CheckoutCalculator;
-use App\Support\StoreContext;
+use App\Services\CouponService;
+use App\Services\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,14 +20,14 @@ use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function index(CartService $cartService, CheckoutCalculator $calculator, ApplyCouponAction $applyCoupon): View
+    public function index(CartService $cartService, CheckoutCalculator $calculator, CouponService $coupons): View
     {
         $cart = $cartService->current();
         $coupon = null;
 
         if ($cart->coupon_code) {
             try {
-                $coupon = $applyCoupon->execute($cart->coupon_code, $cart->subtotal(), auth()->user());
+                $coupon = $coupons->validate($cart->coupon_code, $cart->subtotal(), auth()->user());
             } catch (InvalidCouponException) {
                 $cartService->applyCouponCode(null);
             }
@@ -95,13 +95,13 @@ class CartController extends Controller
         return back()->with('success', 'Item removed from your basket.');
     }
 
-    public function applyCoupon(Request $request, CartService $cartService, ApplyCouponAction $applyCoupon): RedirectResponse
+    public function applyCoupon(Request $request, CartService $cartService, CouponService $coupons): RedirectResponse
     {
         $request->validate(['coupon_code' => ['required', 'string', 'max:50']]);
         $cart = $cartService->current();
 
         try {
-            $coupon = $applyCoupon->execute($request->string('coupon_code')->toString(), $cart->subtotal(), $request->user());
+            $coupon = $coupons->validate($request->string('coupon_code')->toString(), $cart->subtotal(), $request->user());
             $cartService->applyCouponCode($coupon->code);
         } catch (InvalidCouponException $e) {
             return back()->with('error', $e->getMessage());
