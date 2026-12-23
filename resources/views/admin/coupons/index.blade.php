@@ -7,7 +7,7 @@
     <div class="adm-page-head">
         <div>
             <h2 style="font-size: 20px;">Promo codes</h2>
-            <p>Discounts applied at basket and checkout.</p>
+            <p>Discounts applied at cart and checkout.</p>
         </div>
     </div>
 

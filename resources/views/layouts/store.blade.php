@@ -61,9 +61,9 @@
                         </a>
                     @endauth
 
-                    <a href="{{ route('cart.index') }}" class="cart-button" aria-label="Open basket">
+                    <a href="{{ route('cart.index') }}" class="cart-button" aria-label="Open cart">
                         <x-icon name="bag" :size="18" />
-                        <span class="cart-label">Basket</span>
+                        <span class="cart-label">Cart</span>
                         <span class="cart-count">{{ $cartCount ?? 0 }}</span>
                     </a>
 
@@ -166,7 +166,7 @@
                     <a href="{{ route('shop.index') }}">All groceries</a>
                     <a href="{{ route('deals.index') }}">Weekly deals</a>
                     <a href="{{ route('bundles.index') }}">Bundles</a>
-                    <a href="{{ route('cart.index') }}">Your basket</a>
+                    <a href="{{ route('cart.index') }}">Your cart</a>
                 </div>
 
                 <div class="footer-col">

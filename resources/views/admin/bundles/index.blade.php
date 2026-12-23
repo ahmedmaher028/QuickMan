@@ -7,7 +7,7 @@
     <div class="adm-page-head">
         <div>
             <h2 style="font-size: 20px;">Curated bundles</h2>
-            <p>Baskets customers can add to their cart in one click.</p>
+            <p>Ready-made bundles customers can add to their cart in one click.</p>
         </div>
     </div>
 

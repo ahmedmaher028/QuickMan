@@ -14,7 +14,7 @@
                 <ul class="auth-points">
                     <li><x-icon name="check" :size="15" /> Welcome credit on your first order</li>
                     <li><x-icon name="check" :size="15" /> Faster checkout with saved addresses</li>
-                    <li><x-icon name="check" :size="15" /> One-tap reorder from past baskets</li>
+                    <li><x-icon name="check" :size="15" /> One-tap reorder from past carts</li>
                 </ul>
             </div>
             <div class="auth-photos" aria-hidden="true">

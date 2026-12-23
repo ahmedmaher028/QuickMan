@@ -52,7 +52,7 @@
             @if($product->isInStock())
                 <form method="POST" action="{{ route('cart.add', $product) }}">
                     @csrf
-                    <button type="submit" class="add-button" aria-label="Add {{ $product->name }} to basket">
+                    <button type="submit" class="add-button" aria-label="Add {{ $product->name }} to cart">
                         <x-icon name="plus" :size="17" />
                     </button>
                 </form>

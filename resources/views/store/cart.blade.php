@@ -1,10 +1,10 @@
 @extends('layouts.store')
-@section('title', 'Your Basket — QuickMan')
+@section('title', 'Your Cart — QuickMan')
 
 @section('content')
     <div class="page-head">
         <div>
-            <h1>Your basket</h1>
+            <h1>Your cart</h1>
             <p>{{ $cart->itemCount() }} {{ Str::plural('item', $cart->itemCount()) }} ready to check out</p>
         </div>
         <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">
@@ -15,7 +15,7 @@
     @if($cart->isEmpty())
         <div class="panel empty-state">
             <div class="empty-icon"><x-icon name="bag" :size="28" /></div>
-            <h2>Your basket is empty</h2>
+            <h2>Your cart is empty</h2>
             <p>Add fresh bakery, produce and pantry staples from your nearest hub to get started.</p>
             <a href="{{ route('shop.index') }}" class="btn btn-primary btn-lg">Browse groceries</a>
         </div>

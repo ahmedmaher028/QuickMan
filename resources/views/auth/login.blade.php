@@ -10,7 +10,7 @@
                     <span>Quick<em style="color: #f5c577;">Man</em></span>
                 </a>
                 <h2>Your weekly shop, one tap away.</h2>
-                <p>Track orders, reorder saved baskets, and check your QuickWallet balance.</p>
+                <p>Track orders, reorder saved carts, and check your QuickWallet balance.</p>
                 <ul class="auth-points">
                     <li><x-icon name="check" :size="15" /> Delivery from your nearest hub</li>
                     <li><x-icon name="check" :size="15" /> Saved addresses and payment details</li>

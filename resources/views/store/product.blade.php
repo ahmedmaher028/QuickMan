@@ -80,7 +80,7 @@
                         <button type="button" class="qty-btn" data-qty-step="1" aria-label="Increase quantity"><x-icon name="plus" :size="16" /></button>
                     </div>
                     <button type="submit" class="btn btn-primary btn-lg">
-                        <x-icon name="bag" :size="18" /> Add to basket
+                        <x-icon name="bag" :size="18" /> Add to cart
                     </button>
                 </form>
             @else
@@ -138,7 +138,7 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Add to your basket</span>
+                    <span class="eyebrow">Add to your cart</span>
                     <h2>Pairs well with this</h2>
                 </div>
             </div>

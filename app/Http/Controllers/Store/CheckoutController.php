@@ -26,7 +26,7 @@ class CheckoutController extends Controller
     {
         $cart = $cartService->current();
         if ($cart->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Add items to your basket before checking out.');
+            return redirect()->route('cart.index')->with('error', 'Add items to your cart before checking out.');
         }
 
         if (setting('maintenance_mode', false)) {
@@ -64,6 +64,6 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('orders.show', $order)
-            ->with('success', "Order {$order->order_number} confirmed! Your QuickMan rider is preparing your basket.");
+            ->with('success', "Order {$order->order_number} confirmed! Your QuickMan rider is preparing your order.");
     }
 }
