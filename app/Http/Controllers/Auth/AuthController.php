@@ -84,7 +84,7 @@ class AuthController extends Controller
                 user: $user,
                 amount: $bonus,
                 type: WalletTransactionType::Bonus,
-                description: 'Welcome gift — enjoy your first QuickMan basket!',
+                description: 'Welcome gift — enjoy your first QuickMan cart!',
             );
         }
 

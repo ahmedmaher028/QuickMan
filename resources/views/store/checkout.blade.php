@@ -5,7 +5,7 @@
     <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="{{ route('home') }}">Home</a>
         <span class="sep">/</span>
-        <a href="{{ route('cart.index') }}">Basket</a>
+        <a href="{{ route('cart.index') }}">Cart</a>
         <span class="sep">/</span>
         <strong>Checkout</strong>
     </nav>

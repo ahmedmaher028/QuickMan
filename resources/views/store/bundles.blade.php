@@ -12,7 +12,7 @@
         <div>
             <span class="eyebrow">Curated boxes</span>
             <h1>Bundle your week and save</h1>
-            <p>Ready-made baskets for breakfast, meal prep and family dinners. Add the whole box to your basket in one click.</p>
+            <p>Ready-made boxes for breakfast, meal prep and family dinners. Add the whole box to your cart in one click.</p>
         </div>
     </div>
 

@@ -58,7 +58,7 @@ class CartController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Added {$product->name} to your QuickMan basket.");
+        return back()->with('success', "Added {$product->name} to your QuickMan cart.");
     }
 
     public function addBundle(Bundle $bundle, CartService $cartService): RedirectResponse
@@ -66,7 +66,7 @@ class CartController extends Controller
         $added = $cartService->addBundle($bundle);
 
         return redirect()->route('cart.index')
-            ->with('success', "Added {$added} item(s) from \"{$bundle->name}\" bundle to your basket!");
+            ->with('success', "Added {$added} item(s) from \"{$bundle->name}\" bundle to your cart!");
     }
 
     public function update(Request $request, CartItem $item, CartService $cartService): RedirectResponse
@@ -83,7 +83,7 @@ class CartController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Basket updated.');
+        return back()->with('success', 'Cart updated.');
     }
 
     public function remove(CartItem $item, CartService $cartService): RedirectResponse
@@ -92,7 +92,7 @@ class CartController extends Controller
 
         $cartService->removeItem($item);
 
-        return back()->with('success', 'Item removed from your basket.');
+        return back()->with('success', 'Item removed from your cart.');
     }
 
     public function applyCoupon(Request $request, CartService $cartService, CouponService $coupons): RedirectResponse

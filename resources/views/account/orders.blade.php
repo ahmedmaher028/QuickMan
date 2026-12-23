@@ -11,7 +11,7 @@
     <div class="page-head">
         <div>
             <h1>My orders</h1>
-            <p>Track current deliveries and reorder past baskets.</p>
+            <p>Track current deliveries and reorder past carts.</p>
         </div>
         <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">Continue shopping</a>
     </div>

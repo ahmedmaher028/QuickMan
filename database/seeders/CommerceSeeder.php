@@ -209,7 +209,7 @@ class CommerceSeeder extends Seeder
 
         // Seed Support Tickets
         $tickets = [
-            ['subject' => 'Missing mint bunch from morning basket', 'category' => 'order', 'priority' => 'high', 'status' => SupportTicketStatus::Open],
+            ['subject' => 'Missing mint bunch from morning order', 'category' => 'order', 'priority' => 'high', 'status' => SupportTicketStatus::Open],
             ['subject' => 'How do I activate QuickPass annual billing?', 'category' => 'quickpass', 'priority' => 'normal', 'status' => SupportTicketStatus::InProgress],
             ['subject' => 'Delivery zone expansion inquiry for Shorouk City', 'category' => 'coverage', 'priority' => 'low', 'status' => SupportTicketStatus::Resolved],
         ];
