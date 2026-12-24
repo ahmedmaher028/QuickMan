@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') — QuickMan Admin</title>
+    <meta name="theme-color" content="#17231c">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
 </head>
 <body>
     <div class="adm-shell">
         <aside class="adm-sidebar" data-admin-sidebar>
             <a href="{{ route('admin.dashboard') }}" class="adm-brand">
-                <span class="adm-brand-mark"><x-icon name="leaf" :size="19" /></span>
+                <span class="adm-brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                 <span>Quick<em>Man</em></span>
                 <span class="adm-brand-tag">Admin</span>
             </a>

@@ -89,12 +89,14 @@ ul { margin: 0; }
     width: 38px;
     height: 38px;
     border-radius: 11px;
-    background: var(--qm-green);
-    color: #fff;
-    display: grid;
+    display: inline-grid;
     place-items: center;
-    box-shadow: 0 6px 14px -8px rgba(31, 111, 80, 0.8);
+    flex-shrink: 0;
+    filter: drop-shadow(0 6px 10px rgba(18, 60, 43, 0.22));
+    transition: transform 0.2s ease;
 }
+.brand-mark img { width: 100%; height: 100%; display: block; border-radius: 11px; }
+.brand:hover .brand-mark { transform: rotate(-4deg) scale(1.04); }
 .brand em { font-style: normal; color: var(--qm-accent); }
 .header-search { position: relative; flex: 1; max-width: 520px; }
 .header-search .icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--qm-muted); }
@@ -644,7 +646,8 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .auth-side::after { content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%; right: -90px; bottom: -100px; background: rgba(255, 196, 112, 0.22); }
 .auth-side-content { position: relative; z-index: 1; }
 .auth-side .brand { color: #fff; }
-.auth-side .brand-mark { background: rgba(255, 255, 255, 0.16); box-shadow: none; }
+.auth-side .brand-mark img,
+.footer-brand .brand-mark img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24); }
 .auth-side h2 { font-size: 29px; margin: 32px 0 10px; max-width: 330px; }
 .auth-side p { color: rgba(240, 248, 243, 0.82); font-size: 14px; max-width: 340px; }
 .auth-points { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: rgba(240, 248, 243, 0.9); }

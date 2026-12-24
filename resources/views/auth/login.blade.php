@@ -6,7 +6,7 @@
         <aside class="auth-side">
             <div class="auth-side-content">
                 <a href="{{ route('home') }}" class="brand">
-                    <span class="brand-mark"><x-icon name="leaf" :size="20" /></span>
+                    <span class="brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                     <span>Quick<em style="color: #f5c577;">Man</em></span>
                 </a>
                 <h2>Your weekly shop, one tap away.</h2>
