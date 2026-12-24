@@ -12,6 +12,11 @@
     <link rel="stylesheet" href="{{ asset('assets/css/quickman.css') }}">
 </head>
 <body>
+    @php
+        $storeOptions = $availableStores ?? collect();
+        $lockedStoreAdmin = auth()->check() && auth()->user()->isAdmin() && ! auth()->user()->isSuperAdmin();
+    @endphp
+
     @if(setting('announcement_bar_enabled', true))
         <div class="announcement">
             {{ setting('announcement_bar_text', 'Free delivery on orders over EGP 450 · Use QUICK50 for EGP 50 off your first order') }}
@@ -32,6 +37,20 @@
                 </form>
 
                 <div class="header-actions">
+                    @if($storeOptions->count() > 1 && ! $lockedStoreAdmin)
+                        <form action="{{ route('store.switch') }}" method="POST" class="store-switcher">
+                            @csrf
+                            <x-icon name="store" :size="16" />
+                            <select name="store_id" onchange="this.form.submit()" aria-label="Choose store">
+                                @foreach($storeOptions as $storeOption)
+                                    <option value="{{ $storeOption->id }}" @selected(($currentStore ?? null)?->id === $storeOption->id)>
+                                        {{ $storeOption->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
+                    @endif
+
                     @if(isset($activeZones) && $activeZones->isNotEmpty())
                         <form action="{{ route('cart.zone.set') }}" method="POST" class="zone-switcher">
                             @csrf
@@ -112,6 +131,19 @@
                     <a href="{{ route('categories.show', $navCat) }}">{{ $navCat->name }}</a>
                 @endforeach
             </nav>
+            @if($storeOptions->count() > 1 && ! $lockedStoreAdmin)
+                <form action="{{ route('store.switch') }}" method="POST" class="drawer-store-switch">
+                    @csrf
+                    <label for="drawer-store-select">Shopping at</label>
+                    <select id="drawer-store-select" name="store_id" class="form-control" onchange="this.form.submit()">
+                        @foreach($storeOptions as $storeOption)
+                            <option value="{{ $storeOption->id }}" @selected(($currentStore ?? null)?->id === $storeOption->id)>
+                                {{ $storeOption->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            @endif
             <div class="drawer-actions">
                 @auth
                     <a href="{{ route('account.index') }}" class="btn btn-outline btn-block">My account</a>
@@ -182,6 +214,7 @@
                         <a href="{{ route('register') }}">Create account</a>
                     @endauth
                     <a href="{{ route('account.index') }}#support">Customer support</a>
+                    <a href="{{ route('admin.login') }}">Staff sign in</a>
                 </div>
 
                 <div class="footer-col footer-newsletter">

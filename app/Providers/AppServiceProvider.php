@@ -38,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-staff', fn (User $user) => $user->isSuperAdmin() || $user->hasPermission('staff.manage'));
         Gate::define('adjust-wallet', fn (User $user) => $user->isSuperAdmin() || $user->hasPermission('wallet.adjust'));
         Gate::define('manage-settings', fn (User $user) => $user->isSuperAdmin() || $user->hasPermission('settings.manage'));
+        Gate::define('manage-stores', fn (User $user) => $user->isSuperAdmin());
 
         View::composer(['layouts.store', 'store.*'], function ($view): void {
             try {

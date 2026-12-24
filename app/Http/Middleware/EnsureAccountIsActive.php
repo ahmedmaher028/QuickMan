@@ -18,7 +18,9 @@ class EnsureAccountIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')
+            $loginRoute = $request->is('admin', 'admin/*') ? 'admin.login' : 'login';
+
+            return redirect()->route($loginRoute)
                 ->withErrors(['email' => 'Your QuickMan account has been suspended. Please contact support.']);
         }
 
