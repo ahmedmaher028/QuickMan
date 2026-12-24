@@ -3,6 +3,8 @@
 @php
     $items = $showAll ? $bundle->products : $bundle->products->take(4);
     $images = $bundle->products->take(4)->map(fn ($product) => product_image_url($product->image_path))->filter();
+    $availableCount = $bundle->products->filter(fn ($product) => $product->is_active && $product->stock_quantity >= max(1, (int) $product->pivot->quantity))->count();
+    $hasUnavailable = $availableCount < $bundle->products->count();
 @endphp
 
 <article class="bundle-card">
@@ -17,9 +19,12 @@
     <div class="bundle-body">
         <div class="bundle-topline">
             <span class="badge badge-teal">Serves {{ $bundle->servings }}</span>
-            @if($bundle->discount_percentage)
-                <span class="badge badge-orange">Save {{ $bundle->discount_percentage }}%</span>
-            @endif
+            <span class="bundle-badges">
+                <span class="badge badge-sky">{{ $bundle->totalUnits() }} units</span>
+                @if($bundle->discount_percentage)
+                    <span class="badge badge-orange">Save {{ $bundle->discount_percentage }}%</span>
+                @endif
+            </span>
         </div>
 
         <h3>{{ $bundle->name }}</h3>
@@ -41,6 +46,10 @@
             @endif
         </ul>
 
+        @if($hasUnavailable)
+            <p class="bundle-note">Some items are out of stock and will be skipped when added.</p>
+        @endif
+
         <div class="bundle-footer">
             <div>
                 <span class="bundle-price">{{ format_egp($bundle->price, false) }}</span>
@@ -48,10 +57,14 @@
                     <span class="bundle-compare">{{ format_egp($bundle->compare_at_price, false) }}</span>
                 @endif
             </div>
-            <form method="POST" action="{{ route('cart.add-bundle', $bundle) }}">
-                @csrf
-                <button type="submit" class="btn btn-dark btn-sm">Add bundle</button>
-            </form>
+            @if($availableCount === 0)
+                <button type="button" class="btn btn-dark btn-sm" disabled>Out of stock</button>
+            @else
+                <form method="POST" action="{{ route('cart.add-bundle', $bundle) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-dark btn-sm">Add offer</button>
+                </form>
+            @endif
         </div>
     </div>
 </article>

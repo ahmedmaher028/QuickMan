@@ -1,13 +1,13 @@
 @extends('layouts.admin')
-@section('title', 'Bundles')
+@section('title', 'Grouped offers')
 @section('section', 'Catalog')
-@section('heading', 'Bundles')
+@section('heading', 'Grouped offers')
 
 @section('content')
     <div class="adm-page-head">
         <div>
-            <h2 style="font-size: 20px;">Curated bundles</h2>
-            <p>Ready-made bundles customers can add to their cart in one click.</p>
+            <h2 style="font-size: 20px;">Grouped offers</h2>
+            <p>Bundle products with fixed quantities, pricing and optional start/end dates. Customers add the whole group to their cart in one step.</p>
         </div>
     </div>
 
@@ -16,16 +16,26 @@
             <div class="adm-table-wrap">
                 <table class="adm-table">
                     <thead>
-                        <tr><th>Bundle</th><th>Price</th><th>Items</th><th>Serves</th><th>Visibility</th><th></th></tr>
+                        <tr><th>Offer</th><th>Price</th><th>Contents</th><th>Window</th><th>Status</th><th></th></tr>
                     </thead>
                     <tbody>
                         @forelse($bundles as $bundle)
+                            @php $status = $bundle->scheduleStatus(); @endphp
                             <tr>
                                 <td>
-                                    <div class="adm-row-title">{{ $bundle->name }}</div>
-                                    @if($bundle->tagline)
-                                        <div class="adm-row-sub">{{ $bundle->tagline }}</div>
-                                    @endif
+                                    <div class="adm-row-title">
+                                        {{ $bundle->name }}
+                                        @if($bundle->is_featured)
+                                            <span class="badge badge-amber">Featured</span>
+                                        @endif
+                                    </div>
+                                    <div class="adm-row-sub">
+                                        @if($bundle->products->isNotEmpty())
+                                            {{ $bundle->products->map(fn ($product) => max(1, (int) $product->pivot->quantity).'× '.$product->name)->implode(', ') }}
+                                        @else
+                                            {{ $bundle->tagline ?: 'No products attached' }}
+                                        @endif
+                                    </div>
                                 </td>
                                 <td>
                                     <strong>{{ format_egp($bundle->price, false) }}</strong>
@@ -33,19 +43,38 @@
                                         <div class="adm-row-sub" style="text-decoration: line-through;">{{ format_egp($bundle->compare_at_price, false) }}</div>
                                     @endif
                                 </td>
-                                <td>{{ $bundle->products->count() }}</td>
-                                <td>{{ $bundle->servings }}</td>
-                                <td><span class="badge badge-{{ $bundle->is_active ? 'teal' : 'slate' }}">{{ $bundle->is_active ? 'Active' : 'Hidden' }}</span></td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.bundles.destroy', $bundle) }}" data-confirm="Delete bundle {{ $bundle->name }}?">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">Delete</button>
-                                    </form>
+                                    {{ $bundle->products->count() }} products
+                                    <div class="adm-row-sub">{{ $bundle->totalUnits() }} units</div>
+                                </td>
+                                <td>
+                                    @if($bundle->starts_at || $bundle->ends_at)
+                                        <span class="adm-small">{{ $bundle->starts_at?->format('M j, Y H:i') ?? 'Now' }} → {{ $bundle->ends_at?->format('M j, Y H:i') ?? 'Open' }}</span>
+                                    @else
+                                        <span class="adm-small adm-muted">Always on</span>
+                                    @endif
+                                    <div class="adm-row-sub">Sort {{ $bundle->sort_order }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ $bundle->scheduleBadgeClass() }}">{{ $bundle->scheduleLabel() }}</span>
+                                </td>
+                                <td>
+                                    <div class="adm-table-actions">
+                                        <a href="{{ route('admin.bundles.edit', $bundle) }}" class="adm-btn adm-btn-light adm-btn-sm">Edit</a>
+                                        <form method="POST" action="{{ route('admin.bundles.toggle', $bundle) }}">
+                                            @csrf
+                                            <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">{{ $bundle->is_active ? 'Hide' : 'Show' }}</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.bundles.destroy', $bundle) }}" data-confirm="Delete offer {{ $bundle->name }}?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">Delete</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="adm-empty">No bundles yet.</td></tr>
+                            <tr><td colspan="6" class="adm-empty">No grouped offers yet. Create one on the right.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -55,66 +84,12 @@
         <section class="adm-card">
             <div class="adm-card-head">
                 <div>
-                    <h3>Create bundle</h3>
-                    <p>Pick at least two products.</p>
+                    <h3>Create grouped offer</h3>
+                    <p>Pick at least two products and set each quantity.</p>
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.bundles.store') }}">
-                @csrf
-                <div class="adm-field">
-                    <label class="adm-label" for="bundle-name">Name</label>
-                    <input id="bundle-name" type="text" name="name" value="{{ old('name') }}" required class="adm-input">
-                    @error('name')<span class="adm-error">{{ $message }}</span>@enderror
-                </div>
-                <div class="adm-field">
-                    <label class="adm-label" for="bundle-tagline">Tagline</label>
-                    <input id="bundle-tagline" type="text" name="tagline" value="{{ old('tagline') }}" class="adm-input">
-                </div>
-                <div class="adm-field">
-                    <label class="adm-label" for="bundle-description">Description</label>
-                    <textarea id="bundle-description" name="description" rows="2" class="adm-textarea">{{ old('description') }}</textarea>
-                </div>
-                <div class="adm-form-grid">
-                    <div class="adm-field">
-                        <label class="adm-label" for="bundle-price">Price (EGP)</label>
-                        <input id="bundle-price" type="number" step="0.01" min="1" name="price" value="{{ old('price') }}" required class="adm-input">
-                        @error('price')<span class="adm-error">{{ $message }}</span>@enderror
-                    </div>
-                    <div class="adm-field">
-                        <label class="adm-label" for="bundle-compare">Compare-at price</label>
-                        <input id="bundle-compare" type="number" step="0.01" min="0" name="compare_at_price" value="{{ old('compare_at_price') }}" class="adm-input">
-                        @error('compare_at_price')<span class="adm-error">{{ $message }}</span>@enderror
-                    </div>
-                    <div class="adm-field">
-                        <label class="adm-label" for="bundle-servings">Servings</label>
-                        <input id="bundle-servings" type="number" min="1" max="50" name="servings" value="{{ old('servings', 4) }}" required class="adm-input">
-                        @error('servings')<span class="adm-error">{{ $message }}</span>@enderror
-                    </div>
-                    <div class="adm-field">
-                        <label class="adm-label" for="bundle-accent">Accent color</label>
-                        <input id="bundle-accent" type="text" name="accent_color" value="{{ old('accent_color', '#1F6F50') }}" class="adm-input">
-                    </div>
-                </div>
-                <div class="adm-field">
-                    <span class="adm-label">Included products</span>
-                    <div class="adm-checkbox-list">
-                        @php $selectedProducts = collect(old('product_ids', []))->map(fn ($id) => (int) $id); @endphp
-                        @foreach($products as $product)
-                            <label class="adm-check">
-                                <input type="checkbox" name="product_ids[]" value="{{ $product->id }}" @checked($selectedProducts->contains($product->id))>
-                                <span>{{ $product->name }} <span class="adm-muted">· {{ format_egp($product->price, false) }}</span></span>
-                            </label>
-                        @endforeach
-                    </div>
-                    @error('product_ids')<span class="adm-error">{{ $message }}</span>@enderror
-                </div>
-                <div class="adm-check-row">
-                    <label class="adm-check"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured'))> Featured</label>
-                    <label class="adm-check"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))> Active</label>
-                </div>
-                <button type="submit" class="adm-btn adm-btn-primary">Create bundle</button>
-            </form>
+            @include('admin.bundles._form', ['bundle' => null])
         </section>
     </div>
 @endsection

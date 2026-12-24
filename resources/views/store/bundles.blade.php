@@ -1,26 +1,26 @@
 @extends('layouts.store')
-@section('title', 'Curated Bundles — QuickMan')
+@section('title', 'Grouped Offers — QuickMan')
 
 @section('content')
     <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="{{ route('home') }}">Home</a>
         <span class="sep">/</span>
-        <strong>Bundles</strong>
+        <strong>Offers</strong>
     </nav>
 
     <div class="page-head">
         <div>
-            <span class="eyebrow">Curated boxes</span>
-            <h1>Bundle your week and save</h1>
-            <p>Ready-made boxes for breakfast, meal prep and family dinners. Add the whole box to your cart in one click.</p>
+            <span class="eyebrow">Grouped offers</span>
+            <h1>Curated bundles, one tap to cart</h1>
+            <p>Fixed-quantity boxes for breakfast, meal prep and family dinners. Each offer lists exactly what it includes, and adds the full group to your cart together.</p>
         </div>
     </div>
 
     @if($bundles->isEmpty())
         <div class="panel empty-state">
             <div class="empty-icon"><x-icon name="package" :size="27" /></div>
-            <h2>No bundles available yet</h2>
-            <p>Browse the market while we put together this week's boxes.</p>
+            <h2>No offers available right now</h2>
+            <p>Browse the market while we put together the next group of offers.</p>
             <a href="{{ route('shop.index') }}" class="btn btn-primary">Browse groceries</a>
         </div>
     @else

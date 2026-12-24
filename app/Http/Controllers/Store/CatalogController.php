@@ -53,7 +53,12 @@ class CatalogController extends Controller
 
     public function bundles(): View
     {
-        $bundles = Bundle::query()->active()->with('products.category')->get();
+        $bundles = Bundle::query()
+            ->live()
+            ->whereHas('products', fn ($query) => $query->active())
+            ->with(['products' => fn ($query) => $query->active()->with('category')->orderBy('name')])
+            ->ordered()
+            ->get();
 
         return view('store.bundles', compact('bundles'));
     }

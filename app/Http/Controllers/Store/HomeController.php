@@ -52,7 +52,14 @@ class HomeController extends Controller
             ->sortBy(fn (Product $product) => array_search($product->id, $flashDealIds, true))
             ->values();
 
-        $bundles = Bundle::query()->active()->where('is_featured', true)->with('products')->limit(4)->get();
+        $bundles = Bundle::query()
+            ->live()
+            ->where('is_featured', true)
+            ->whereHas('products', fn ($query) => $query->active())
+            ->with(['products' => fn ($query) => $query->active()->orderBy('name')])
+            ->ordered()
+            ->limit(4)
+            ->get();
         $zones = DeliveryZone::query()->active()->orderBy('city')->get();
 
         return view('store.home', compact(

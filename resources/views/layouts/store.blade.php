@@ -100,7 +100,7 @@
                     <a href="{{ route('home') }}" class="nav-link {{ active_route('home') }}">Home</a>
                     <a href="{{ route('shop.index') }}" class="nav-link {{ active_route('shop.index') }}">All groceries</a>
                     <a href="{{ route('deals.index') }}" class="nav-link is-deal {{ active_route('deals.index') }}">Weekly deals</a>
-                    <a href="{{ route('bundles.index') }}" class="nav-link {{ active_route('bundles.index') }}">Bundles</a>
+                    <a href="{{ route('offers.index') }}" class="nav-link {{ active_route(['offers.index', 'bundles.index']) }}">Offers</a>
                     @foreach($navCategories ?? [] as $navCat)
                         <a href="{{ route('categories.show', $navCat) }}" class="nav-link {{ request()->route('category')?->id === $navCat->id ? 'is-active' : '' }}">
                             {{ $navCat->name }}
@@ -126,7 +126,7 @@
                 <a href="{{ route('home') }}">Home</a>
                 <a href="{{ route('shop.index') }}">All groceries</a>
                 <a href="{{ route('deals.index') }}">Weekly deals</a>
-                <a href="{{ route('bundles.index') }}">Bundles</a>
+                <a href="{{ route('offers.index') }}">Offers</a>
                 @foreach($navCategories ?? [] as $navCat)
                     <a href="{{ route('categories.show', $navCat) }}">{{ $navCat->name }}</a>
                 @endforeach
@@ -200,7 +200,7 @@
                     <h4>Shop</h4>
                     <a href="{{ route('shop.index') }}">All groceries</a>
                     <a href="{{ route('deals.index') }}">Weekly deals</a>
-                    <a href="{{ route('bundles.index') }}">Bundles</a>
+                    <a href="{{ route('offers.index') }}">Offers</a>
                     <a href="{{ route('cart.index') }}">Your cart</a>
                 </div>
 
