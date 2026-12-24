@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246 64" role="img" aria-label="QuickMan">
+    <defs>
+        <linearGradient id="qm-bg" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2A8763"/>
+            <stop offset="0.55" stop-color="#1B6046"/>
+            <stop offset="1" stop-color="#0F3A29"/>
+        </linearGradient>
+        <linearGradient id="qm-leaf" x1="39" y1="38" x2="52" y2="51" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#FFD07A"/>
+            <stop offset="1" stop-color="#F0642A"/>
+        </linearGradient>
+    </defs>
+    <g transform="translate(4 4) scale(0.875)">
+        <rect width="64" height="64" rx="18" fill="url(#qm-bg)"/>
+        <path d="M15 20.5c5.4-5.2 12.2-7.3 19.7-6.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="31" cy="30.5" r="12.5" fill="none" stroke="#FFF8EC" stroke-width="5.8" stroke-linecap="round"/>
+        <path d="M38.8 38.8c5.7.2 10.2 3.2 12.1 9.7-6.7-.1-11.3-3.2-12.1-9.7Z" fill="url(#qm-leaf)"/>
+        <path d="M41.2 41.5c2.7 2.1 5 4.8 6.8 7.6" fill="none" stroke="#FFF8EC" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <text x="74" y="42" font-family="Inter, 'Avenir Next', 'Segoe UI', Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="-1.4" fill="#16241D">Quick<tspan fill="#E85D2A">Man</tspan></text>
+</svg>

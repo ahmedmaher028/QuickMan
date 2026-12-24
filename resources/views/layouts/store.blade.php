@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'QuickMan — Fresh Groceries Delivered')</title>
     <meta name="description" content="@yield('meta_description', setting('store_tagline', 'Fresh groceries and everyday essentials from your neighborhood.'))">
+    <meta name="theme-color" content="#1f6f50">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/quickman-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/quickman.css') }}">
 </head>
 <body>
@@ -19,7 +22,7 @@
         <div class="container">
             <div class="header-inner">
                 <a href="{{ route('home') }}" class="brand" aria-label="QuickMan home">
-                    <span class="brand-mark"><x-icon name="leaf" :size="21" /></span>
+                    <span class="brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                     <span>Quick<em>Man</em></span>
                 </a>
 
@@ -93,7 +96,7 @@
         <div class="drawer-panel">
             <div class="drawer-head">
                 <span class="brand">
-                    <span class="brand-mark"><x-icon name="leaf" :size="19" /></span>
+                    <span class="brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                     <span>Quick<em>Man</em></span>
                 </span>
                 <button type="button" class="btn btn-outline btn-icon" data-drawer-close aria-label="Close menu">
@@ -155,7 +158,7 @@
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a href="{{ route('home') }}" class="brand">
-                        <span class="brand-mark"><x-icon name="leaf" :size="20" /></span>
+                        <span class="brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                         <span style="color:#fff">Quick<em style="color:#f5c577">Man</em></span>
                     </a>
                     <p>Your neighborhood grocery store, with fresh bakery, produce, coffee and everyday essentials delivered from local hubs.</p>
