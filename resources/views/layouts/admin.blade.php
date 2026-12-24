@@ -71,6 +71,13 @@
                 <x-icon name="settings" :size="17" /> Store settings
             </a>
 
+            @if(auth()->user()?->isSuperAdmin())
+                <div class="adm-nav-group">Platform</div>
+                <a href="{{ route('admin.stores.index') }}" class="adm-link {{ active_route('admin.stores.*') }}">
+                    <x-icon name="store" :size="17" /> Stores
+                </a>
+            @endif
+
             <div class="adm-sidebar-footer">
                 <a href="{{ route('home') }}" class="adm-link" style="margin: 0;">
                     <x-icon name="arrow-right" :size="16" /> View storefront
@@ -87,12 +94,36 @@
                         <x-icon name="menu" :size="19" />
                     </button>
                     <div style="min-width: 0;">
-                        <div class="adm-topbar-crumb">QuickMan Admin / @yield('section', 'Overview')</div>
+                        <div class="adm-topbar-crumb">{{ ($currentStore ?? null)?->name ?? 'QuickMan' }} Admin / @yield('section', 'Overview')</div>
                         <div class="adm-topbar-title">@yield('heading', 'Dashboard')</div>
                     </div>
                 </div>
 
                 <div class="adm-topbar-right">
+                    @php
+                        $adminStore = $currentStore ?? null;
+                        $storeOptions = $availableStores ?? collect();
+                        if ($storeOptions->isEmpty() && $adminStore) {
+                            $storeOptions = collect([$adminStore]);
+                        }
+                    @endphp
+
+                    @if(auth()->user()?->isSuperAdmin())
+                        <form method="POST" action="{{ route('admin.stores.switch') }}" class="adm-store-switch">
+                            @csrf
+                            <x-icon name="store" :size="15" />
+                            <select name="store_id" onchange="this.form.submit()" aria-label="Switch active store">
+                                @foreach($storeOptions as $storeOption)
+                                    <option value="{{ $storeOption->id }}" @selected(($adminStore?->id) === $storeOption->id)>{{ $storeOption->name }}</option>
+                                @endforeach
+                            </select>
+                        </form>
+                    @elseif($adminStore)
+                        <span class="adm-store-chip">
+                            <x-icon name="store" :size="15" /> {{ $adminStore->name }}
+                        </span>
+                    @endif
+
                     <div class="adm-user-chip">
                         <span class="adm-avatar">{{ auth()->user()?->initials }}</span>
                         <span class="adm-user-meta">

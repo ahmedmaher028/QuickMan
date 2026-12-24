@@ -51,7 +51,7 @@
             <div class="demo-box">
                 <strong>Demo accounts</strong> (password: <code>password</code>)<br>
                 Customer: <code>customer@quickman.eg</code><br>
-                Admin: <code>admin@quickman.eg</code>
+                Admin: <code>admin@quickman.eg</code> · <a href="{{ route('admin.login') }}" style="color: var(--qm-green-dark); font-weight: 700;">Staff sign in</a>
             </div>
 
             <p class="auth-footer">

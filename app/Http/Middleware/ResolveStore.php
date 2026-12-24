@@ -21,6 +21,7 @@ class ResolveStore
 
         if (! $request->is('api/*')) {
             View::share('currentStore', $store);
+            View::share('availableStores', Store::query()->active()->orderByDesc('is_default')->orderBy('name')->get());
         }
 
         try {
