@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Store;
 use App\Enums\ProductBadge;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\ReviewRequest;
+use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Bundle;
 use App\Models\Category;
@@ -32,8 +33,9 @@ class CatalogController extends Controller
         $categories = Category::query()->active()->root()->withCount(['products' => fn ($q) => $q->active()])->orderBy('sort_order')->get();
         $brands = Brand::query()->active()->orderBy('name')->get();
         $badges = ProductBadge::cases();
+        $shopBanner = Banner::query()->live()->placement('shop')->first();
 
-        return view('store.shop', compact('products', 'categories', 'brands', 'badges', 'filters'));
+        return view('store.shop', compact('products', 'categories', 'brands', 'badges', 'filters', 'shopBanner'));
     }
 
     public function category(Category $category, Request $request): View
@@ -59,8 +61,9 @@ class CatalogController extends Controller
             ->with(['products' => fn ($query) => $query->active()->with('category')->orderBy('name')])
             ->ordered()
             ->get();
+        $offerBanner = Banner::query()->live()->placement('offers')->first();
 
-        return view('store.bundles', compact('bundles'));
+        return view('store.bundles', compact('bundles', 'offerBanner'));
     }
 
     public function show(Product $product, RecommendationService $recommendations): View

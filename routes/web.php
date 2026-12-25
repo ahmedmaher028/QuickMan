@@ -142,7 +142,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('coupons', CouponController::class)->only(['index', 'store', 'destroy']);
 
     Route::post('/banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
-    Route::resource('banners', BannerController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('banners', BannerController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
 
     // QuickHub Zones & Slots
     Route::post('/zones/generate-slots', [ZoneController::class, 'generateSlots'])->name('zones.generate-slots');

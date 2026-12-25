@@ -3,52 +3,92 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BannerRequest;
 use App\Models\Banner;
+use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BannerController extends Controller
 {
     public function index(): View
     {
-        $banners = Banner::query()->orderBy('placement')->orderBy('sort_order')->get();
+        $banners = Banner::query()
+            ->orderByRaw("CASE placement WHEN 'hero' THEN 0 WHEN 'promo' THEN 1 WHEN 'shop' THEN 2 WHEN 'offers' THEN 3 ELSE 4 END")
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
 
         return view('admin.banners.index', compact('banners'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(BannerRequest $request, MediaUploadService $media): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'subtitle' => ['nullable', 'string', 'max:280'],
-            'badge_text' => ['nullable', 'string', 'max:60'],
-            'cta_label' => ['required', 'string', 'max:60'],
-            'cta_url' => ['required', 'string', 'max:255'],
-            'placement' => ['required', 'in:hero,promo'],
-            'bg_gradient' => ['nullable', 'string', 'max:255'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $data = $this->prepareData($request, true);
 
-        $data['is_active'] = true;
-        $data['bg_gradient'] = $data['bg_gradient'] ?: 'linear-gradient(130deg, #0F172A 0%, #1E293B 60%, #FF6B2B 145%)';
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $media->upload($request->file('image'), 'banners');
+        }
 
-        Banner::query()->create($data);
+        $banner = Banner::query()->create($data);
 
-        return back()->with('success', 'Campaign banner published.');
+        return redirect()->route('admin.banners.index')
+            ->with('success', "Banner \"{$banner->title}\" published.");
+    }
+
+    public function edit(Banner $banner): View
+    {
+        return view('admin.banners.edit', compact('banner'));
+    }
+
+    public function update(BannerRequest $request, Banner $banner, MediaUploadService $media): RedirectResponse
+    {
+        $data = $this->prepareData($request, $banner->is_active);
+
+        if ($request->hasFile('image')) {
+            $media->delete($banner->image_path);
+            $data['image_path'] = $media->upload($request->file('image'), 'banners');
+        } elseif ($request->boolean('remove_image')) {
+            $media->delete($banner->image_path);
+            $data['image_path'] = null;
+        }
+
+        $banner->update($data);
+
+        return redirect()->route('admin.banners.index')
+            ->with('success', "Banner \"{$banner->title}\" updated.");
     }
 
     public function toggle(Banner $banner): RedirectResponse
     {
         $banner->update(['is_active' => ! $banner->is_active]);
 
-        return back()->with('success', 'Banner visibility updated.');
+        return back()->with('success', "\"{$banner->title}\" is now ".($banner->is_active ? 'visible' : 'hidden').'.');
     }
 
-    public function destroy(Banner $banner): RedirectResponse
+    public function destroy(Banner $banner, MediaUploadService $media): RedirectResponse
     {
+        $title = $banner->title;
+        $media->delete($banner->image_path);
         $banner->delete();
 
-        return back()->with('success', 'Banner deleted.');
+        return back()->with('success', "Banner \"{$title}\" deleted.");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function prepareData(BannerRequest $request, bool $defaultActive): array
+    {
+        $data = $request->safe()->except(['image', 'remove_image']);
+        $data['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : $defaultActive;
+        $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+        $data['starts_at'] = $request->filled('starts_at') ? $data['starts_at'] : null;
+        $data['ends_at'] = $request->filled('ends_at') ? $data['ends_at'] : null;
+        $data['bg_gradient'] = filled($data['bg_gradient'] ?? null)
+            ? $data['bg_gradient']
+            : 'linear-gradient(135deg, #16382B 0%, #1F5C43 62%, #2F7D5A 100%)';
+
+        return $data;
     }
 }

@@ -28,6 +28,13 @@ class Banner extends Model
 {
     use BelongsToStore, HasActiveScope, LogsActivity;
 
+    public const PLACEMENTS = [
+        'hero' => 'Hero banner',
+        'promo' => 'Promo card',
+        'shop' => 'Shop banner',
+        'offers' => 'Offers banner',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -40,7 +47,14 @@ class Banner extends Model
 
     public function scopePlacement(Builder $query, string $placement): Builder
     {
-        return $query->where('placement', $placement)->orderBy('sort_order');
+        return $query->where('placement', $placement)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderBy('id');
     }
 
     public function scopeLive(Builder $query): Builder
@@ -48,5 +62,54 @@ class Banner extends Model
         return $query->where('is_active', true)
             ->where(fn (Builder $q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->where(fn (Builder $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()));
+    }
+
+    public function isLive(): bool
+    {
+        return $this->is_active
+            && (! $this->starts_at || $this->starts_at->lte(now()))
+            && (! $this->ends_at || $this->ends_at->gte(now()));
+    }
+
+    public function placementLabel(): string
+    {
+        return self::PLACEMENTS[$this->placement] ?? ucfirst((string) $this->placement);
+    }
+
+    public function scheduleStatus(): string
+    {
+        if (! $this->is_active) {
+            return 'hidden';
+        }
+
+        if ($this->starts_at && $this->starts_at->isFuture()) {
+            return 'scheduled';
+        }
+
+        if ($this->ends_at && $this->ends_at->isPast()) {
+            return 'expired';
+        }
+
+        return 'live';
+    }
+
+    public function scheduleLabel(): string
+    {
+        return match ($this->scheduleStatus()) {
+            'live' => 'Live',
+            'scheduled' => 'Scheduled',
+            'expired' => 'Expired',
+            default => 'Hidden',
+        };
+    }
+
+    public function scheduleBadgeClass(): string
+    {
+        return match ($this->scheduleStatus()) {
+            'live' => 'teal',
+            'scheduled' => 'amber',
+            'expired' => 'rose',
+            default => 'slate',
+        };
     }
 }
