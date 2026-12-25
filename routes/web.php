@@ -37,6 +37,7 @@ Route::post('/store/switch', StoreSwitchController::class)->name('store.switch')
 Route::get('/shop', [CatalogController::class, 'index'])->name('shop.index');
 Route::get('/categories/{category}', [CatalogController::class, 'category'])->name('categories.show');
 Route::get('/deals', [CatalogController::class, 'deals'])->name('deals.index');
+Route::get('/offers', [CatalogController::class, 'bundles'])->name('offers.index');
 Route::get('/bundles', [CatalogController::class, 'bundles'])->name('bundles.index');
 Route::get('/products/{product}', [CatalogController::class, 'show'])->name('products.show');
 
@@ -117,10 +118,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/products/{product}/toggle', [AdminProductController::class, 'toggleActive'])->name('products.toggle');
     Route::resource('products', AdminProductController::class)->except(['show']);
 
-    // Categories, Brands & Bundles
+    // Categories, Brands & Grouped Offers (bundles)
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('brands', BrandController::class)->only(['index', 'store', 'destroy']);
-    Route::resource('bundles', BundleController::class)->only(['index', 'store', 'destroy']);
+    Route::post('/bundles/{bundle}/toggle', [BundleController::class, 'toggle'])->name('bundles.toggle');
+    Route::resource('bundles', BundleController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
 
     // Orders & Dispatch
     Route::get('/orders/export', [AdminOrderController::class, 'export'])->name('orders.export');

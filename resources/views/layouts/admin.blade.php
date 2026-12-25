@@ -37,7 +37,7 @@
                 <x-icon name="store" :size="17" /> Brands
             </a>
             <a href="{{ route('admin.bundles.index') }}" class="adm-link {{ active_route('admin.bundles.*') }}">
-                <x-icon name="package" :size="17" /> Bundles
+                <x-icon name="package" :size="17" /> Grouped offers
             </a>
 
             <div class="adm-nav-group">Customers &amp; marketing</div>

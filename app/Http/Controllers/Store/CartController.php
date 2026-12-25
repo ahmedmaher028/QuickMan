@@ -63,10 +63,21 @@ class CartController extends Controller
 
     public function addBundle(Bundle $bundle, CartService $cartService): RedirectResponse
     {
-        $added = $cartService->addBundle($bundle);
+        abort_unless($bundle->isLive(), 404);
 
-        return redirect()->route('cart.index')
-            ->with('success', "Added {$added} item(s) from \"{$bundle->name}\" bundle to your cart!");
+        $result = $cartService->addBundle($bundle);
+
+        if ($result['units'] === 0) {
+            return back()->with('error', "\"{$bundle->name}\" is currently out of stock.");
+        }
+
+        $message = "Added {$result['units']} unit(s) from \"{$bundle->name}\" to your cart.";
+
+        if ($result['skipped'] !== []) {
+            $message .= ' Skipped unavailable: '.implode(', ', $result['skipped']).'.';
+        }
+
+        return redirect()->route('cart.index')->with('success', $message);
     }
 
     public function update(Request $request, CartItem $item, CartService $cartService): RedirectResponse

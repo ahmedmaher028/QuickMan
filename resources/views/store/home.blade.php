@@ -107,7 +107,7 @@
                         <p>Reserve a scheduled morning slot between 5 AM and 1 PM. Perfect for breakfast boxes.</p>
                     </div>
                 </div>
-                <a href="{{ route('bundles.index') }}" class="btn btn-outline btn-sm">Morning boxes</a>
+                <a href="{{ route('offers.index') }}" class="btn btn-outline btn-sm">See offers</a>
             </div>
         </div>
     </section>
@@ -204,11 +204,11 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Curated boxes</span>
+                    <span class="eyebrow">Grouped offers</span>
                     <h2>Bundle your week and save</h2>
                     <p>Curated boxes for breakfast, meal prep and family dinners, ready in one tap.</p>
                 </div>
-                <a href="{{ route('bundles.index') }}" class="link-arrow">All bundles <x-icon name="arrow-right" :size="15" /></a>
+                <a href="{{ route('offers.index') }}" class="link-arrow">All offers <x-icon name="arrow-right" :size="15" /></a>
             </div>
 
             <div class="bundle-grid">
