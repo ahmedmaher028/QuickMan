@@ -16,6 +16,8 @@
         </div>
     </div>
 
+    <x-ad-banner :banner="$offerBanner" />
+
     @if($bundles->isEmpty())
         <div class="panel empty-state">
             <div class="empty-icon"><x-icon name="package" :size="27" /></div>

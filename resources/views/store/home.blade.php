@@ -22,7 +22,10 @@
         ];
     @endphp
 
-    <section class="hero">
+    <section class="hero" style="background: {{ $heroBanner?->bg_gradient ?: 'linear-gradient(135deg, #16382b 0%, #1f5c43 62%, #2f7d5a 100%)' }};">
+        @if($heroBanner?->image_path)
+            <img class="hero-bg-image" src="{{ product_image_url($heroBanner->image_path) }}" alt="" loading="lazy">
+        @endif
         <div class="hero-content">
             @if($heroBanner?->badge_text)
                 <span class="hero-eyebrow"><x-icon name="truck" :size="14" /> {{ $heroBanner->badge_text }}</span>
@@ -160,6 +163,9 @@
             <div class="promo-grid">
                 @foreach($promoBanners as $banner)
                     <article class="promo-card" style="background: {{ $banner->bg_gradient ?: 'linear-gradient(125deg, #7C2D12 0%, #C2410C 62%, #EA7A3C 100%)' }};">
+                        @if($banner->image_path)
+                            <img class="promo-card-image" src="{{ product_image_url($banner->image_path) }}" alt="" loading="lazy">
+                        @endif
                         <div>
                             @if($banner->badge_text)
                                 <span class="badge badge-solid">{{ $banner->badge_text }}</span>

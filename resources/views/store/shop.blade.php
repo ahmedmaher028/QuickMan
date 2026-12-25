@@ -47,6 +47,8 @@
         </form>
     </div>
 
+    <x-ad-banner :banner="$shopBanner" />
+
     <div class="shop-layout">
         <aside class="panel filter-card collapsed" data-filter-card>
             <h3 class="filter-title"><x-icon name="filter" :size="17" /> Filters</h3>
