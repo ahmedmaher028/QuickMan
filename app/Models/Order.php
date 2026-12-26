@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'delivery_slot_id',
     'address_id',
     'coupon_id',
+    'subscription_id',
     'delivery_type',
     'status',
     'payment_method',
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'payment_reference',
     'subtotal',
     'discount_amount',
+    'subscription_discount_amount',
     'delivery_fee',
     'tax_amount',
     'tip_amount',
@@ -45,7 +47,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'estimated_delivery_at',
     'confirmed_at',
     'preparing_at',
+    'packed_at',
+    'ready_for_pickup_at',
     'dispatched_at',
+    'near_you_at',
     'delivered_at',
     'cancelled_at',
     'cancellation_reason',
@@ -63,6 +68,7 @@ class Order extends Model
             'payment_status' => PaymentStatus::class,
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
+            'subscription_discount_amount' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'tip_amount' => 'decimal:2',
@@ -73,7 +79,10 @@ class Order extends Model
             'estimated_delivery_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'preparing_at' => 'datetime',
+            'packed_at' => 'datetime',
+            'ready_for_pickup_at' => 'datetime',
             'dispatched_at' => 'datetime',
+            'near_you_at' => 'datetime',
             'delivered_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
@@ -107,6 +116,11 @@ class Order extends Model
     public function coupon(): BelongsTo
     {
         return $this->belongsTo(Coupon::class);
+    }
+
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
     }
 
     public function items(): HasMany
@@ -146,12 +160,26 @@ class Order extends Model
 
     public function scopeActivePipeline(Builder $query): Builder
     {
-        return $query->whereIn('status', [
-            OrderStatus::Pending->value,
-            OrderStatus::Confirmed->value,
-            OrderStatus::Preparing->value,
-            OrderStatus::OutForDelivery->value,
-        ]);
+        return $query->whereIn('status', OrderStatus::activeValues());
+    }
+
+    /**
+     * Human-friendly status timestamp map used by tracking timelines.
+     *
+     * @return array<string, mixed>
+     */
+    public function statusTimestamps(): array
+    {
+        return [
+            OrderStatus::Pending->value => $this->created_at,
+            OrderStatus::Confirmed->value => $this->confirmed_at,
+            OrderStatus::Preparing->value => $this->preparing_at,
+            OrderStatus::Packed->value => $this->packed_at,
+            OrderStatus::ReadyForPickup->value => $this->ready_for_pickup_at,
+            OrderStatus::OutForDelivery->value => $this->dispatched_at,
+            OrderStatus::NearYou->value => $this->near_you_at,
+            OrderStatus::Delivered->value => $this->delivered_at,
+        ];
     }
 
     protected function filterBySearch(Builder $query, string $value): void
