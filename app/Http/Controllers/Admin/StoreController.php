@@ -18,6 +18,8 @@ class StoreController extends Controller
         Gate::authorize('manage-stores');
 
         $stores = Store::query()
+            ->with('owner')
+            ->orderByRaw("FIELD(status, 'pending', 'approved', 'suspended', 'rejected')")
             ->orderByDesc('is_default')
             ->orderBy('name')
             ->get();
@@ -90,12 +92,85 @@ class StoreController extends Controller
         return back()->with('success', "Store \"{$store->name}\" updated.");
     }
 
+    public function approve(Store $store): RedirectResponse
+    {
+        Gate::authorize('manage-stores');
+
+        if ($store->isDefault()) {
+            return back()->withErrors(['store' => 'The default storefront is already approved.']);
+        }
+
+        $store->update([
+            'status' => 'approved',
+            'is_active' => true,
+            'approved_at' => now(),
+            'suspended_at' => null,
+            'rejection_reason' => null,
+        ]);
+
+        return back()->with('success', "\"{$store->name}\" was approved and is now live on the marketplace.");
+    }
+
+    public function reject(Request $request, Store $store): RedirectResponse
+    {
+        Gate::authorize('manage-stores');
+
+        if ($store->isDefault()) {
+            return back()->withErrors(['store' => 'The default storefront cannot be rejected.']);
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $store->update([
+            'status' => 'rejected',
+            'is_active' => false,
+            'rejection_reason' => $validated['rejection_reason'],
+            'suspended_at' => null,
+        ]);
+
+        return back()->with('success', "\"{$store->name}\" application was rejected.");
+    }
+
+    public function suspend(Store $store): RedirectResponse
+    {
+        Gate::authorize('manage-stores');
+
+        if ($store->isDefault()) {
+            return back()->withErrors(['store' => 'The default storefront must stay active.']);
+        }
+
+        $store->update([
+            'status' => 'suspended',
+            'is_active' => false,
+            'suspended_at' => now(),
+        ]);
+
+        return back()->with('success', "\"{$store->name}\" was suspended from the marketplace.");
+    }
+
+    public function reactivate(Store $store): RedirectResponse
+    {
+        Gate::authorize('manage-stores');
+
+        $store->update([
+            'status' => 'approved',
+            'is_active' => true,
+            'approved_at' => $store->approved_at ?? now(),
+            'suspended_at' => null,
+            'rejection_reason' => null,
+        ]);
+
+        return back()->with('success', "\"{$store->name}\" was reactivated.");
+    }
+
     public function switch(Request $request): RedirectResponse
     {
         Gate::authorize('manage-stores');
 
         $validated = $request->validate([
-            'store_id' => ['required', 'integer', Rule::exists('stores', 'id')->where('is_active', true)],
+            'store_id' => ['required', 'integer', Rule::exists('stores', 'id')->where('is_active', true)->where('status', 'approved')],
         ]);
 
         $store = Store::query()->findOrFail($validated['store_id']);
