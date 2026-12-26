@@ -10,11 +10,23 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'name',
     'slug',
+    'type',
+    'status',
+    'owner_id',
+    'applicant_name',
+    'applicant_phone',
+    'applicant_email',
+    'business_license',
+    'rejection_reason',
+    'approved_at',
+    'suspended_at',
+    'delivery_areas',
     'domain',
     'tagline',
     'description',
@@ -39,12 +51,76 @@ class Store extends Model
         return [
             'is_active' => 'boolean',
             'is_default' => 'boolean',
+            'approved_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'delivery_areas' => 'array',
         ];
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
     }
 
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === 'approved';
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === 'rejected';
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    public function typeLabel(): string
+    {
+        return match ($this->type) {
+            'restaurant' => 'Restaurant',
+            'bakery' => 'Bakery',
+            'pharmacy' => 'Pharmacy',
+            'grocery' => 'Grocery store',
+            default => 'Store',
+        };
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'pending' => 'Pending review',
+            'rejected' => 'Rejected',
+            'suspended' => 'Suspended',
+            default => 'Approved',
+        };
+    }
+
+    public function scopeApproved(Builder $query): Builder
+    {
+        return $query->where('status', 'approved');
+    }
+
+    public function scopeMarketplace(Builder $query): Builder
+    {
+        return $query->whereIn('type', ['store', 'restaurant', 'bakery', 'grocery', 'pharmacy']);
     }
 
     public function categories(): HasMany

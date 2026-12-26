@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use App\Traits\Filterable;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,11 +32,16 @@ use Illuminate\Notifications\Notifiable;
     'is_quickpass_member',
     'quickpass_expires_at',
     'is_active',
+    'rider_status',
+    'vehicle_type',
+    'vehicle_plate',
+    'rider_notes',
+    'rider_approved_at',
     'locale',
     'last_login_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use Filterable, HasFactory, Notifiable, SoftDeletes;
@@ -45,6 +51,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'quickpass_expires_at' => 'datetime',
+            'rider_approved_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
@@ -53,6 +60,21 @@ class User extends Authenticatable
             'is_quickpass_member' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function ownedStores(): HasMany
+    {
+        return $this->hasMany(Store::class, 'owner_id');
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class)->latest();
+    }
+
+    public function riderZones(): BelongsToMany
+    {
+        return $this->belongsToMany(DeliveryZone::class, 'delivery_zone_rider', 'user_id', 'delivery_zone_id')->withTimestamps();
     }
 
     public function store(): BelongsTo
@@ -135,6 +157,38 @@ class User extends Authenticatable
         return $this->role === UserRole::Rider;
     }
 
+    public function isStoreOwner(): bool
+    {
+        return $this->role === UserRole::StoreOwner;
+    }
+
+    public function isApprovedRider(): bool
+    {
+        if (! $this->isRider() || ! $this->is_active) {
+            return false;
+        }
+
+        return $this->rider_status === null
+            || ! in_array($this->rider_status, ['pending', 'rejected', 'suspended'], true);
+    }
+
+    public function activeSubscription(?int $storeId = null): ?Subscription
+    {
+        return $this->subscriptions()
+            ->with('plan')
+            ->whereIn('status', ['active', 'cancelled'])
+            ->when($storeId, fn (Builder $query) => $query->where('store_id', $storeId))
+            ->where(fn (Builder $query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+            ->orderByDesc('starts_at')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    public function activeSubscriptionPlan(?int $storeId = null): ?SubscriptionPlan
+    {
+        return $this->activeSubscription($storeId)?->plan;
+    }
+
     public function isActiveQuickPass(): bool
     {
         return $this->is_quickpass_member
@@ -188,6 +242,11 @@ class User extends Authenticatable
     public function scopeRiders(Builder $query): Builder
     {
         return $query->where('role', UserRole::Rider->value);
+    }
+
+    public function scopeStoreOwners(Builder $query): Builder
+    {
+        return $query->where('role', UserRole::StoreOwner->value);
     }
 
     protected function filterBySearch(Builder $query, string $value): void

@@ -9,6 +9,7 @@ enum UserRole: string
     case OperationsManager = 'operations_manager';
     case SupportAgent = 'support_agent';
     case Rider = 'rider';
+    case StoreOwner = 'store_owner';
     case Customer = 'customer';
 
     public function label(): string
@@ -19,6 +20,7 @@ enum UserRole: string
             self::OperationsManager => 'Operations Manager',
             self::SupportAgent => 'Support Agent',
             self::Rider => 'QuickMan Rider',
+            self::StoreOwner => 'Store Owner',
             self::Customer => 'Customer',
         };
     }
@@ -46,6 +48,7 @@ enum UserRole: string
             self::OperationsManager => 'teal',
             self::SupportAgent => 'sky',
             self::Rider => 'amber',
+            self::StoreOwner => 'teal',
             self::Customer => 'slate',
         };
     }
