@@ -11,6 +11,7 @@ use App\Observers\CategoryObserver;
 use App\Observers\ProductObserver;
 use App\Observers\ReviewObserver;
 use App\Services\CartService;
+use App\Services\LocationService;
 use App\Services\StoreContext;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
@@ -61,12 +62,17 @@ class AppServiceProvider extends ServiceProvider
                 $activeZones = DeliveryZone::hydrate($activeZoneRows);
 
                 $cart = app(CartService::class)->current();
+                $locationData = app(LocationService::class)->tree();
 
                 $view->with([
                     'navCategories' => $navCategories,
                     'activeZones' => $activeZones,
                     'currentCart' => $cart,
                     'cartCount' => $cart->itemCount(),
+                    'locationData' => $locationData,
+                    'selectedGovernorateId' => session('quickman_governorate_id'),
+                    'selectedCityId' => session('quickman_city_id'),
+                    'selectedZoneId' => session('quickman_delivery_zone_id') ?? $cart->delivery_zone_id,
                 ]);
             } catch (\Throwable) {
                 $view->with([
@@ -74,6 +80,10 @@ class AppServiceProvider extends ServiceProvider
                     'activeZones' => collect(),
                     'currentCart' => null,
                     'cartCount' => 0,
+                    'locationData' => [],
+                    'selectedGovernorateId' => null,
+                    'selectedCityId' => null,
+                    'selectedZoneId' => null,
                 ]);
             }
         });

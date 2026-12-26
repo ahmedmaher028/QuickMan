@@ -21,7 +21,7 @@ class ResolveStore
 
         if (! $request->is('api/*')) {
             View::share('currentStore', $store);
-            View::share('availableStores', Store::query()->active()->orderByDesc('is_default')->orderBy('name')->get());
+            View::share('availableStores', Store::query()->active()->approved()->orderByDesc('is_default')->orderBy('name')->get());
         }
 
         try {
@@ -74,13 +74,13 @@ class ResolveStore
             : null;
 
         if ($sessionStoreId) {
-            $store = Store::query()->active()->find($sessionStoreId);
+            $store = Store::query()->active()->approved()->find($sessionStoreId);
 
             if ($store) {
                 return $store;
             }
         }
 
-        return Store::query()->active()->where('domain', $request->getHost())->first();
+        return Store::query()->active()->approved()->where('domain', $request->getHost())->first();
     }
 }
