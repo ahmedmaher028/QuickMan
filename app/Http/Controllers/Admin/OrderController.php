@@ -37,12 +37,13 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'rider', 'deliveryZone', 'deliverySlot', 'items', 'statusHistories.changedBy', 'coupon']);
+        $order->load(['user', 'rider', 'deliveryZone', 'deliverySlot', 'items', 'subscription.plan', 'statusHistories.changedBy', 'coupon']);
         $storeId = app(StoreContext::class)->id();
         $riders = User::query()
             ->where('store_id', $storeId)
             ->where('role', UserRole::Rider->value)
             ->where('is_active', true)
+            ->where(fn ($query) => $query->whereNull('rider_status')->orWhere('rider_status', 'approved'))
             ->orderBy('name')
             ->get();
 
