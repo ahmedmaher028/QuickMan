@@ -45,12 +45,29 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'This account is currently suspended.']);
         }
 
+        if ($user->isRider() && ! $user->isApprovedRider()) {
+            Auth::logout();
+
+            $message = match ($user->rider_status) {
+                'rejected' => 'Your rider application was not approved. Please contact the QuickMan operations team.',
+                'suspended' => 'Your rider account is currently suspended.',
+                default => 'Your rider application is still pending review. We will notify you once it is approved.',
+            };
+
+            return back()->withErrors(['email' => $message])->onlyInput('email');
+        }
+
         $user->update(['last_login_at' => now()]);
         $cartService->mergeGuestCartIntoUser($user);
 
-        return $user->isAdmin()
-            ? redirect()->intended(route('admin.dashboard'))
-            : redirect()->intended(route('home'));
+        $destination = match (true) {
+            $user->isAdmin() => route('admin.dashboard'),
+            $user->isStoreOwner() => route('partner.dashboard'),
+            $user->isRider() => route('rider.dashboard'),
+            default => route('home'),
+        };
+
+        return redirect()->intended($destination);
     }
 
     public function showRegister(): View
@@ -91,9 +108,10 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
         $cartService->mergeGuestCartIntoUser($user);
+        $user->sendEmailVerificationNotification();
 
-        return redirect()->route('home')
-            ->with('success', "Welcome to QuickMan, {$user->name}! We added ".format_egp($bonus).' to your QuickWallet.');
+        return redirect()->route('verification.notice')
+            ->with('success', "Welcome to QuickMan, {$user->name}! We added ".format_egp($bonus).' to your QuickWallet. Please verify your email to continue.');
     }
 
     public function logout(Request $request): RedirectResponse
