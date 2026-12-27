@@ -12,6 +12,7 @@ use App\Models\SupportTicket;
 use App\Models\TicketMessage;
 use App\Models\Wishlist;
 use App\Rules\ValidEgyptianPhone;
+use App\Services\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,14 @@ class AccountController extends Controller
         $wishlist = $user->wishlistProducts()->with('category')->get();
         $tickets = $user->supportTickets()->with('messages')->latest()->limit(6)->get();
         $notifications = $user->notifications()->latest()->limit(8)->get();
+        $storeId = app(StoreContext::class)->id();
+        $currentSubscription = $user->activeSubscription($storeId);
+        $subscriptionHistory = $user->subscriptions()
+            ->where('store_id', $storeId)
+            ->with('plan')
+            ->latest()
+            ->limit(6)
+            ->get();
 
         return view('account.dashboard', compact(
             'user',
@@ -41,6 +50,8 @@ class AccountController extends Controller
             'wishlist',
             'tickets',
             'notifications',
+            'currentSubscription',
+            'subscriptionHistory',
         ));
     }
 
