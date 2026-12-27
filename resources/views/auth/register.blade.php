@@ -65,6 +65,9 @@
             <p class="auth-footer">
                 Already have an account? <a href="{{ route('login') }}">Sign in</a>
             </p>
+            <p class="auth-footer" style="margin-top: 10px;">
+                We will email you a verification link after sign up.
+            </p>
         </div>
     </div>
 @endsection

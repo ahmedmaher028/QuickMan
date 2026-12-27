@@ -36,8 +36,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password">Password</label>
-                    <input id="password" type="password" name="password" required autocomplete="current-password" class="form-control">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <label class="form-label" for="password" style="margin-bottom: 0;">Password</label>
+                        <a href="{{ route('password.request') }}" style="font-size: 12px; font-weight: 700; color: var(--qm-green-dark);">Forgot password?</a>
+                    </div>
+                    <input id="password" type="password" name="password" required autocomplete="current-password" class="form-control" style="margin-top: 6px;">
                     @error('password')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
 
@@ -51,11 +54,16 @@
             <div class="demo-box">
                 <strong>Demo accounts</strong> (password: <code>password</code>)<br>
                 Customer: <code>customer@quickman.eg</code><br>
-                Admin: <code>admin@quickman.eg</code> · <a href="{{ route('admin.login') }}" style="color: var(--qm-green-dark); font-weight: 700;">Staff sign in</a>
+                Store partner: <code>store@quickman.eg</code><br>
+                Rider: <code>rider1@quickman.eg</code><br>
+                Admin console: <a href="{{ route('admin.login') }}" style="color: var(--qm-green-dark); font-weight: 700;">Open admin sign in</a> (<code>admin@quickman.eg</code>)
             </div>
 
             <p class="auth-footer">
                 New to QuickMan? <a href="{{ route('register') }}">Create an account</a>
+            </p>
+            <p class="auth-footer" style="margin-top: 10px;">
+                Want to partner with us? <a href="{{ route('join.store') }}">Sell on QuickMan</a> · <a href="{{ route('join.rider') }}">Ride with QuickMan</a>
             </p>
         </div>
     </div>

@@ -17,9 +17,23 @@
         </div>
     </div>
 
+    @if(! $user->hasVerifiedEmail())
+        <div class="alert alert-warning" role="alert" style="margin-bottom: 18px;">
+            <span style="flex: 1;">
+                <strong>Verify your email address.</strong>
+                We sent a verification link to {{ $user->email }}. Verify your email to unlock checkout and subscriptions.
+            </span>
+            <form method="POST" action="{{ route('verification.send') }}">
+                @csrf
+                <button type="submit" class="btn btn-dark btn-sm">Resend link</button>
+            </form>
+        </div>
+    @endif
+
     <nav class="account-nav" aria-label="Account sections">
         <a href="#orders">Orders</a>
         <a href="#addresses">Addresses</a>
+        <a href="#subscription">Membership</a>
         <a href="#wallet">QuickWallet</a>
         <a href="#wishlist">Saved items</a>
         <a href="#support">Support</a>
@@ -40,12 +54,17 @@
         <div class="stat-tile">
             <div class="stat-label">Membership</div>
             <div class="stat-value" style="font-size: 20px; margin-top: 10px;">
-                @if($user->isActiveQuickPass())
+                @if($currentSubscription?->plan)
+                    <span class="badge badge-teal">{{ $currentSubscription->plan->name }}@if($currentSubscription->isCancelled()) · cancelling @endif</span>
+                @elseif($user->isActiveQuickPass())
                     <span class="badge badge-teal">QuickPass active · {{ (int) round($user->cashbackRate() * 100) }}% back</span>
                 @else
                     <span class="badge badge-slate">Standard · {{ (int) round($user->cashbackRate() * 100) }}% back</span>
                 @endif
             </div>
+            @if($currentSubscription)
+                <div class="stat-sub">Benefits active until {{ $currentSubscription->ends_at?->format('M j, Y') }}</div>
+            @endif
         </div>
         <div class="stat-tile">
             <div class="stat-label">Saved addresses</div>
@@ -171,6 +190,70 @@
             </details>
         </section>
     </div>
+
+    <section class="panel card" id="subscription" style="margin-bottom: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+            <div>
+                <h2 class="card-title" style="margin-bottom: 2px;">Membership &amp; subscriptions</h2>
+                <p style="color: var(--qm-muted); font-size: 13px; margin: 0;">Free delivery and member pricing with QuickPass plans.</p>
+            </div>
+            <a href="{{ route('subscriptions.index') }}" class="btn btn-outline btn-sm">
+                <x-icon name="crown" :size="14" /> Manage plans
+            </a>
+        </div>
+
+        @if($currentSubscription)
+            <div class="subscription-active-panel" style="margin-bottom: 14px;">
+                <div>
+                    <strong style="font-size: 16px;">{{ $currentSubscription->plan?->name ?? 'QuickPass membership' }}</strong>
+                    <p style="margin: 4px 0 0; font-size: 13px; color: var(--qm-muted);">
+                        <span class="badge badge-{{ $currentSubscription->isCancelled() ? 'amber' : 'teal' }}">{{ $currentSubscription->isCancelled() ? 'Cancelled — active until period end' : 'Active' }}</span>
+                        {{ $currentSubscription->starts_at?->format('M j, Y') }} → {{ $currentSubscription->ends_at?->format('M j, Y') }}
+                        @if($currentSubscription->plan?->free_delivery)
+                            · Free delivery
+                        @endif
+                        @if((float) ($currentSubscription->plan?->discount_percent ?? 0) > 0)
+                            · {{ rtrim(rtrim(number_format((float) $currentSubscription->plan->discount_percent, 2), '0'), '.') }}% off orders
+                        @endif
+                    </p>
+                </div>
+                <div>
+                    @if($currentSubscription->status === 'active')
+                        <form method="POST" action="{{ route('subscriptions.cancel', $currentSubscription) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline btn-sm">Cancel subscription</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @else
+            <div class="alert alert-info" style="margin-bottom: 14px;">
+                <span style="flex: 1;">You are not subscribed to QuickPass in this store yet. Enjoy free delivery and a discount on every order.</span>
+                <a href="{{ route('subscriptions.index') }}" class="btn btn-primary btn-sm">See plans</a>
+            </div>
+        @endif
+
+        @if($subscriptionHistory->isNotEmpty())
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Plan</th><th>Status</th><th>Started</th><th>Ends</th><th>Paid</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($subscriptionHistory as $subscription)
+                            <tr>
+                                <td><strong>{{ $subscription->plan?->name ?? 'Plan' }}</strong></td>
+                                <td><span class="badge badge-{{ $subscription->status === 'active' ? 'teal' : ($subscription->status === 'cancelled' ? 'amber' : 'slate') }}">{{ ucfirst($subscription->status) }}</span></td>
+                                <td>{{ $subscription->starts_at?->format('M j, Y') }}</td>
+                                <td>{{ $subscription->ends_at?->format('M j, Y') }}</td>
+                                <td>{{ format_egp($subscription->price_paid, false) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
 
     <div class="account-grid">
         <section class="panel card" id="wallet">

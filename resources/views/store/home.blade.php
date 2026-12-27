@@ -62,6 +62,31 @@
         </div>
     </section>
 
+    <section class="location-hero section" aria-label="Choose your delivery location">
+        <div class="location-hero-copy">
+            <span class="eyebrow">Delivery coverage</span>
+            <h2>Where should we deliver?</h2>
+            <p>Pick your governorate, then choose your city and neighborhood hub to unlock the right products, fees and delivery windows.</p>
+            <div class="governorate-pills" aria-label="Egyptian governorates we serve">
+                @php
+                    $fallbackGovernorates = ['Cairo', 'Alexandria', 'Giza', 'Menofia'];
+                    $servedGovernorates = collect($locationData ?? [])->pluck('name')->filter()->values()->all();
+                    if (empty($servedGovernorates)) {
+                        $servedGovernorates = $fallbackGovernorates;
+                    }
+                @endphp
+                @foreach($servedGovernorates as $governorateName)
+                    <span class="governorate-pill">
+                        <x-icon name="map-pin" :size="13" /> {{ $governorateName }}
+                    </span>
+                @endforeach
+            </div>
+        </div>
+        <div class="location-hero-form">
+            @include('store.partials.location-picker', ['prefix' => 'home', 'showHeading' => true])
+        </div>
+    </section>
+
     <section class="trust-strip" aria-label="Why shop with QuickMan">
         <div class="trust-item">
             <span class="trust-icon"><x-icon name="truck" :size="19" /></span>
@@ -78,6 +103,22 @@
         <div class="trust-item">
             <span class="trust-icon"><x-icon name="shield" :size="19" /></span>
             <div><strong>Easy issue resolution</strong><span>Support tickets answered in-app</span></div>
+        </div>
+    </section>
+
+    <section class="subscription-cta">
+        <div>
+            <span class="eyebrow" style="color: #f5c577;">QuickMan Subscriptions</span>
+            <h2>Free delivery and member pricing, every month.</h2>
+            <p>Choose a monthly or yearly plan for automatic free delivery, exclusive discounts and priority morning slots.</p>
+        </div>
+        <div class="subscription-cta-actions">
+            <a href="{{ route('subscriptions.index') }}" class="btn btn-primary btn-lg">
+                <x-icon name="crown" :size="17" /> Explore plans
+            </a>
+            <a href="{{ route('join.store') }}" class="btn btn-outline btn-lg">
+                <x-icon name="store" :size="17" /> Sell on QuickMan
+            </a>
         </div>
     </section>
 
@@ -246,5 +287,26 @@
                 </div>
             @endforeach
         </div>
+    </section>
+
+    <section class="section partner-cta-grid">
+        <article class="partner-cta-card">
+            <span class="partner-cta-icon"><x-icon name="store" :size="22" /></span>
+            <span class="eyebrow">For stores &amp; restaurants</span>
+            <h2>Grow your business on QuickMan</h2>
+            <p>Reach neighborhoods across Egypt, manage your catalog and orders from a dedicated partner dashboard, and get paid faster.</p>
+            <a href="{{ route('join.store') }}" class="btn btn-primary">
+                Join as a store <x-icon name="arrow-right" :size="16" />
+            </a>
+        </article>
+        <article class="partner-cta-card partner-cta-rider">
+            <span class="partner-cta-icon"><x-icon name="bike" :size="22" /></span>
+            <span class="eyebrow">For riders</span>
+            <h2>Ride with QuickMan</h2>
+            <p>Choose your zones, claim deliveries near you and track your daily earnings from a simple rider dashboard.</p>
+            <a href="{{ route('join.rider') }}" class="btn btn-dark">
+                Join as a rider <x-icon name="arrow-right" :size="16" />
+            </a>
+        </article>
     </section>
 @endsection

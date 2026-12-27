@@ -27,6 +27,8 @@
         </div>
     @endif
 
+    @include('store.partials.location-picker', ['compact' => true, 'showHeading' => false, 'prefix' => 'checkout'])
+
     <form method="POST" action="{{ route('checkout.store') }}" class="checkout-layout">
         @csrf
         <div class="checkout-main">
@@ -165,6 +167,12 @@
                     <div class="summary-row discount">
                         <span>Discount</span>
                         <strong>-{{ format_egp($summary['discount_amount']) }}</strong>
+                    </div>
+                @endif
+                @if(($summary['subscription_discount_amount'] ?? 0) > 0)
+                    <div class="summary-row discount">
+                        <span>Membership discount @if($summary['subscription_plan_name'] ?? false) ({{ $summary['subscription_plan_name'] }}) @endif</span>
+                        <strong>-{{ format_egp($summary['subscription_discount_amount']) }}</strong>
                     </div>
                 @endif
                 <div class="summary-row">
