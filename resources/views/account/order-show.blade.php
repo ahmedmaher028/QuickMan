@@ -44,6 +44,59 @@
         </div>
     @endif
 
+    @php
+        $pipelineSteps = \App\Enums\OrderStatus::pipelineSteps();
+        $timestamps = $order->statusTimestamps();
+        $currentStep = $order->status->step();
+        $isExceptionStatus = in_array($order->status, [\App\Enums\OrderStatus::Cancelled, \App\Enums\OrderStatus::Refunded], true);
+    @endphp
+
+    <section class="panel order-stepper-panel" aria-label="Order progress">
+        <div class="order-stepper-head">
+            <div>
+                <h2 class="card-title" style="margin-bottom: 2px;">Order progress</h2>
+                <p style="color: var(--qm-muted); font-size: 13px; margin: 0;">
+                    @if($isExceptionStatus)
+                        This order was {{ $order->status === \App\Enums\OrderStatus::Refunded ? 'refunded' : 'cancelled' }} and is no longer in the delivery pipeline.
+                    @else
+                        Step {{ $currentStep }} of {{ count($pipelineSteps) }} · {{ $order->status->label() }}
+                    @endif
+                </p>
+            </div>
+            <span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span>
+        </div>
+
+        <ol class="order-stepper {{ $isExceptionStatus ? 'is-stopped' : '' }}">
+            @foreach($pipelineSteps as $step)
+                @php
+                    $stepNumber = $step->step();
+                    $isDone = ! $isExceptionStatus && $currentStep > $stepNumber;
+                    $isCurrent = ! $isExceptionStatus && $currentStep === $stepNumber;
+                    $stepTime = $timestamps[$step->value] ?? null;
+                @endphp
+                <li class="order-step {{ $isDone ? 'is-done' : '' }} {{ $isCurrent ? 'is-current' : '' }}">
+                    <span class="order-step-dot">
+                        @if($isDone)
+                            <x-icon name="check" :size="13" />
+                        @else
+                            {{ $stepNumber }}
+                        @endif
+                    </span>
+                    <div class="order-step-body">
+                        <strong>{{ $step->label() }}</strong>
+                        @if($stepTime)
+                            <span>{{ $stepTime->format('M j, g:i A') }}</span>
+                        @elseif($isCurrent)
+                            <span>In progress</span>
+                        @else
+                            <span>Pending</span>
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ol>
+    </section>
+
     <div class="two-col">
         <div style="display: flex; flex-direction: column; gap: 18px;">
             <section class="panel order-items-card table-wrap">
@@ -157,6 +210,12 @@
                         <div class="summary-row discount">
                             <span>Discount @if($order->coupon_code) ({{ $order->coupon_code }}) @endif</span>
                             <span>-{{ format_egp($order->discount_amount) }}</span>
+                        </div>
+                    @endif
+                    @if($order->subscription_discount_amount > 0)
+                        <div class="summary-row discount">
+                            <span>Membership discount @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
+                            <span>-{{ format_egp($order->subscription_discount_amount) }}</span>
                         </div>
                     @endif
                     <div class="summary-row">

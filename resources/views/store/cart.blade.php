@@ -74,6 +74,7 @@
             <aside class="panel summary-card">
                 <h2 class="summary-title">Order summary</h2>
 
+                @include('store.partials.location-picker', ['compact' => true, 'showHeading' => false, 'prefix' => 'cart'])
                 @if(isset($activeZones) && $activeZones->isNotEmpty())
                     <form method="POST" action="{{ route('cart.zone.set') }}" class="zone-form">
                         @csrf
@@ -116,6 +117,12 @@
                         <div class="summary-row discount">
                             <span>Discount</span>
                             <strong>-{{ format_egp($summary['discount_amount']) }}</strong>
+                        </div>
+                    @endif
+                    @if(($summary['subscription_discount_amount'] ?? 0) > 0)
+                        <div class="summary-row discount">
+                            <span>Membership discount @if($summary['subscription_plan_name'] ?? false) ({{ $summary['subscription_plan_name'] }}) @endif</span>
+                            <strong>-{{ format_egp($summary['subscription_discount_amount']) }}</strong>
                         </div>
                     @endif
                     <div class="summary-row">
