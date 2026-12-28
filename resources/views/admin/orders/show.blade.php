@@ -74,6 +74,12 @@
                             <span class="adm-text-success">−{{ format_egp($order->discount_amount) }}</span>
                         </div>
                     @endif
+                    @if($order->subscription_discount_amount > 0)
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="adm-muted">Membership discount @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
+                            <span class="adm-text-success">−{{ format_egp($order->subscription_discount_amount) }}</span>
+                        </div>
+                    @endif
                     <div style="display: flex; justify-content: space-between;">
                         <span class="adm-muted">Delivery fee</span>
                         <span>{{ $order->delivery_fee > 0 ? format_egp($order->delivery_fee) : 'Free' }}</span>

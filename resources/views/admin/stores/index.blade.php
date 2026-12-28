@@ -33,12 +33,15 @@
                                 <span class="badge badge-indigo">Default</span>
                             @endif
                             <span class="badge badge-{{ $store->is_active ? 'teal' : 'slate' }}">{{ $store->is_active ? 'Active' : 'Inactive' }}</span>
+                            <span class="badge badge-{{ $store->isApproved() ? 'teal' : ($store->isPending() ? 'amber' : 'rose') }}">{{ $store->statusLabel() }}</span>
+                            <span class="badge badge-slate">{{ $store->typeLabel() }}</span>
                         </h3>
                         <p>
                             {{ $store->city ?: 'No city set' }} · <span class="adm-code">{{ $store->slug }}</span>
                             @if($store->domain)
                                 · {{ $store->domain }}
                             @endif
+                            · {{ $store->typeLabel() }}
                         </p>
                     </div>
                     <div class="adm-table-actions">
@@ -70,6 +73,72 @@
                         <div class="stat-value">{{ format_egp($stats['revenue'], false) }}</div>
                     </div>
                 </div>
+
+                @if(! $store->isDefault())
+                    <div class="adm-grid-2" style="margin-bottom: 16px;">
+                        <div>
+                            <div class="adm-section-label">Owner &amp; application</div>
+                            <div class="adm-dl">
+                                <div>
+                                    <span>Store owner</span>
+                                    <strong>{{ $store->owner?->name ?? $store->applicant_name ?? '—' }}</strong>
+                                </div>
+                                <div>
+                                    <span>Owner email</span>
+                                    <strong>{{ $store->owner?->email ?? $store->applicant_email ?? '—' }}</strong>
+                                </div>
+                                <div>
+                                    <span>Phone</span>
+                                    <strong>{{ $store->owner?->phone ?? $store->applicant_phone ?? $store->phone ?? '—' }}</strong>
+                                </div>
+                                <div>
+                                    <span>Business license</span>
+                                    <strong>{{ $store->business_license ?: 'Not provided' }}</strong>
+                                </div>
+                            </div>
+                            @if($store->rejection_reason)
+                                <p class="adm-small" style="margin-top: 8px; color: #b32626;"><strong>Rejection reason:</strong> {{ $store->rejection_reason }}</p>
+                            @endif
+                        </div>
+                        <div>
+                            <div class="adm-section-label">Marketplace controls</div>
+                            <div class="adm-toolbar" style="margin-bottom: 10px;">
+                                @if(! $store->isApproved())
+                                    <form method="POST" action="{{ route('admin.stores.approve', $store) }}">
+                                        @csrf
+                                        <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">
+                                            <x-icon name="check" :size="14" /> Approve store
+                                        </button>
+                                    </form>
+                                @endif
+                                @if($store->isApproved())
+                                    <form method="POST" action="{{ route('admin.stores.suspend', $store) }}" data-confirm="Suspend {{ $store->name }} from the marketplace?">
+                                        @csrf
+                                        <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">Suspend</button>
+                                    </form>
+                                @elseif($store->isSuspended() || $store->isRejected())
+                                    <form method="POST" action="{{ route('admin.stores.reactivate', $store) }}">
+                                        @csrf
+                                        <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">Reactivate</button>
+                                    </form>
+                                @endif
+                            </div>
+                            @if($store->isPending() || ! $store->isApproved())
+                                <details>
+                                    <summary class="adm-btn adm-btn-light adm-btn-sm">Reject application</summary>
+                                    <form method="POST" action="{{ route('admin.stores.reject', $store) }}" style="margin-top: 10px;">
+                                        @csrf
+                                        <div class="adm-field">
+                                            <label class="adm-label" for="rejection-reason-{{ $store->id }}">Rejection reason</label>
+                                            <textarea id="rejection-reason-{{ $store->id }}" name="rejection_reason" rows="2" required class="adm-textarea" placeholder="Let the owner know why the application was rejected."></textarea>
+                                        </div>
+                                        <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">Reject store</button>
+                                    </form>
+                                </details>
+                            @endif
+                        </div>
+                    </div>
+                @endif
 
                 <details class="adm-store-edit" @if($isEditing) open @endif>
                     <summary class="adm-btn adm-btn-light adm-btn-sm">Edit store details</summary>
