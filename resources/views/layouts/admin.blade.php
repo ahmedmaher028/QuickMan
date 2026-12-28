@@ -6,6 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') — QuickMan Admin</title>
     <meta name="theme-color" content="#17231c">
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('quickman-theme');
+                if (theme === 'dark' || (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
 </head>
@@ -62,7 +72,13 @@
                 <x-icon name="map-pin" :size="17" /> Zones &amp; slots
             </a>
             <a href="{{ route('admin.staff.index') }}" class="adm-link {{ active_route('admin.staff.*') }}">
-                <x-icon name="user" :size="17" /> Staff &amp; riders
+                <x-icon name="user" :size="17" /> Staff
+            </a>
+            <a href="{{ route('admin.riders.index') }}" class="adm-link {{ active_route('admin.riders.*') }}">
+                <x-icon name="bike" :size="17" /> Riders &amp; zones
+            </a>
+            <a href="{{ route('admin.subscriptions.index') }}" class="adm-link {{ active_route('admin.subscriptions.*') }}">
+                <x-icon name="crown" :size="17" /> Subscriptions
             </a>
             <a href="{{ route('admin.audit-logs.index') }}" class="adm-link {{ active_route('admin.audit-logs.*') }}">
                 <x-icon name="clipboard" :size="17" /> Audit logs
@@ -123,6 +139,11 @@
                             <x-icon name="store" :size="15" /> {{ $adminStore->name }}
                         </span>
                     @endif
+
+                    <button type="button" class="adm-theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <span class="theme-icon-light"><x-icon name="sun" :size="17" /></span>
+                        <span class="theme-icon-dark"><x-icon name="moon" :size="17" /></span>
+                    </button>
 
                     <div class="adm-user-chip">
                         <span class="adm-avatar">{{ auth()->user()?->initials }}</span>

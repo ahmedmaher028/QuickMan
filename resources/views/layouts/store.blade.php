@@ -7,6 +7,16 @@
     <title>@yield('title', 'QuickMan — Fresh Groceries Delivered')</title>
     <meta name="description" content="@yield('meta_description', setting('store_tagline', 'Fresh groceries and everyday essentials from your neighborhood.'))">
     <meta name="theme-color" content="#1f6f50">
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('quickman-theme');
+                if (theme === 'dark' || (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/images/quickman-mark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/quickman.css') }}">
@@ -65,17 +75,34 @@
                         </form>
                     @endif
 
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <span class="theme-icon-light"><x-icon name="sun" :size="18" /></span>
+                        <span class="theme-icon-dark"><x-icon name="moon" :size="18" /></span>
+                    </button>
+
                     @auth
                         @if(auth()->user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="header-link">
                                 <x-icon name="grid" :size="18" />
                                 <span>Admin</span>
                             </a>
+                        @elseif(auth()->user()->isStoreOwner())
+                            <a href="{{ route('partner.dashboard') }}" class="header-link">
+                                <x-icon name="store" :size="18" />
+                                <span>Partner</span>
+                            </a>
+                        @elseif(auth()->user()->isRider())
+                            <a href="{{ route('rider.dashboard') }}" class="header-link">
+                                <x-icon name="bike" :size="18" />
+                                <span>Rider</span>
+                            </a>
                         @endif
-                        <a href="{{ route('account.index') }}" class="header-link">
-                            <x-icon name="user" :size="18" />
-                            <span>{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</span>
-                        </a>
+                        @if(! auth()->user()->isStoreOwner() && ! auth()->user()->isRider())
+                            <a href="{{ route('account.index') }}" class="header-link">
+                                <x-icon name="user" :size="18" />
+                                <span>{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</span>
+                            </a>
+                        @endif
                     @else
                         <a href="{{ route('login') }}" class="header-link">
                             <x-icon name="user" :size="18" />
@@ -101,6 +128,9 @@
                     <a href="{{ route('shop.index') }}" class="nav-link {{ active_route('shop.index') }}">All groceries</a>
                     <a href="{{ route('deals.index') }}" class="nav-link is-deal {{ active_route('deals.index') }}">Weekly deals</a>
                     <a href="{{ route('offers.index') }}" class="nav-link {{ active_route(['offers.index', 'bundles.index']) }}">Offers</a>
+                    <a href="{{ route('subscriptions.index') }}" class="nav-link {{ active_route('subscriptions.index') }}">Subscriptions</a>
+                    <a href="{{ route('join.store') }}" class="nav-link {{ active_route('join.store') }}">Sell on QuickMan</a>
+                    <a href="{{ route('join.rider') }}" class="nav-link {{ active_route('join.rider') }}">Ride with QuickMan</a>
                     @foreach($navCategories ?? [] as $navCat)
                         <a href="{{ route('categories.show', $navCat) }}" class="nav-link {{ request()->route('category')?->id === $navCat->id ? 'is-active' : '' }}">
                             {{ $navCat->name }}
@@ -127,6 +157,9 @@
                 <a href="{{ route('shop.index') }}">All groceries</a>
                 <a href="{{ route('deals.index') }}">Weekly deals</a>
                 <a href="{{ route('offers.index') }}">Offers</a>
+                <a href="{{ route('subscriptions.index') }}">Subscriptions</a>
+                <a href="{{ route('join.store') }}">Sell on QuickMan</a>
+                <a href="{{ route('join.rider') }}">Ride with QuickMan</a>
                 @foreach($navCategories ?? [] as $navCat)
                     <a href="{{ route('categories.show', $navCat) }}">{{ $navCat->name }}</a>
                 @endforeach
@@ -145,10 +178,19 @@
                 </form>
             @endif
             <div class="drawer-actions">
+                <button type="button" class="theme-toggle theme-toggle-block" data-theme-toggle aria-label="Toggle dark mode">
+                    <span class="theme-icon-light"><x-icon name="sun" :size="18" /> Light mode</span>
+                    <span class="theme-icon-dark"><x-icon name="moon" :size="18" /> Dark mode</span>
+                </button>
                 @auth
-                    <a href="{{ route('account.index') }}" class="btn btn-outline btn-block">My account</a>
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="btn btn-outline btn-block">Admin dashboard</a>
+                    @elseif(auth()->user()->isStoreOwner())
+                        <a href="{{ route('partner.dashboard') }}" class="btn btn-outline btn-block">Partner dashboard</a>
+                    @elseif(auth()->user()->isRider())
+                        <a href="{{ route('rider.dashboard') }}" class="btn btn-outline btn-block">Rider dashboard</a>
+                    @else
+                        <a href="{{ route('account.index') }}" class="btn btn-outline btn-block">My account</a>
                     @endif
                 @else
                     <a href="{{ route('login') }}" class="btn btn-outline btn-block">Sign in</a>
@@ -201,7 +243,9 @@
                     <a href="{{ route('shop.index') }}">All groceries</a>
                     <a href="{{ route('deals.index') }}">Weekly deals</a>
                     <a href="{{ route('offers.index') }}">Offers</a>
-                    <a href="{{ route('cart.index') }}">Your cart</a>
+                    <a href="{{ route('subscriptions.index') }}">Subscriptions</a>
+                    <a href="{{ route('join.store') }}">Sell on QuickMan</a>
+                    <a href="{{ route('join.rider') }}">Ride with QuickMan</a>
                 </div>
 
                 <div class="footer-col">
@@ -214,7 +258,6 @@
                         <a href="{{ route('register') }}">Create account</a>
                     @endauth
                     <a href="{{ route('account.index') }}#support">Customer support</a>
-                    <a href="{{ route('admin.login') }}">Staff sign in</a>
                 </div>
 
                 <div class="footer-col footer-newsletter">

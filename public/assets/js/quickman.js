@@ -92,4 +92,101 @@ document.addEventListener('DOMContentLoaded', () => {
     filterToggle?.addEventListener('click', () => {
         filterCard?.classList.toggle('collapsed');
     });
+
+    // Confirmation prompts for destructive actions
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!window.confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    // Dark / light theme toggle (persisted in localStorage)
+    const root = document.documentElement;
+    const isDark = () => root.getAttribute('data-theme') === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(isDark()));
+        button.addEventListener('click', () => {
+            const nextDark = !isDark();
+            if (nextDark) {
+                root.setAttribute('data-theme', 'dark');
+            } else {
+                root.removeAttribute('data-theme');
+            }
+            try {
+                localStorage.setItem('quickman-theme', nextDark ? 'dark' : 'light');
+            } catch (e) {}
+            document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
+                toggle.setAttribute('aria-pressed', String(nextDark));
+            });
+        });
+    });
+
+    // Location cascade: governorate -> city -> delivery zone
+    document.querySelectorAll('form[data-location-form]').forEach((form) => {
+        const treeNode = form.querySelector('script[data-location-tree]');
+        if (!treeNode) return;
+
+        let tree = [];
+        try {
+            tree = JSON.parse(treeNode.textContent || '[]');
+        } catch (e) {
+            tree = [];
+        }
+        if (!Array.isArray(tree) || tree.length === 0) return;
+
+        const govSelect = form.querySelector('[data-location-governorate]');
+        const citySelect = form.querySelector('[data-location-city]');
+        const zoneSelect = form.querySelector('[data-location-zone]');
+        const hint = form.querySelector('[data-location-hint]');
+
+        const renderZones = (city) => {
+            if (!zoneSelect) return;
+            const zones = Array.isArray(city?.zones) ? city.zones : [];
+            zoneSelect.innerHTML = '';
+            const anyOption = document.createElement('option');
+            anyOption.value = '';
+            anyOption.textContent = 'Any available area';
+            zoneSelect.appendChild(anyOption);
+            zones.forEach((zone) => {
+                const option = document.createElement('option');
+                option.value = zone.id ?? '';
+                option.textContent = `${zone.name}${zone.eta ? ' · ' + zone.eta : ''}`;
+                zoneSelect.appendChild(option);
+            });
+            if (zones.length) zoneSelect.value = String(zones[0].id ?? '');
+            if (hint) {
+                hint.textContent = zones.length
+                    ? `${zones.length} delivery area${zones.length === 1 ? '' : 's'} available in ${city?.name ?? 'your area'}.`
+                    : `Coverage is being configured in ${city?.name ?? 'your area'}.`;
+            }
+        };
+
+        const renderCities = (governorate) => {
+            if (!citySelect) return;
+            const cities = Array.isArray(governorate?.cities) ? governorate.cities : [];
+            citySelect.innerHTML = '';
+            cities.forEach((city) => {
+                const option = document.createElement('option');
+                option.value = city.id ?? '';
+                option.textContent = city.name ?? '';
+                citySelect.appendChild(option);
+            });
+            citySelect.selectedIndex = cities.length ? 0 : -1;
+            renderZones(cities[0]);
+        };
+
+        govSelect?.addEventListener('change', () => {
+            const governorate = tree[govSelect.selectedIndex] ?? null;
+            renderCities(governorate);
+        });
+
+        citySelect?.addEventListener('change', () => {
+            const governorate = tree[govSelect?.selectedIndex ?? 0] ?? null;
+            const cities = Array.isArray(governorate?.cities) ? governorate.cities : [];
+            const city = cities[citySelect.selectedIndex] ?? null;
+            renderZones(city);
+        });
+    });
 });
