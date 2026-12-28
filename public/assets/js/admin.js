@@ -26,4 +26,25 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Dark / light theme toggle shared by admin, partner and rider shells
+    const root = document.documentElement;
+    const isDark = () => root.getAttribute('data-theme') === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(isDark()));
+        button.addEventListener('click', () => {
+            const nextDark = !isDark();
+            if (nextDark) {
+                root.setAttribute('data-theme', 'dark');
+            } else {
+                root.removeAttribute('data-theme');
+            }
+            try {
+                localStorage.setItem('quickman-theme', nextDark ? 'dark' : 'light');
+            } catch (e) {}
+            document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
+                toggle.setAttribute('aria-pressed', String(nextDark));
+            });
+        });
+    });
 });

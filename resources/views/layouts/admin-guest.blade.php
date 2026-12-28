@@ -6,6 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Staff sign in') — QuickMan Admin</title>
     <meta name="theme-color" content="#17231c">
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('quickman-theme');
+                if (theme === 'dark' || (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
 </head>
@@ -35,9 +45,16 @@
 
         <section class="adm-auth-card-wrap">
             <div class="adm-auth-card">
+                <div class="adm-auth-theme">
+                    <button type="button" class="adm-theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <span class="theme-icon-light"><x-icon name="sun" :size="17" /></span>
+                        <span class="theme-icon-dark"><x-icon name="moon" :size="17" /></span>
+                    </button>
+                </div>
                 @yield('content')
             </div>
         </section>
     </main>
+    <script src="{{ asset('assets/js/admin.js') }}"></script>
 </body>
 </html>
