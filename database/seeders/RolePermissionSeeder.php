@@ -49,6 +49,7 @@ class RolePermissionSeeder extends Seeder
             'operations_manager' => ['name' => 'Operations Manager', 'desc' => 'Dark-store hubs, slots, inventory, orders, and rider dispatch.', 'perms' => ['catalog.view', 'inventory.adjust', 'orders.view', 'orders.manage', 'riders.assign', 'zones.manage', 'analytics.view']],
             'support_agent' => ['name' => 'Support Agent', 'desc' => 'Customer care, tickets, review moderation, and order lookups.', 'perms' => ['orders.view', 'customers.manage', 'tickets.manage', 'reviews.moderate']],
             'rider' => ['name' => 'QuickMan Rider', 'desc' => 'Assigned deliveries and dispatch updates.', 'perms' => ['orders.view']],
+            'store_owner' => ['name' => 'Store Owner', 'desc' => 'Marketplace partner managing their own store catalog, orders, and profile.', 'perms' => ['catalog.view', 'products.manage', 'categories.manage', 'orders.view', 'orders.manage']],
         ];
 
         foreach ($roleMatrix as $slug => $meta) {

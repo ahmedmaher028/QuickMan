@@ -24,7 +24,7 @@ class StoreFactory extends Factory
             'email' => fake()->safeEmail(),
             'phone' => '+20 100 '.fake()->numerify('### ####'),
             'address' => fake()->streetAddress(),
-            'city' => fake()->randomElement(['Cairo', 'Alexandria', 'Mansoura']),
+            'city' => fake()->randomElement(['Cairo', 'Alexandria', 'Giza', 'Menofia']),
             'currency' => 'EGP',
             'timezone' => 'Africa/Cairo',
             'primary_color' => '#1F6F50',
