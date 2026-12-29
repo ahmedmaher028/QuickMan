@@ -17,6 +17,8 @@ use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\Subscription;
+use App\Models\SubscriptionPlan;
 use App\Models\SupportTicket;
 use App\Models\TicketMessage;
 use App\Models\User;
@@ -60,10 +62,11 @@ class CommerceSeeder extends Seeder
         // Seed 18 realistic orders spanning the last 14 days
         $statuses = [
             OrderStatus::Delivered, OrderStatus::Delivered, OrderStatus::Delivered, OrderStatus::Delivered,
-            OrderStatus::Delivered, OrderStatus::Delivered, OrderStatus::Delivered, OrderStatus::Delivered,
-            OrderStatus::OutForDelivery, OrderStatus::OutForDelivery,
-            OrderStatus::Preparing, OrderStatus::Preparing,
-            OrderStatus::Confirmed, OrderStatus::Confirmed,
+            OrderStatus::Delivered, OrderStatus::Delivered,
+            OrderStatus::NearYou, OrderStatus::OutForDelivery,
+            OrderStatus::ReadyForPickup, OrderStatus::ReadyForPickup,
+            OrderStatus::Packed, OrderStatus::Packed,
+            OrderStatus::Preparing, OrderStatus::Confirmed,
             OrderStatus::Pending, OrderStatus::Pending,
             OrderStatus::Cancelled, OrderStatus::Refunded,
         ];
@@ -97,16 +100,24 @@ class CommerceSeeder extends Seeder
                 ];
             }
 
+            $riderStatuses = [
+                OrderStatus::NearYou,
+                OrderStatus::OutForDelivery,
+                OrderStatus::Delivered,
+                OrderStatus::Refunded,
+            ];
+
             $deliveryFee = $subtotal >= (float) $zone->free_delivery_threshold ? 0 : (float) $zone->delivery_fee;
             $discount = $idx % 3 === 0 ? round($subtotal * 0.1, 2) : 0;
-            $tip = in_array($status, [OrderStatus::Delivered, OrderStatus::OutForDelivery], true) ? [0, 10, 15, 20][$idx % 4] : 0;
+            $tip = in_array($status, [OrderStatus::Delivered, OrderStatus::NearYou, OrderStatus::OutForDelivery], true) ? [0, 10, 15, 20][$idx % 4] : 0;
             $total = max(0, $subtotal - $discount + $deliveryFee + $tip);
             $createdAt = now()->subDays(13 - min(13, intdiv($idx * 13, count($statuses))))->subHours(rand(0, 8));
+            $step = $status === OrderStatus::Refunded ? 8 : $status->step();
 
             $order = Order::query()->create([
                 'order_number' => $orderNumber,
                 'user_id' => $customer->id,
-                'rider_id' => in_array($status, [OrderStatus::OutForDelivery, OrderStatus::Delivered], true) ? $riders->random()->id : null,
+                'rider_id' => in_array($status, $riderStatuses, true) && $riders->isNotEmpty() ? $riders->random()->id : null,
                 'delivery_zone_id' => $zone->id,
                 'address_id' => $address?->id,
                 'delivery_type' => $idx % 3 === 0 ? DeliveryType::QuickDawn : DeliveryType::QuickNow,
@@ -124,10 +135,13 @@ class CommerceSeeder extends Seeder
                 'shipping_snapshot' => $address ? $address->toSnapshot() : ['formatted' => $zone->name.', '.$zone->city, 'zone_name' => $zone->name, 'city' => $zone->city],
                 'leave_at_door' => $idx % 2 === 0,
                 'estimated_delivery_at' => $createdAt->copy()->addMinutes((int) $zone->eta_minutes),
-                'confirmed_at' => $status->step() >= 2 ? $createdAt->copy()->addMinutes(2) : null,
-                'preparing_at' => $status->step() >= 3 ? $createdAt->copy()->addMinutes(5) : null,
-                'dispatched_at' => $status->step() >= 4 ? $createdAt->copy()->addMinutes(14) : null,
-                'delivered_at' => $status === OrderStatus::Delivered ? $createdAt->copy()->addMinutes(26) : null,
+                'confirmed_at' => $step >= 2 ? $createdAt->copy()->addMinutes(2) : null,
+                'preparing_at' => $step >= 3 ? $createdAt->copy()->addMinutes(5) : null,
+                'packed_at' => $step >= 4 ? $createdAt->copy()->addMinutes(9) : null,
+                'ready_for_pickup_at' => $step >= 5 ? $createdAt->copy()->addMinutes(12) : null,
+                'dispatched_at' => $step >= 6 ? $createdAt->copy()->addMinutes(14) : null,
+                'near_you_at' => $step >= 7 ? $createdAt->copy()->addMinutes(21) : null,
+                'delivered_at' => $status === OrderStatus::Delivered || $status === OrderStatus::Refunded ? $createdAt->copy()->addMinutes(26) : null,
                 'cancelled_at' => $status === OrderStatus::Cancelled ? $createdAt->copy()->addMinutes(7) : null,
                 'cancellation_reason' => $status === OrderStatus::Cancelled ? 'Customer updated schedule' : null,
                 'created_at' => $createdAt,
@@ -155,6 +169,38 @@ class CommerceSeeder extends Seeder
                     'to_status' => $status,
                     'note' => 'Status updated by QuickHub operations.',
                     'created_at' => $createdAt->copy()->addMinutes(10),
+                ]);
+            }
+        }
+
+        // Seed a demo QuickPass subscription for the primary demo customer.
+        $demoCustomer = $customers->firstWhere('email', 'customer@quickman.eg');
+        $demoPlan = SubscriptionPlan::query()->where('slug', 'quickpass-plus-monthly')->first();
+        if ($demoCustomer && $demoPlan) {
+            $existingSubscription = Subscription::query()
+                ->withoutGlobalScope('store')
+                ->where('user_id', $demoCustomer->id)
+                ->where('store_id', $demoCustomer->store_id)
+                ->whereIn('status', ['active', 'cancelled'])
+                ->exists();
+
+            if (! $existingSubscription) {
+                $startsAt = now();
+                $endsAt = now()->addDays((int) $demoPlan->duration_days);
+                Subscription::query()->create([
+                    'store_id' => $demoCustomer->store_id,
+                    'user_id' => $demoCustomer->id,
+                    'subscription_plan_id' => $demoPlan->id,
+                    'status' => 'active',
+                    'starts_at' => $startsAt,
+                    'ends_at' => $endsAt,
+                    'price_paid' => $demoPlan->price,
+                    'payment_method' => 'card',
+                    'auto_renew' => true,
+                ]);
+                $demoCustomer->update([
+                    'is_quickpass_member' => true,
+                    'quickpass_expires_at' => $endsAt,
                 ]);
             }
         }

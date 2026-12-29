@@ -13,6 +13,9 @@ class StoreSeeder extends Seeder
             ['slug' => 'quickman'],
             [
                 'name' => 'QuickMan',
+                'type' => 'store',
+                'status' => 'approved',
+                'approved_at' => now(),
                 'domain' => null,
                 'tagline' => 'Fresh groceries and everyday essentials from your neighborhood.',
                 'description' => 'Neighborhood grocery delivery with local hubs across Cairo and Alexandria.',
@@ -23,6 +26,7 @@ class StoreSeeder extends Seeder
                 'currency' => 'EGP',
                 'timezone' => 'Africa/Cairo',
                 'primary_color' => '#1F6F50',
+                'delivery_areas' => ['governorate' => 'Cairo', 'cities' => ['Maadi', 'Zamalek', 'New Cairo', 'Heliopolis', 'Nasr City']],
                 'is_active' => true,
                 'is_default' => true,
             ]
@@ -32,6 +36,9 @@ class StoreSeeder extends Seeder
             ['slug' => 'quickman-alexandria'],
             [
                 'name' => 'QuickMan Alexandria',
+                'type' => 'store',
+                'status' => 'approved',
+                'approved_at' => now(),
                 'domain' => null,
                 'tagline' => 'Fresh daily drops along the Corniche.',
                 'description' => 'Alexandria storefront serving Smouha, Sidi Gaber and the Corniche.',
@@ -42,6 +49,7 @@ class StoreSeeder extends Seeder
                 'currency' => 'EGP',
                 'timezone' => 'Africa/Cairo',
                 'primary_color' => '#0F766E',
+                'delivery_areas' => ['governorate' => 'Alexandria', 'cities' => ['Smouha', 'Sidi Gaber', 'Sporting', 'Stanley']],
                 'is_active' => true,
                 'is_default' => false,
             ]
