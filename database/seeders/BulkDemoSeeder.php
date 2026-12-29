@@ -274,10 +274,10 @@ class BulkDemoSeeder extends Seeder
             ['name' => 'Omar El-Sherif', 'email' => 'alex.admin@quickman.eg', 'role' => UserRole::Admin, 'phone' => '01005550201', 'wallet' => 850.00, 'quickpass' => true],
             ['name' => 'Dina Fahmy', 'email' => 'alex.ops@quickman.eg', 'role' => UserRole::OperationsManager, 'phone' => '01005550202', 'wallet' => 320.00, 'quickpass' => true],
             ['name' => 'Hany Samir', 'email' => 'alex.support@quickman.eg', 'role' => UserRole::SupportAgent, 'phone' => '01005550203', 'wallet' => 110.00, 'quickpass' => false],
-            ['name' => 'Ahmed Talaat', 'email' => 'alex.rider1@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220201', 'wallet' => 75.00, 'quickpass' => false],
-            ['name' => 'Mahmoud Adel', 'email' => 'alex.rider2@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220202', 'wallet' => 60.00, 'quickpass' => false],
-            ['name' => 'Kareem Fathy', 'email' => 'alex.rider3@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220203', 'wallet' => 95.00, 'quickpass' => false],
-            ['name' => 'Yasser Hamed', 'email' => 'alex.rider4@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220204', 'wallet' => 50.00, 'quickpass' => false],
+            ['name' => 'Ahmed Talaat', 'email' => 'alex.rider1@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220201', 'wallet' => 75.00, 'quickpass' => false, 'vehicle_type' => 'motorcycle', 'vehicle_plate' => 'ALX-3182'],
+            ['name' => 'Mahmoud Adel', 'email' => 'alex.rider2@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220202', 'wallet' => 60.00, 'quickpass' => false, 'vehicle_type' => 'scooter', 'vehicle_plate' => 'ALX-4470'],
+            ['name' => 'Kareem Fathy', 'email' => 'alex.rider3@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220203', 'wallet' => 95.00, 'quickpass' => false, 'vehicle_type' => 'motorcycle', 'vehicle_plate' => 'ALX-9024'],
+            ['name' => 'Yasser Hamed', 'email' => 'alex.rider4@quickman.eg', 'role' => UserRole::Rider, 'phone' => '01112220204', 'wallet' => 50.00, 'quickpass' => false, 'vehicle_type' => 'bicycle', 'vehicle_plate' => 'ALX-5510'],
         ];
 
         $now = now();
@@ -299,6 +299,11 @@ class BulkDemoSeeder extends Seeder
                     'is_quickpass_member' => $member['quickpass'] ? 1 : 0,
                     'quickpass_expires_at' => $member['quickpass'] ? $now->copy()->addMonths(6) : null,
                     'is_active' => 1,
+                    'rider_status' => $member['role'] === UserRole::Rider ? 'approved' : null,
+                    'vehicle_type' => $member['vehicle_type'] ?? null,
+                    'vehicle_plate' => $member['vehicle_plate'] ?? null,
+                    'rider_notes' => null,
+                    'rider_approved_at' => $member['role'] === UserRole::Rider ? $now : null,
                     'locale' => 'en',
                     'email_verified_at' => $now,
                     'last_login_at' => $now->copy()->subHours(rand(1, 24)),
@@ -790,12 +795,15 @@ class BulkDemoSeeder extends Seeder
 
             $statusBucket = ($seq * 37 + $storeId * 11) % 100;
             $status = match (true) {
-                $statusBucket < 58 => OrderStatus::Delivered,
-                $statusBucket < 66 => OrderStatus::Pending,
-                $statusBucket < 74 => OrderStatus::Confirmed,
+                $statusBucket < 52 => OrderStatus::Delivered,
+                $statusBucket < 58 => OrderStatus::NearYou,
+                $statusBucket < 66 => OrderStatus::OutForDelivery,
+                $statusBucket < 72 => OrderStatus::ReadyForPickup,
+                $statusBucket < 78 => OrderStatus::Packed,
                 $statusBucket < 82 => OrderStatus::Preparing,
-                $statusBucket < 90 => OrderStatus::OutForDelivery,
-                $statusBucket < 96 => OrderStatus::Cancelled,
+                $statusBucket < 86 => OrderStatus::Confirmed,
+                $statusBucket < 92 => OrderStatus::Pending,
+                $statusBucket < 97 => OrderStatus::Cancelled,
                 default => OrderStatus::Refunded,
             };
 
@@ -881,7 +889,7 @@ class BulkDemoSeeder extends Seeder
             $riderId = null;
             if (
                 $riderCount > 0
-                && in_array($status, [OrderStatus::Delivered, OrderStatus::OutForDelivery, OrderStatus::Refunded], true)
+                && in_array($status, [OrderStatus::Delivered, OrderStatus::NearYou, OrderStatus::OutForDelivery, OrderStatus::Refunded], true)
             ) {
                 $riderId = $riderIds[($seq + $storeId) % $riderCount];
             }
@@ -890,9 +898,13 @@ class BulkDemoSeeder extends Seeder
             $createdAt = $formatTs($createdTs);
             $step = $status->step();
             $fulfilled = $status === OrderStatus::Refunded;
-            $confirmedTs = ($step >= 2 || $fulfilled) ? $createdTs + 120 : null;
-            $preparingTs = ($step >= 3 || $fulfilled) ? $createdTs + 300 : null;
-            $dispatchedTs = ($step >= 4 || $fulfilled) ? $createdTs + 840 : null;
+            $progress = $fulfilled ? 8 : $step;
+            $confirmedTs = $progress >= 2 ? $createdTs + 120 : null;
+            $preparingTs = $progress >= 3 ? $createdTs + 300 : null;
+            $packedTs = $progress >= 4 ? $createdTs + 540 : null;
+            $readyForPickupTs = $progress >= 5 ? $createdTs + 720 : null;
+            $dispatchedTs = $progress >= 6 ? $createdTs + 840 : null;
+            $nearYouTs = $progress >= 7 ? $createdTs + 1260 : null;
             $deliveredTs = ($status === OrderStatus::Delivered || $fulfilled) ? $createdTs + 1560 : null;
             $cancelledTs = $status === OrderStatus::Cancelled ? $createdTs + 420 : null;
             $etaSeconds = $deliveryType === DeliveryType::QuickDawn ? 12 * 3600 : ((int) $zone->eta_minutes) * 60;
@@ -952,7 +964,10 @@ class BulkDemoSeeder extends Seeder
                 'estimated_delivery_at' => $formatTs($createdTs + $etaSeconds),
                 'confirmed_at' => $formatTs($confirmedTs),
                 'preparing_at' => $formatTs($preparingTs),
+                'packed_at' => $formatTs($packedTs),
+                'ready_for_pickup_at' => $formatTs($readyForPickupTs),
                 'dispatched_at' => $formatTs($dispatchedTs),
+                'near_you_at' => $formatTs($nearYouTs),
                 'delivered_at' => $formatTs($deliveredTs),
                 'cancelled_at' => $formatTs($cancelledTs),
                 'cancellation_reason' => $status === OrderStatus::Cancelled
