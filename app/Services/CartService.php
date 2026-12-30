@@ -49,7 +49,7 @@ class CartService
         $newQty = ($existing?->quantity ?? 0) + $quantity;
 
         if ($newQty > $product->stock_quantity) {
-            throw new InsufficientStockException($product->name, $newQty, $product->stock_quantity);
+            throw new InsufficientStockException($product->displayName(), $newQty, $product->stock_quantity);
         }
 
         $item = $cart->items()->updateOrCreate(
@@ -65,20 +65,42 @@ class CartService
         return $item;
     }
 
-    public function addBundle(Bundle $bundle): int
+    /**
+     * Add every in-stock product from a grouped offer at its configured quantity.
+     *
+     * @return array{units: int, skipped: list<string>}
+     */
+    public function addBundle(Bundle $bundle): array
     {
         $bundle->loadMissing('products');
-        $added = 0;
+        $cart = $this->current();
+        $maxPerItem = (int) config('quickman.cart.max_quantity_per_item', 25);
+        $units = 0;
+        $skipped = [];
 
         foreach ($bundle->products as $product) {
-            $qty = max(1, (int) $product->pivot->quantity);
-            if ($product->stock_quantity >= $qty) {
-                $this->addProduct($product, $qty);
-                $added++;
+            $requiredQty = max(1, (int) $product->pivot->quantity);
+
+            if (! $product->is_active) {
+                $skipped[] = $product->displayName();
+
+                continue;
             }
+
+            $existingQty = (int) ($cart->items()->where('product_id', $product->id)->value('quantity') ?? 0);
+            $targetQty = $existingQty + $requiredQty;
+
+            if ($targetQty > $product->stock_quantity || $targetQty > $maxPerItem) {
+                $skipped[] = $product->displayName();
+
+                continue;
+            }
+
+            $this->addProduct($product, $requiredQty);
+            $units += $requiredQty;
         }
 
-        return $added;
+        return ['units' => $units, 'skipped' => $skipped];
     }
 
     public function updateQuantity(CartItem $item, int $quantity): void
@@ -97,7 +119,7 @@ class CartService
 
         $product = $item->product;
         if ($product && $quantity > $product->stock_quantity) {
-            throw new InsufficientStockException($product->name, $quantity, $product->stock_quantity);
+            throw new InsufficientStockException($product->displayName(), $quantity, $product->stock_quantity);
         }
 
         $item->update(['quantity' => min($quantity, (int) config('quickman.cart.max_quantity_per_item', 25))]);

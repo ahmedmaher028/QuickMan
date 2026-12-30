@@ -1,25 +1,29 @@
 @extends('layouts.store')
-@section('title', 'QuickDrops Flash Deals — QuickMan')
+@section('title', __('store/deals.title'))
 
 @section('content')
-    <section class="qm-hero" style="background:linear-gradient(125deg,#7C2D12 0%,#EA580C 60%,#FFB020 140%);padding:36px 40px;">
+    <section class="deals-hero">
         <div>
-            <span class="qm-hero-badge">🔥 LIVE FLASH DROPS</span>
-            <h1 style="font-size:38px;">Fresh markdowns before they sell out.</h1>
-            <p>Hand-picked deals across bakery, specialty coffee, produce, and chef-crafted meals.</p>
+            <span class="badge badge-solid" style="margin-bottom: 12px;">{{ __('store/deals.hero_badge') }}</span>
+            <h1>{{ __('store/deals.hero_title') }}</h1>
+            <p>{{ __('store/deals.hero_text') }}</p>
         </div>
-        <div class="qm-hero-card" style="text-align:center;">
-            <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;">Next Batch Refresh</div>
-            <div class="num" data-countdown="{{ now()->addHours(11)->toIso8601String() }}">10h 59m 59s</div>
+        <div class="countdown-box">
+            <span>{{ __('store/deals.offer_refresh') }}</span>
+            <div class="countdown-value" data-countdown="{{ now()->endOfDay()->toIso8601String() }}">{{ __('store/deals.ending_today') }}</div>
         </div>
     </section>
 
     @if($flashDeals->isNotEmpty())
-        <section class="qm-section">
-            <div class="qm-section-head">
-                <div><h2>Featured QuickDrops</h2><p>Limited stock at flash prices.</p></div>
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">{{ __('store/deals.flash_eyebrow') }}</span>
+                    <h2>{{ __('store/deals.flash_title') }}</h2>
+                    <p>{{ __('store/deals.flash_text') }}</p>
+                </div>
             </div>
-            <div class="grid-products">
+            <div class="product-grid">
                 @foreach($flashDeals as $product)
                     <x-product-card :product="$product" />
                 @endforeach
@@ -27,15 +31,28 @@
         </section>
     @endif
 
-    <section class="qm-section">
-        <div class="qm-section-head">
-            <div><h2>All On-Sale Essentials</h2><p>Save every day on neighborhood favorites.</p></div>
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">{{ __('store/deals.on_sale_eyebrow') }}</span>
+                <h2>{{ __('store/deals.on_sale_title') }}</h2>
+            </div>
         </div>
-        <div class="grid-products">
-            @foreach($onSaleProducts as $product)
-                <x-product-card :product="$product" />
-            @endforeach
-        </div>
-        {{ $onSaleProducts->links() }}
+
+        @if($onSaleProducts->isEmpty())
+            <div class="panel empty-state">
+                <div class="empty-icon"><x-icon name="tag" :size="27" /></div>
+                <h2>{{ __('store/deals.empty_title') }}</h2>
+                <p>{{ __('store/deals.empty_text') }}</p>
+                <a href="{{ route('shop.index') }}" class="btn btn-primary">{{ __('store/deals.browse_groceries') }}</a>
+            </div>
+        @else
+            <div class="product-grid">
+                @foreach($onSaleProducts as $product)
+                    <x-product-card :product="$product" />
+                @endforeach
+            </div>
+            {{ $onSaleProducts->links() }}
+        @endif
     </section>
 @endsection

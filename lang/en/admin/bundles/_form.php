@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'offer_name' => 'Offer name',
+    'tagline' => 'Tagline',
+    'description' => 'Description',
+    'offer_price' => 'Offer price (:currency)',
+    'compare_value' => 'Compare-at value (:currency)',
+    'servings' => 'Servings',
+    'accent_color' => 'Accent color',
+    'products_quantities' => 'Products & quantities',
+    'stock' => 'stock :count',
+    'hidden' => 'Hidden',
+    'qty' => 'Qty',
+    'no_products' => 'No products in this store yet. Add products before building an offer.',
+    'products_hint' => 'Tick at least two products. The quantity is how many units of each product the offer adds to the cart.',
+    'schedule_visibility' => 'Schedule & visibility',
+    'starts_at' => 'Starts at',
+    'starts_hint' => 'Leave empty to start immediately.',
+    'ends_at' => 'Ends at',
+    'ends_hint' => 'Leave empty to keep running.',
+    'sort_order' => 'Sort order',
+    'active' => 'Active',
+    'featured_homepage' => 'Featured on homepage',
+    'save_offer' => 'Save offer',
+    'create_offer' => 'Create offer',
+    'cancel' => 'Cancel',
+];

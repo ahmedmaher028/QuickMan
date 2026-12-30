@@ -13,7 +13,17 @@ class OrdersCsvExport
 
         return response()->streamDownload(function (): void {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Order #', 'Customer', 'Email', 'Zone', 'Delivery Type', 'Status', 'Payment', 'Total (EGP)', 'Placed At']);
+            fputcsv($handle, [
+                __('exports.orders.order_number'),
+                __('exports.orders.customer'),
+                __('exports.orders.email'),
+                __('exports.orders.zone'),
+                __('exports.orders.delivery_type'),
+                __('exports.orders.status'),
+                __('exports.orders.payment'),
+                __('exports.orders.total', ['currency' => __('common.currency_symbol')]),
+                __('exports.orders.placed_at'),
+            ]);
 
             Order::query()->with(['user', 'deliveryZone'])->latest()->chunk(200, function ($orders) use ($handle): void {
                 foreach ($orders as $order) {
@@ -21,7 +31,7 @@ class OrdersCsvExport
                         $order->order_number,
                         $order->user?->name,
                         $order->user?->email,
-                        $order->deliveryZone?->name,
+                        $order->deliveryZone?->displayName(),
                         $order->delivery_type?->label(),
                         $order->status?->label(),
                         $order->payment_status?->label(),

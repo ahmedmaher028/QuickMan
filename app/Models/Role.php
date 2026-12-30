@@ -28,4 +28,14 @@ class Role extends Model
     {
         return $this->belongsToMany(User::class);
     }
+
+    public function displayName(): string
+    {
+        return (string) translate_seeded_value('admin/staff/index.role_'.$this->slug, $this->name);
+    }
+
+    public function displayDescription(): ?string
+    {
+        return translate_seeded_value('admin/staff/index.role_desc_'.$this->slug, $this->description);
+    }
 }

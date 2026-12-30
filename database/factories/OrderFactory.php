@@ -27,8 +27,8 @@ class OrderFactory extends Factory
 
         return [
             'order_number' => 'QM-'.now()->format('ymd').'-'.strtoupper(Str::random(5)),
-            'user_id' => User::query()->inRandomOrder()->value('id') ?? User::factory(),
-            'delivery_zone_id' => DeliveryZone::query()->inRandomOrder()->value('id') ?? 1,
+            'user_id' => User::factory(),
+            'delivery_zone_id' => DeliveryZone::factory(),
             'delivery_type' => fake()->randomElement(DeliveryType::cases()),
             'status' => $status,
             'payment_method' => fake()->randomElement(PaymentMethod::cases()),

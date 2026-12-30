@@ -13,11 +13,11 @@ enum WalletTransactionType: string
     public function label(): string
     {
         return match ($this) {
-            self::Credit => 'Wallet Top-up',
-            self::Debit => 'Order Payment',
-            self::Cashback => 'QuickPass Cashback',
-            self::Refund => 'Order Refund',
-            self::Bonus => 'Welcome / Promo Bonus',
+            self::Credit => __('enums.wallet_transaction_type.credit'),
+            self::Debit => __('enums.wallet_transaction_type.debit'),
+            self::Cashback => __('enums.wallet_transaction_type.cashback'),
+            self::Refund => __('enums.wallet_transaction_type.refund'),
+            self::Bonus => __('enums.wallet_transaction_type.bonus'),
         };
     }
 

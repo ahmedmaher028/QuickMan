@@ -11,18 +11,18 @@ enum PaymentMethod: string
     public function label(): string
     {
         return match ($this) {
-            self::CashOnDelivery => 'Cash on Delivery',
-            self::Wallet => 'QuickWallet Balance',
-            self::Card => 'Credit / Debit Card',
+            self::CashOnDelivery => __('enums.payment_method.cod'),
+            self::Wallet => __('enums.payment_method.wallet'),
+            self::Card => __('enums.payment_method.card'),
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::CashOnDelivery => 'Pay your QuickMan rider with cash or POS on arrival.',
-            self::Wallet => 'Instant checkout using your QuickWallet & cashback balance.',
-            self::Card => 'Simulated secure card payment (Visa / Mastercard / Meeza).',
+            self::CashOnDelivery => __('enums.payment_method.description_cod'),
+            self::Wallet => __('enums.payment_method.description_wallet'),
+            self::Card => __('enums.payment_method.description_card'),
         };
     }
 }

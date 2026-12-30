@@ -24,8 +24,8 @@ class OrderStatusUpdatedNotification extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => "Order {$this->order->order_number}: {$this->status->label()}",
-            'message' => "Your basket is now marked as {$this->status->label()}.",
+            'title' => __('notifications.order_status.title', ['number' => $this->order->order_number, 'status' => $this->status->label()]),
+            'message' => __('notifications.order_status.message', ['number' => $this->order->order_number, 'status' => $this->status->label()]),
             'order_number' => $this->order->order_number,
             'status' => $this->status->value,
             'url' => '/orders/'.$this->order->order_number,

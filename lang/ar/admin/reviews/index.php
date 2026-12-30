@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'title' => 'التقييمات',
+    'section' => 'العملاء',
+    'heading' => 'مراجعة التقييمات',
+    'page_heading' => 'تقييمات المنتجات',
+    'subtitle' => ':count تقييم مرسل. تظهر التقييمات المعتمدة فقط في المتجر.',
+    'product' => 'المنتج',
+    'customer' => 'العميل',
+    'rating' => 'التقييم',
+    'review' => 'المراجعة',
+    'status' => 'الحالة',
+    'submitted' => 'تاريخ الإرسال',
+    'deleted_product' => 'منتج محذوف',
+    'deleted_customer' => 'عميل محذوف',
+    'rating_aria' => ':rating من 5',
+    'rating_value' => ':rating / 5',
+    'approved' => 'معتمد',
+    'pending' => 'قيد الانتظار',
+    'hide' => 'إخفاء',
+    'approve' => 'اعتماد',
+    'delete' => 'حذف',
+    'delete_confirm' => 'حذف هذا التقييم نهائيًا؟',
+    'empty' => 'لم يتم إرسال تقييمات بعد.',
+];

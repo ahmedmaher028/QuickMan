@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ZoneRequest;
 use App\Models\DeliveryZone;
+use App\Services\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -24,23 +25,32 @@ class ZoneController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
         DeliveryZone::query()->create($data);
-        Cache::forget('quickman.active_zones');
+        $this->forgetZoneCache();
 
-        return back()->with('success', "QuickHub zone \"{$data['name']}\" added.");
+        return back()->with('success', __('flash.admin.zone_added', ['name' => translate_seeded_value('locations.zones.'.($data['slug'] ?? ''), $data['name'])]));
     }
 
     public function toggle(DeliveryZone $zone): RedirectResponse
     {
         $zone->update(['is_active' => ! $zone->is_active]);
-        Cache::forget('quickman.active_zones');
+        $this->forgetZoneCache();
 
-        return back()->with('success', "{$zone->name} is now ".($zone->is_active ? 'live' : 'paused').'.');
+        return back()->with('success', $zone->is_active
+            ? __('flash.admin.zone_live', ['name' => $zone->displayName()])
+            : __('flash.admin.zone_paused', ['name' => $zone->displayName()]));
     }
 
     public function generateSlots(): RedirectResponse
     {
         Artisan::call('quickman:generate-delivery-slots', ['--days' => 4]);
 
-        return back()->with('success', trim(Artisan::output()) ?: 'Delivery slots refreshed.');
+        Artisan::output();
+
+        return back()->with('success', __('flash.admin.slots_refreshed'));
+    }
+
+    private function forgetZoneCache(): void
+    {
+        Cache::forget(app(StoreContext::class)->cacheKey('active_zones'));
     }
 }

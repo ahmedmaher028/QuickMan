@@ -1,121 +1,187 @@
 @extends('layouts.admin')
-@section('title', 'Dashboard')
-@section('heading', 'Operations Overview')
+@section('title', __('admin/dashboard.title'))
+@section('section', __('admin/dashboard.section'))
+@section('heading', __('admin/dashboard.heading'))
 
 @section('content')
+    <div class="adm-page-head">
+        <div>
+            <h2 style="font-size: 20px;">{{ __('admin/dashboard.page_heading') }}</h2>
+            <p>{{ __('admin/dashboard.page_subtitle') }}</p>
+        </div>
+        <div class="adm-toolbar">
+            <a href="{{ route('admin.orders.export') }}" class="adm-btn adm-btn-light">
+                <x-icon name="clipboard" :size="15" /> {{ __('admin/dashboard.export_orders') }}
+            </a>
+            <a href="{{ route('admin.products.create') }}" class="adm-btn adm-btn-primary">
+                <x-icon name="plus" :size="15" /> {{ __('admin/dashboard.new_product') }}
+            </a>
+        </div>
+    </div>
+
     <div class="adm-grid-4">
-        <div class="stat-card">
-            <div class="stat-label">Total Revenue</div>
+        <div class="stat-card stat-card-dark">
+            <div class="stat-label">{{ __('admin/dashboard.total_revenue') }}</div>
             <div class="stat-value">{{ format_egp($stats['total_revenue'], false) }}</div>
-            <div class="stat-sub">Today: {{ format_egp($stats['today_revenue'], false) }}</div>
+            <div class="stat-sub">{{ __('admin/dashboard.today_revenue', ['amount' => format_egp($stats['today_revenue'], false)]) }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Orders Pipeline</div>
+            <div class="stat-label">{{ __('admin/dashboard.orders') }}</div>
             <div class="stat-value">{{ number_format($stats['total_orders']) }}</div>
-            <div class="stat-sub">{{ $stats['active_pipeline'] }} active · AOV {{ format_egp($stats['avg_order_value'], false) }}</div>
+            <div class="stat-sub">{{ __('admin/dashboard.orders_sub', ['active' => $stats['active_pipeline'], 'aov' => format_egp($stats['avg_order_value'], false)]) }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Customers &amp; QuickPass</div>
+            <div class="stat-label">{{ __('admin/dashboard.customers') }}</div>
             <div class="stat-value">{{ number_format($stats['customers_count']) }}</div>
-            <div class="stat-sub">{{ $stats['quickpass_members'] }} QuickPass members</div>
+            <div class="stat-sub">{{ __('admin/dashboard.customers_sub', ['count' => $stats['quickpass_members']]) }}</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Attention Needed</div>
-            <div class="stat-value" style="color:#E11D48;">{{ $stats['low_stock_count'] + $stats['open_tickets_count'] }}</div>
-            <div class="stat-sub" style="color:#64748B;">{{ $stats['low_stock_count'] }} low stock · {{ $stats['open_tickets_count'] }} open tickets</div>
+        <div class="stat-card stat-danger">
+            <div class="stat-label">{{ __('admin/dashboard.needs_attention') }}</div>
+            <div class="stat-value">{{ number_format($stats['low_stock_count'] + $stats['open_tickets_count']) }}</div>
+            <div class="stat-sub">{{ __('admin/dashboard.needs_attention_sub', ['low' => $stats['low_stock_count'], 'tickets' => $stats['open_tickets_count'], 'reviews' => $stats['pending_reviews_count']]) }}</div>
         </div>
     </div>
 
     <div class="adm-grid-main">
-        <div class="adm-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
-                <h3>14-Day Revenue Pulse</h3>
-                <a href="{{ route('admin.orders.export') }}" class="adm-btn adm-btn-light adm-btn-sm">Export Orders CSV</a>
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/dashboard.revenue_14') }}</h3>
+                    <p>{{ __('admin/dashboard.revenue_14_sub') }}</p>
+                </div>
+                <a href="{{ route('admin.orders.index') }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('admin/dashboard.view_orders') }}</a>
             </div>
-            @php
-                $maxRev = max(1, collect($revenueSeries)->max('revenue'));
-            @endphp
-            <div style="display:grid;grid-template-columns:repeat(14,1fr);gap:8px;align-items:end;height:180px;padding-top:14px;">
-                @foreach($revenueSeries as $point)
-                    @php
-                        $pct = max(6, (int) round(($point['revenue'] / $maxRev) * 100));
-                    @endphp
-                    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;" title="{{ $point['label'] }}: {{ format_egp($point['revenue']) }} ({{ $point['orders'] }} orders)">
-                        <div style="width:100%;height:{{ $pct }}%;background:{{ $loop->last ? '#FF6B2B' : '#0F172A' }};border-radius:6px 6px 2px 2px;opacity:{{ $point['revenue'] > 0 ? '1' : '0.18' }};"></div>
-                        <span style="font-size:10px;color:#64748B;white-space:nowrap;">{{ substr($point['label'], -2) }}</span>
-                    </div>
-                @endforeach
-            </div>
-        </div>
 
-        <div class="adm-card">
-            <h3 style="margin-bottom:14px;">Order Pipeline Breakdown</h3>
+            @php $maxRevenue = max(1, collect($revenueSeries)->max('revenue')); @endphp
+            <div class="adm-chart">
+                <div class="adm-chart-bars">
+                    @foreach($revenueSeries as $point)
+                        @php $height = max(4, (int) round(($point['revenue'] / $maxRevenue) * 100)); @endphp
+                        <div class="adm-chart-bar-wrap" title="{{ __('admin/dashboard.chart_tooltip', ['label' => $point['label'], 'amount' => format_egp($point['revenue']), 'orders' => $point['orders']]) }}">
+                            <div class="adm-chart-bar {{ $loop->last ? 'is-today' : '' }} {{ $point['revenue'] <= 0 ? 'is-empty' : '' }}" style="--bar-height: {{ $height }}%; height: {{ $height }}%;"></div>
+                            <span class="adm-chart-label">{{ \Illuminate\Support\Str::afterLast($point['label'], ' ') }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/dashboard.pipeline_title') }}</h3>
+                    <p>{{ __('admin/dashboard.pipeline_sub') }}</p>
+                </div>
+            </div>
+
+            @php $pipelineTotal = max(1, collect($statusBreakdown)->sum('count')); @endphp
             @foreach($statusBreakdown as $row)
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9;">
-                    <span class="badge badge-{{ $row['status']->color() }}">{{ $row['status']->label() }}</span>
-                    <strong>{{ $row['count'] }}</strong>
+                @php $share = (int) round(($row['count'] / $pipelineTotal) * 100); @endphp
+                <div style="padding: 8px 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <span class="badge badge-{{ $row['status']->color() }}">{{ $row['status']->label() }}</span>
+                        <strong style="font-size: 13px;">{{ $row['count'] }}</strong>
+                    </div>
+                    <div class="adm-split-bar"><span style="width: {{ $share }}%;"></span></div>
                 </div>
             @endforeach
-        </div>
+        </section>
     </div>
 
     <div class="adm-grid-main">
-        <div class="adm-card adm-table-wrap">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <h3>Recent Orders</h3>
-                <a href="{{ route('admin.orders.index') }}" class="adm-btn adm-btn-light adm-btn-sm">Manage All →</a>
+        <section class="adm-card adm-card-flush">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/dashboard.recent_orders') }}</h3>
+                    <p>{{ __('admin/dashboard.recent_orders_sub') }}</p>
+                </div>
+                <a href="{{ route('admin.orders.index') }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('admin/dashboard.all_orders') }}</a>
             </div>
-            <table class="adm-table">
-                <thead><tr><th>Order</th><th>Customer</th><th>Hub</th><th>Status</th><th>Total</th></tr></thead>
-                <tbody>
-                    @foreach($recentOrders as $order)
-                        <tr>
-                            <td><a href="{{ route('admin.orders.show', $order) }}" style="font-weight:700;color:#FF6B2B;">{{ $order->order_number }}</a></td>
-                            <td>{{ $order->user?->name }}</td>
-                            <td>{{ $order->deliveryZone?->name }}</td>
-                            <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
-                            <td><strong>{{ format_egp($order->total, false) }}</strong></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
 
-        <div class="adm-card">
-            <h3 style="margin-bottom:12px;">Low Stock Alerts</h3>
-            @forelse($lowStockProducts as $p)
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #F1F5F9;">
-                    <div>
-                        <strong style="font-size:13px;">{{ $p->name }}</strong>
-                        <div style="font-size:11.5px;color:#64748B;">{{ $p->sku }} · {{ $p->category?->name }}</div>
+            <div class="adm-table-wrap">
+                <table class="adm-table">
+                    <thead>
+                        <tr><th>{{ __('admin/dashboard.order') }}</th><th>{{ __('admin/dashboard.customer') }}</th><th>{{ __('admin/dashboard.hub') }}</th><th>{{ __('admin/dashboard.status') }}</th><th>{{ __('admin/dashboard.total') }}</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse($recentOrders as $order)
+                            <tr>
+                                <td><a href="{{ route('admin.orders.show', $order) }}" class="adm-row-title" style="color: var(--adm-accent-dark);">{{ $order->order_number }}</a></td>
+                                <td>{{ $order->user?->name }}</td>
+                                <td>{{ $order->deliveryZone?->displayName() }}</td>
+                                <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
+                                <td><strong>{{ format_egp($order->total, false) }}</strong></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="adm-empty">{{ __('admin/dashboard.no_orders') }}</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/dashboard.low_stock_title') }}</h3>
+                    <p>{{ __('admin/dashboard.low_stock_sub') }}</p>
+                </div>
+            </div>
+
+            @forelse($lowStockProducts as $product)
+                <div class="adm-list-row">
+                    <div class="adm-list-row-main">
+                        <div class="adm-row-title">{{ $product->displayName() }}</div>
+                        <div class="adm-list-row-sub">{{ $product->sku }} · {{ $product->category?->displayName() }}</div>
                     </div>
-                    <span class="badge badge-rose">{{ $p->stock_quantity }} left</span>
+                    <span class="badge badge-rose">{{ __('admin/dashboard.left', ['count' => $product->stock_quantity]) }}</span>
                 </div>
             @empty
-                <p style="color:#64748B;">All SKUs are healthy.</p>
+                <p class="adm-empty" style="padding: 16px 0;">{{ __('admin/dashboard.healthy_inventory') }}</p>
             @endforelse
-            <a href="{{ route('admin.products.index', ['stock_state' => 'low']) }}" class="adm-btn adm-btn-light adm-btn-sm" style="margin-top:12px;width:100%;justify-content:center;">Inspect Low Stock</a>
-        </div>
+
+            <a href="{{ route('admin.products.index', ['stock_state' => 'low']) }}" class="adm-btn adm-btn-light adm-btn-sm adm-btn-block" style="margin-top: 12px;">{{ __('admin/dashboard.review_low_stock') }}</a>
+        </section>
     </div>
 
     <div class="adm-grid-2">
-        <div class="adm-card">
-            <h3 style="margin-bottom:12px;">Top Moving Products</h3>
-            @foreach($topProducts as $tp)
-                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9;">
-                    <span>{{ $tp->product_name }}</span>
-                    <strong>{{ $tp->units_sold }} units · {{ format_egp($tp->revenue, false) }}</strong>
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/dashboard.top_products') }}</h3>
+                    <p>{{ __('admin/dashboard.top_products_sub') }}</p>
                 </div>
-            @endforeach
-        </div>
-        <div class="adm-card">
-            <h3 style="margin-bottom:12px;">Recent Audit Activity</h3>
-            @foreach($recentActivity as $log)
-                <div style="padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:13px;">
-                    <strong>{{ $log->description }}</strong>
-                    <div style="font-size:11.5px;color:#64748B;">{{ $log->user?->name ?? 'System' }} · {{ $log->created_at?->diffForHumans() }}</div>
+            </div>
+
+            @forelse($topProducts as $product)
+                <div class="adm-list-row">
+                    <span class="adm-row-title">{{ \App\Models\Product::translateName($product->product_name) ?? $product->product_name }}</span>
+                    <span class="adm-nowrap">{{ __('admin/dashboard.units_sold', ['count' => $product->units_sold]) }} · {{ format_egp($product->revenue, false) }}</span>
                 </div>
-            @endforeach
-        </div>
+            @empty
+                <p class="adm-empty" style="padding: 16px 0;">{{ __('admin/dashboard.no_sales') }}</p>
+            @endforelse
+        </section>
+
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/dashboard.recent_activity') }}</h3>
+                    <p>{{ __('admin/dashboard.recent_activity_sub') }}</p>
+                </div>
+                <a href="{{ route('admin.audit-logs.index') }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('admin/dashboard.audit_log') }}</a>
+            </div>
+
+            @forelse($recentActivity as $log)
+                <div class="adm-list-row">
+                    <div class="adm-list-row-main">
+                        <div class="adm-row-title" style="font-weight: 600;">{{ $log->displayDescription() }}</div>
+                        <div class="adm-list-row-sub">{{ $log->user?->name ?? __('admin/dashboard.system') }} · {{ $log->created_at?->diffForHumans() }}</div>
+                    </div>
+                </div>
+            @empty
+                <p class="adm-empty" style="padding: 16px 0;">{{ __('admin/dashboard.no_activity') }}</p>
+            @endforelse
+        </section>
     </div>
 @endsection

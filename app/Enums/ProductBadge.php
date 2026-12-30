@@ -14,12 +14,12 @@ enum ProductBadge: string
     public function label(): string
     {
         return match ($this) {
-            self::FreshDaily => 'Fresh Daily',
-            self::BestSeller => 'Best Seller',
-            self::FlashDrop => 'QuickDrop',
-            self::Organic => 'Organic',
-            self::ChefPick => "Chef's Pick",
-            self::NewArrival => 'New',
+            self::FreshDaily => __('enums.product_badge.fresh_daily'),
+            self::BestSeller => __('enums.product_badge.best_seller'),
+            self::FlashDrop => __('enums.product_badge.flash_drop'),
+            self::Organic => __('enums.product_badge.organic'),
+            self::ChefPick => __('enums.product_badge.chef_pick'),
+            self::NewArrival => __('enums.product_badge.new_arrival'),
         };
     }
 

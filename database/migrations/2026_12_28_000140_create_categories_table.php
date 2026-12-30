@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
-            $table->string('icon', 60)->default('basket');
+            $table->string('icon', 60)->default('cart');
             $table->string('image_path')->nullable();
             $table->string('color_hex', 20)->default('#FF6B2B');
             $table->unsignedInteger('sort_order')->default(0)->index();

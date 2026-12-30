@@ -19,7 +19,7 @@ class ProductFactory extends Factory
         $price = fake()->randomFloat(2, 18, 420);
 
         return [
-            'category_id' => Category::query()->inRandomOrder()->value('id') ?? 1,
+            'category_id' => Category::factory(),
             'name' => $name,
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(100, 9999),
             'sku' => 'QM-'.strtoupper(Str::random(6)),

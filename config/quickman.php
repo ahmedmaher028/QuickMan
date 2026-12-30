@@ -3,7 +3,7 @@
 return [
     'brand' => [
         'name' => env('QUICKMAN_BRAND_NAME', 'QuickMan'),
-        'tagline' => 'Your neighborhood, delivered at lightning speed.',
+        'tagline' => 'Fresh groceries and everyday essentials from your neighborhood hub.',
         'support_email' => env('QUICKMAN_SUPPORT_EMAIL', 'hello@quickman.eg'),
         'support_phone' => env('QUICKMAN_SUPPORT_PHONE', '+20 100 555 0199'),
         'currency' => env('QUICKMAN_CURRENCY', 'EGP'),

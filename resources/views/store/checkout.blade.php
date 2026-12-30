@@ -1,132 +1,205 @@
 @extends('layouts.store')
-@section('title', 'Checkout — QuickMan')
+@section('title', __('store/checkout.title'))
 
 @section('content')
-    <div style="padding-top:26px;">
-        <h1 style="font-size:32px;font-weight:800;margin-bottom:20px;">Checkout</h1>
+    <nav class="breadcrumbs" aria-label="{{ __('store/checkout.breadcrumb_aria') }}">
+        <a href="{{ route('home') }}">{{ __('store/checkout.home') }}</a>
+        <span class="sep">/</span>
+        <a href="{{ route('cart.index') }}">{{ __('store/checkout.cart') }}</a>
+        <span class="sep">/</span>
+        <strong>{{ __('store/checkout.checkout') }}</strong>
+    </nav>
 
-        @if($addresses->isEmpty())
-            <div class="qm-card" style="margin-bottom:20px;border-left:4px solid var(--qm-accent);">
-                <h3 style="margin-bottom:8px;">Add a Delivery Address First</h3>
-                <p style="margin:0 0 12px;color:var(--qm-muted);">Save your address once and reorder in two taps forever.</p>
-                <a href="{{ route('account.index') }}" class="btn btn-primary btn-sm">Add Address in Account →</a>
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('checkout.store') }}" class="grid-2" style="grid-template-columns:1.35fr 0.75fr;align-items:start;">
-            @csrf
-            <div style="display:flex;flex-direction:column;gap:18px;">
-                <div class="qm-card">
-                    <h3 style="font-size:18px;margin-bottom:12px;">1. Delivery Address &amp; Hub</h3>
-                    <div class="form-group">
-                        <label class="form-label">Saved Address</label>
-                        <select name="address_id" class="form-control" required>
-                            @foreach($addresses as $addr)
-                                <option value="{{ $addr->id }}">{{ $addr->label }} — {{ $addr->formatted_address }}</option>
-                            @endforeach
-                        </select>
-                        @error('address_id')<span class="form-error">{{ $message }}</span>@enderror
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Dispatch QuickHub Zone</label>
-                        <select name="delivery_zone_id" class="form-control" required>
-                            @foreach($zones as $zone)
-                                <option value="{{ $zone->id }}" @selected(($addresses->first()?->delivery_zone_id ?? $cart->delivery_zone_id) === $zone->id)>
-                                    {{ $zone->name }} ({{ $zone->city }}) — {{ $zone->eta_minutes }}m avg
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="qm-card">
-                    <h3 style="font-size:18px;margin-bottom:12px;">2. Fulfillment Mode</h3>
-                    <div class="grid-2">
-                        @foreach($deliveryTypes as $type)
-                            <label style="border:1px solid var(--qm-border);padding:14px;border-radius:14px;cursor:pointer;display:block;">
-                                <input type="radio" name="delivery_type" value="{{ $type->value }}" @checked(old('delivery_type', 'quick_now') === $type->value)>
-                                <strong style="margin-left:6px;">{{ $type->label() }}</strong>
-                                <div style="font-size:12.5px;color:var(--qm-muted);margin-top:4px;">{{ $type->badge() }} · from {{ format_egp($type->baseFee(), false) }}</div>
-                            </label>
-                        @endforeach
-                    </div>
-
-                    <div id="quickdawn-slots" style="margin-top:14px;display:none;">
-                        <label class="form-label">Select QuickDawn Morning Window</label>
-                        <select name="delivery_slot_id" class="form-control">
-                            <option value="">Choose morning slot...</option>
-                            @foreach($slots as $slot)
-                                <option value="{{ $slot->id }}">
-                                    {{ $slot->slot_date->format('D, M j') }} · {{ $slot->label }} ({{ $slot->time_window }}) — {{ $slot->deliveryZone?->name }} [{{ $slot->remaining_spots }} left]
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('delivery_slot_id')<span class="form-error">{{ $message }}</span>@enderror
-                    </div>
-                </div>
-
-                <div class="qm-card">
-                    <h3 style="font-size:18px;margin-bottom:12px;">3. Payment Method</h3>
-                    <div style="display:flex;flex-direction:column;gap:10px;">
-                        @foreach($paymentMethods as $method)
-                            <label style="border:1px solid var(--qm-border);padding:12px 14px;border-radius:14px;cursor:pointer;display:block;">
-                                <input type="radio" name="payment_method" value="{{ $method->value }}" @checked(old('payment_method', 'cod') === $method->value)>
-                                <strong style="margin-left:6px;">{{ $method->label() }}</strong>
-                                @if($method->value === 'wallet')
-                                    <span class="badge badge-teal" style="margin-left:8px;">Bal: {{ format_egp(auth()->user()->wallet_balance) }}</span>
-                                @endif
-                                <div style="font-size:12.5px;color:var(--qm-muted);margin-top:3px;">{{ $method->description() }}</div>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div class="qm-card">
-                    <h3 style="font-size:18px;margin-bottom:12px;">4. Rider Notes &amp; Tip</h3>
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label class="form-label">Rider Tip (EGP)</label>
-                            <input type="number" name="tip_amount" value="{{ old('tip_amount', 0) }}" min="0" step="5" class="form-control">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Coupon Code</label>
-                            <input type="text" name="coupon_code" value="{{ old('coupon_code', $cart->coupon_code) }}" class="form-control" placeholder="Optional">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Delivery Instructions</label>
-                        <textarea name="notes" rows="2" class="form-control" placeholder="Ring doorbell twice, call on arrival..."></textarea>
-                    </div>
-                    <label style="display:flex;gap:8px;align-items:center;font-size:14px;">
-                        <input type="checkbox" name="leave_at_door" value="1"> Leave safely at my door
-                    </label>
-                </div>
-            </div>
-
-            <aside class="qm-card" style="position:sticky;top:110px;">
-                <h3 style="font-size:19px;margin-bottom:14px;">Basket ({{ $cart->itemCount() }} items)</h3>
-                <ul style="list-style:none;padding:0;margin:0 0 14px;font-size:13.5px;">
-                    @foreach($cart->items as $item)
-                        <li style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--qm-border);">
-                            <span>{{ $item->quantity }}× {{ $item->product?->name }}</span>
-                            <strong>{{ format_egp($item->lineTotal(), false) }}</strong>
-                        </li>
-                    @endforeach
-                </ul>
-                <div style="display:flex;flex-direction:column;gap:8px;font-size:14px;">
-                    <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>{{ format_egp($summary->subtotal) }}</span></div>
-                    @if($summary->discountAmount > 0)
-                        <div style="display:flex;justify-content:space-between;color:var(--qm-teal);"><span>Discount</span><span>-{{ format_egp($summary->discountAmount) }}</span></div>
-                    @endif
-                    <div style="display:flex;justify-content:space-between;"><span>Delivery</span><span>{{ $summary->deliveryFee == 0 ? 'FREE' : format_egp($summary->deliveryFee) }}</span></div>
-                    <div style="display:flex;justify-content:space-between;font-size:19px;border-top:1px solid var(--qm-border);padding-top:10px;margin-top:4px;">
-                        <strong>Estimated Total</strong><strong>{{ format_egp($summary->total) }}</strong>
-                    </div>
-                    <div style="font-size:12px;color:var(--qm-teal);">Earns ~{{ format_egp($summary->estimatedCashback) }} QuickWallet cashback</div>
-                </div>
-                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:18px;" @disabled($addresses->isEmpty())>Place QuickMan Order ⚡</button>
-            </aside>
-        </form>
+    <div class="page-head">
+        <div>
+            <h1>{{ __('store/checkout.heading') }}</h1>
+            <p>{{ __('store/checkout.subtitle') }}</p>
+        </div>
     </div>
+
+    @if($addresses->isEmpty())
+        <div class="alert alert-warning" style="margin-bottom: 18px;">
+            <span>
+                {{ __('store/checkout.address_required') }}
+                <a href="{{ route('account.index') }}" style="font-weight: 800; text-decoration: underline;">{{ __('store/checkout.add_address_link') }}</a>
+                {{ __('store/checkout.and_come_back') }}
+            </span>
+        </div>
+    @endif
+
+    @include('store.partials.location-picker', ['compact' => true, 'showHeading' => false, 'prefix' => 'checkout'])
+
+    <form method="POST" action="{{ route('checkout.store') }}" class="checkout-layout">
+        @csrf
+        <div class="checkout-main">
+            <section class="panel checkout-card">
+                <div class="checkout-step-head">
+                    <span class="step-number">1</span>
+                    <h2>{{ __('store/checkout.delivery_address') }}</h2>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="address_id">{{ __('store/checkout.saved_address') }}</label>
+                    <select id="address_id" name="address_id" class="form-control" required @disabled($addresses->isEmpty())>
+                        @foreach($addresses as $address)
+                            <option value="{{ $address->id }}" @selected((int) old('address_id') === $address->id)>
+                                {{ $address->displayLabel() }} · {{ $address->formatted_address }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('address_id')<span class="form-error">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="delivery_zone_id">{{ __('store/checkout.dispatch_area') }}</label>
+                    <select id="delivery_zone_id" name="delivery_zone_id" class="form-control" required>
+                        @foreach($zones as $zone)
+                            <option value="{{ $zone->id }}" @selected((int) old('delivery_zone_id', $addresses->first()?->delivery_zone_id ?? $cart->delivery_zone_id) === $zone->id)>
+                                {{ $zone->displayName() }} ({{ $zone->displayCity() }}) · {{ __('store/checkout.eta_average', ['minutes' => $zone->eta_minutes]) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('delivery_zone_id')<span class="form-error">{{ $message }}</span>@enderror
+                </div>
+            </section>
+
+            <section class="panel checkout-card">
+                <div class="checkout-step-head">
+                    <span class="step-number">2</span>
+                    <h2>{{ __('store/checkout.delivery_time') }}</h2>
+                </div>
+
+                <div class="choice-grid">
+                    @foreach($deliveryTypes as $type)
+                        <label class="choice-card">
+                            <input type="radio" name="delivery_type" value="{{ $type->value }}" @checked(old('delivery_type', 'quick_now') === $type->value)>
+                            <strong>{{ $type->label() }}</strong>
+                            <span class="choice-sub">{{ $type->badge() }} · {{ __('store/checkout.delivery_from', ['fee' => format_egp($type->baseFee(), false)]) }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('delivery_type')<span class="form-error">{{ $message }}</span>@enderror
+
+                <div id="quickdawn-slots" style="margin-top: 14px;" hidden>
+                    <label class="form-label" for="delivery_slot_id">{{ __('store/checkout.morning_slot') }}</label>
+                    <select id="delivery_slot_id" name="delivery_slot_id" class="form-control">
+                        <option value="">{{ __('store/checkout.choose_morning_window') }}</option>
+                        @foreach($slots as $slot)
+                            <option value="{{ $slot->id }}" @selected((int) old('delivery_slot_id') === $slot->id)>
+                                {{ $slot->slot_date->translatedFormat('D, M j') }} · {{ $slot->displayLabel() }} ({{ $slot->time_window }}) · {{ $slot->deliveryZone?->displayName() }} · {{ __('store/checkout.spots_left', ['count' => $slot->remaining_spots]) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('delivery_slot_id')<span class="form-error">{{ $message }}</span>@enderror
+                </div>
+            </section>
+
+            <section class="panel checkout-card">
+                <div class="checkout-step-head">
+                    <span class="step-number">3</span>
+                    <h2>{{ __('store/checkout.payment_method') }}</h2>
+                </div>
+
+                <div class="payment-list">
+                    @foreach($paymentMethods as $method)
+                        <label class="choice-card">
+                            <input type="radio" name="payment_method" value="{{ $method->value }}" @checked(old('payment_method', 'cod') === $method->value)>
+                            <strong>{{ $method->label() }}</strong>
+                            @if($method->value === 'wallet')
+                                <span class="badge badge-teal" style="margin-inline-start: 6px;">{{ __('store/checkout.wallet_balance', ['amount' => format_egp(auth()->user()->wallet_balance)]) }}</span>
+                            @endif
+                            <span class="choice-desc">{{ $method->description() }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('payment_method')<span class="form-error">{{ $message }}</span>@enderror
+            </section>
+
+            <section class="panel checkout-card">
+                <div class="checkout-step-head">
+                    <span class="step-number">4</span>
+                    <h2>{{ __('store/checkout.notes_and_tip') }}</h2>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="tip_amount">{{ __('store/checkout.rider_tip', ['currency' => __('common.currency_symbol')]) }}</label>
+                        <input id="tip_amount" type="number" name="tip_amount" value="{{ old('tip_amount', 0) }}" min="0" max="500" step="5" class="form-control">
+                        @error('tip_amount')<span class="form-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="coupon_code">{{ __('store/checkout.coupon_code') }}</label>
+                        <input id="coupon_code" type="text" name="coupon_code" value="{{ old('coupon_code', $cart->coupon_code) }}" class="form-control" placeholder="{{ __('store/checkout.optional') }}">
+                        @error('coupon_code')<span class="form-error">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="notes">{{ __('store/checkout.delivery_instructions') }}</label>
+                    <textarea id="notes" name="notes" rows="2" class="form-control" placeholder="{{ __('store/checkout.instructions_placeholder') }}">{{ old('notes') }}</textarea>
+                    @error('notes')<span class="form-error">{{ $message }}</span>@enderror
+                </div>
+
+                <label class="checkbox-row" style="margin-bottom: 0;">
+                    <input type="checkbox" name="leave_at_door" value="1" @checked(old('leave_at_door'))> {{ __('store/checkout.leave_at_door') }}
+                </label>
+            </section>
+        </div>
+
+        <aside class="panel summary-card">
+            <h2 class="summary-title">{{ __('store/checkout.your_order', ['count' => $cart->itemCount()]) }}</h2>
+
+            <ul class="mini-list">
+                @foreach($cart->items as $item)
+                    <li class="mini-item">
+                        <span>{{ $item->quantity }}× {{ $item->product?->displayName() }}</span>
+                        <strong>{{ format_egp($item->lineTotal(), false) }}</strong>
+                    </li>
+                @endforeach
+            </ul>
+
+            <div class="summary-rows">
+                <div class="summary-row">
+                    <span>{{ __('store/checkout.subtotal') }}</span>
+                    <strong>{{ format_egp($summary['subtotal']) }}</strong>
+                </div>
+                @if($summary['discount_amount'] > 0)
+                    <div class="summary-row discount">
+                        <span>{{ __('store/checkout.discount') }}</span>
+                        <strong>-{{ format_egp($summary['discount_amount']) }}</strong>
+                    </div>
+                @endif
+                @if(($summary['subscription_discount_amount'] ?? 0) > 0)
+                    <div class="summary-row discount">
+                        <span>{{ __('store/checkout.membership_discount') }}@if($summary['subscription_plan_name'] ?? false) ({{ $summary['subscription_plan_name'] }})@endif</span>
+                        <strong>-{{ format_egp($summary['subscription_discount_amount']) }}</strong>
+                    </div>
+                @endif
+                <div class="summary-row">
+                    <span>{{ __('store/checkout.delivery') }}</span>
+                    <strong>{{ $summary['free_delivery_applied'] ? __('store/checkout.free') : format_egp($summary['delivery_fee']) }}</strong>
+                </div>
+                @if($summary['tax_amount'] > 0)
+                    <div class="summary-row">
+                        <span>{{ __('store/checkout.vat') }}</span>
+                        <strong>{{ format_egp($summary['tax_amount']) }}</strong>
+                    </div>
+                @endif
+                <div class="summary-total">
+                    <span>{{ __('store/checkout.estimated_total') }}</span>
+                    <strong>{{ format_egp($summary['total']) }}</strong>
+                </div>
+            </div>
+
+            <div class="cashback-note">
+                <x-icon name="sparkles" :size="15" />
+                {{ __('store/checkout.cashback', ['amount' => format_egp($summary['estimated_cashback'])]) }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" @disabled($addresses->isEmpty())>
+                {{ __('store/checkout.place_order') }}
+            </button>
+            <p class="secure-note"><x-icon name="shield" :size="14" /> {{ __('store/checkout.secure_note') }}</p>
+        </aside>
+    </form>
 @endsection

@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
+    'store_id',
     'key',
     'value',
     'group',
@@ -15,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class StoreSetting extends Model
 {
+    use BelongsToStore;
+
     public function typedValue(): mixed
     {
         return match ($this->type) {

@@ -11,7 +11,7 @@ class InsufficientWalletBalanceException extends RuntimeException
         public readonly float $required,
     ) {
         parent::__construct(
-            'Insufficient QuickWallet balance. Available: '.format_egp($balance).', required: '.format_egp($required).'.'
+            __('exceptions.insufficient_wallet', ['available' => format_egp($balance), 'required' => format_egp($required)])
         );
     }
 }

@@ -2,8 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Events\LowStockDetected;
 use App\Models\Product;
+use App\Models\Store;
+use App\Services\InventoryService;
+use App\Services\StoreContext;
 use Illuminate\Console\Command;
 
 class CheckLowStockCommand extends Command
@@ -12,26 +14,50 @@ class CheckLowStockCommand extends Command
 
     protected $description = 'Inspect QuickHub inventory and report products at or below low-stock thresholds';
 
-    public function handle(): int
+    public function handle(InventoryService $inventory): int
     {
-        $products = Product::query()->with('category')->lowStock()->orderBy('stock_quantity')->get();
+        $context = app(StoreContext::class);
+        $stores = Store::query()->active()->orderBy('id')->get();
+        $rows = [];
+        $notified = 0;
 
-        if ($products->isEmpty()) {
+        foreach ($stores as $store) {
+            $products = $context->run($store, fn () => Product::query()
+                ->with('category')
+                ->lowStock()
+                ->orderBy('stock_quantity')
+                ->get());
+
+            foreach ($products as $product) {
+                $rows[] = [
+                    $store->name,
+                    $product->sku,
+                    $product->displayName(),
+                    $product->category?->displayName(),
+                    $product->stock_quantity,
+                    $product->low_stock_threshold,
+                ];
+
+                if ($this->option('notify')) {
+                    $inventory->notifyLowStock($product);
+                    $notified++;
+                }
+            }
+        }
+
+        if ($rows === []) {
             $this->components->info('All active products are comfortably stocked.');
 
             return self::SUCCESS;
         }
 
         $this->table(
-            ['SKU', 'Product', 'Category', 'Stock', 'Threshold'],
-            $products->map(fn (Product $p) => [$p->sku, $p->name, $p->category?->name, $p->stock_quantity, $p->low_stock_threshold])->all()
+            ['Store', 'SKU', 'Product', 'Category', 'Stock', 'Threshold'],
+            $rows
         );
 
         if ($this->option('notify')) {
-            foreach ($products as $product) {
-                LowStockDetected::dispatch($product);
-            }
-            $this->components->info("Dispatched alerts for {$products->count()} low-stock SKU(s).");
+            $this->components->info("Dispatched alerts for {$notified} low-stock SKU(s).");
         }
 
         return self::SUCCESS;

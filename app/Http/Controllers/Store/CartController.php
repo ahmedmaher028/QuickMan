@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Actions\Coupons\ApplyCouponAction;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InvalidCouponException;
 use App\Http\Controllers\Controller;
@@ -12,20 +11,23 @@ use App\Models\DeliveryZone;
 use App\Models\Product;
 use App\Services\CartService;
 use App\Services\CheckoutCalculator;
+use App\Services\CouponService;
+use App\Services\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function index(CartService $cartService, CheckoutCalculator $calculator, ApplyCouponAction $applyCoupon): View
+    public function index(CartService $cartService, CheckoutCalculator $calculator, CouponService $coupons): View
     {
         $cart = $cartService->current();
         $coupon = null;
 
         if ($cart->coupon_code) {
             try {
-                $coupon = $applyCoupon->execute($cart->coupon_code, $cart->subtotal(), auth()->user());
+                $coupon = $coupons->validate($cart->coupon_code, $cart->subtotal(), auth()->user());
             } catch (InvalidCouponException) {
                 $cartService->applyCouponCode(null);
             }
@@ -56,65 +58,93 @@ class CartController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Added {$product->name} to your QuickMan basket.");
+        return back()->with('success', __('flash.cart.product_added', ['name' => $product->displayName()]));
     }
 
     public function addBundle(Bundle $bundle, CartService $cartService): RedirectResponse
     {
-        $added = $cartService->addBundle($bundle);
+        abort_unless($bundle->isLive(), 404);
 
-        return redirect()->route('cart.index')
-            ->with('success', "Added {$added} item(s) from \"{$bundle->name}\" bundle to your basket!");
+        $result = $cartService->addBundle($bundle);
+
+        if ($result['units'] === 0) {
+            return back()->with('error', __('flash.cart.bundle_out_of_stock', ['name' => $bundle->name]));
+        }
+
+        $message = __('flash.cart.bundle_added', ['units' => $result['units'], 'name' => $bundle->name]);
+
+        if ($result['skipped'] !== []) {
+            $message = __('flash.cart.bundle_added_skipped', [
+                'units' => $result['units'],
+                'name' => $bundle->name,
+                'skipped' => implode(', ', $result['skipped']),
+            ]);
+        }
+
+        return redirect()->route('cart.index')->with('success', $message);
     }
 
     public function update(Request $request, CartItem $item, CartService $cartService): RedirectResponse
     {
-        $quantity = (int) $request->input('quantity', 1);
+        $this->ensureItemBelongsToCurrentCart($item, $cartService);
+
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:'.(int) config('quickman.cart.max_quantity_per_item', 25)],
+        ]);
 
         try {
-            $cartService->updateQuantity($item, $quantity);
+            $cartService->updateQuantity($item, (int) $validated['quantity']);
         } catch (InsufficientStockException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Basket updated.');
+        return back()->with('success', __('flash.cart.updated'));
     }
 
     public function remove(CartItem $item, CartService $cartService): RedirectResponse
     {
+        $this->ensureItemBelongsToCurrentCart($item, $cartService);
+
         $cartService->removeItem($item);
 
-        return back()->with('success', 'Item removed from your basket.');
+        return back()->with('success', __('flash.cart.item_removed'));
     }
 
-    public function applyCoupon(Request $request, CartService $cartService, ApplyCouponAction $applyCoupon): RedirectResponse
+    public function applyCoupon(Request $request, CartService $cartService, CouponService $coupons): RedirectResponse
     {
         $request->validate(['coupon_code' => ['required', 'string', 'max:50']]);
         $cart = $cartService->current();
 
         try {
-            $coupon = $applyCoupon->execute($request->string('coupon_code')->toString(), $cart->subtotal(), $request->user());
+            $coupon = $coupons->validate($request->string('coupon_code')->toString(), $cart->subtotal(), $request->user());
             $cartService->applyCouponCode($coupon->code);
         } catch (InvalidCouponException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Coupon {$coupon->code} applied!");
+        return back()->with('success', __('flash.cart.coupon_applied', ['code' => $coupon->code]));
     }
 
     public function removeCoupon(CartService $cartService): RedirectResponse
     {
         $cartService->applyCouponCode(null);
 
-        return back()->with('success', 'Coupon removed.');
+        return back()->with('success', __('flash.cart.coupon_removed'));
     }
 
     public function setZone(Request $request, CartService $cartService): RedirectResponse
     {
-        $request->validate(['delivery_zone_id' => ['required', 'exists:delivery_zones,id']]);
+        $request->validate([
+            'delivery_zone_id' => ['required', Rule::exists('delivery_zones', 'id')->where('store_id', app(StoreContext::class)->id())],
+        ]);
         $zone = DeliveryZone::query()->findOrFail($request->integer('delivery_zone_id'));
         $cartService->setDeliveryZone($zone);
 
-        return back()->with('success', "Delivering from {$zone->hub_name} ({$zone->eta_label}).");
+        return back()->with('success', __('flash.cart.zone_set', ['hub' => $zone->displayHubName(), 'eta' => $zone->eta_label]));
+    }
+
+    private function ensureItemBelongsToCurrentCart(CartItem $item, CartService $cartService): void
+    {
+        abort_unless($item->cart_id === $cartService->current()->id, 404);
     }
 }

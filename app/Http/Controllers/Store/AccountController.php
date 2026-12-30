@@ -12,8 +12,10 @@ use App\Models\SupportTicket;
 use App\Models\TicketMessage;
 use App\Models\Wishlist;
 use App\Rules\ValidEgyptianPhone;
+use App\Services\StoreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -30,6 +32,14 @@ class AccountController extends Controller
         $wishlist = $user->wishlistProducts()->with('category')->get();
         $tickets = $user->supportTickets()->with('messages')->latest()->limit(6)->get();
         $notifications = $user->notifications()->latest()->limit(8)->get();
+        $storeId = app(StoreContext::class)->id();
+        $currentSubscription = $user->activeSubscription($storeId);
+        $subscriptionHistory = $user->subscriptions()
+            ->where('store_id', $storeId)
+            ->with('plan')
+            ->latest()
+            ->limit(6)
+            ->get();
 
         return view('account.dashboard', compact(
             'user',
@@ -40,6 +50,8 @@ class AccountController extends Controller
             'wishlist',
             'tickets',
             'notifications',
+            'currentSubscription',
+            'subscriptionHistory',
         ));
     }
 
@@ -52,22 +64,24 @@ class AccountController extends Controller
 
         $request->user()->update($validated);
 
-        return back()->with('success', 'Your profile details were updated.');
+        return back()->with('success', __('flash.account.profile_updated'));
     }
 
     public function storeAddress(AddressRequest $request): RedirectResponse
     {
         $user = $request->user();
+        $data = $request->validated();
+        $makeDefault = $request->boolean('is_default') || ! $user->addresses()->exists();
 
-        if ($request->boolean('is_default') || $user->addresses()->count() === 0) {
-            $user->addresses()->update(['is_default' => false]);
-        }
+        DB::transaction(function () use ($user, $data, $makeDefault): void {
+            if ($makeDefault) {
+                $user->addresses()->update(['is_default' => false]);
+            }
 
-        $user->addresses()->create(array_merge($request->validated(), [
-            'is_default' => $request->boolean('is_default') || $user->addresses()->count() === 0,
-        ]));
+            $user->addresses()->create([...$data, 'is_default' => $makeDefault]);
+        });
 
-        return back()->with('success', 'Delivery address saved.');
+        return back()->with('success', __('flash.account.address_saved'));
     }
 
     public function destroyAddress(Address $address): RedirectResponse
@@ -75,7 +89,7 @@ class AccountController extends Controller
         Gate::authorize('delete', $address);
         $address->delete();
 
-        return back()->with('success', 'Address removed.');
+        return back()->with('success', __('flash.account.address_removed'));
     }
 
     public function toggleWishlist(Request $request, Product $product): RedirectResponse
@@ -88,12 +102,12 @@ class AccountController extends Controller
         if ($existing) {
             $existing->delete();
 
-            return back()->with('success', "Removed {$product->name} from saved items.");
+            return back()->with('success', __('flash.account.wishlist_removed', ['name' => $product->displayName()]));
         }
 
         Wishlist::query()->create(['user_id' => $request->user()->id, 'product_id' => $product->id]);
 
-        return back()->with('success', "Saved {$product->name} to your wishlist.");
+        return back()->with('success', __('flash.account.wishlist_saved', ['name' => $product->displayName()]));
     }
 
     public function storeTicket(Request $request): RedirectResponse
@@ -121,13 +135,13 @@ class AccountController extends Controller
             'is_staff_reply' => false,
         ]);
 
-        return back()->with('success', "Support ticket {$ticket->ticket_number} submitted. Our team will respond shortly.");
+        return back()->with('success', __('flash.account.ticket_submitted', ['ticket' => $ticket->ticket_number]));
     }
 
     public function markNotificationsRead(Request $request): RedirectResponse
     {
         $request->user()->unreadNotifications->markAsRead();
 
-        return back()->with('success', 'All notifications marked as read.');
+        return back()->with('success', __('flash.account.notifications_read'));
     }
 }

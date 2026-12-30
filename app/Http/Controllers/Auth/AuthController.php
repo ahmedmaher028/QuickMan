@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\Wallet\CreditWalletAction;
 use App\Enums\UserRole;
 use App\Enums\WalletTransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\ValidEgyptianPhone;
 use App\Services\CartService;
+use App\Services\StoreContext;
+use App\Services\WalletService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +32,7 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'Those credentials do not match our QuickMan records.',
+                'email' => __('flash.auth.login_failed'),
             ])->onlyInput('email');
         }
 
@@ -41,15 +42,32 @@ class AuthController extends Controller
         if (! $user->is_active) {
             Auth::logout();
 
-            return back()->withErrors(['email' => 'This account is currently suspended.']);
+            return back()->withErrors(['email' => __('flash.auth.account_suspended')]);
+        }
+
+        if ($user->isRider() && ! $user->isApprovedRider()) {
+            Auth::logout();
+
+            $message = match ($user->rider_status) {
+                'rejected' => __('flash.auth.rider_rejected'),
+                'suspended' => __('flash.auth.rider_suspended'),
+                default => __('flash.auth.rider_pending'),
+            };
+
+            return back()->withErrors(['email' => $message])->onlyInput('email');
         }
 
         $user->update(['last_login_at' => now()]);
         $cartService->mergeGuestCartIntoUser($user);
 
-        return $user->isAdmin()
-            ? redirect()->intended(route('admin.dashboard'))
-            : redirect()->intended(route('home'));
+        $destination = match (true) {
+            $user->isAdmin() => route('admin.dashboard'),
+            $user->isStoreOwner() => route('partner.dashboard'),
+            $user->isRider() => route('rider.dashboard'),
+            default => route('home'),
+        };
+
+        return redirect()->intended($destination);
     }
 
     public function showRegister(): View
@@ -57,7 +75,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request, CartService $cartService, CreditWalletAction $creditWallet): RedirectResponse
+    public function register(Request $request, CartService $cartService, WalletService $wallet): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -67,6 +85,7 @@ class AuthController extends Controller
         ]);
 
         $user = User::query()->create([
+            'store_id' => app(StoreContext::class)->id(),
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
@@ -78,20 +97,21 @@ class AuthController extends Controller
 
         $bonus = (float) config('quickman.loyalty.welcome_bonus', 50);
         if ($bonus > 0) {
-            $creditWallet->execute(
+            $wallet->credit(
                 user: $user,
                 amount: $bonus,
                 type: WalletTransactionType::Bonus,
-                description: 'Welcome gift — enjoy your first QuickMan basket!',
+                description: __('flash.wallet.welcome_bonus'),
             );
         }
 
         Auth::login($user);
         $request->session()->regenerate();
         $cartService->mergeGuestCartIntoUser($user);
+        $user->sendEmailVerificationNotification();
 
-        return redirect()->route('home')
-            ->with('success', "Welcome to QuickMan, {$user->name}! We added ".format_egp($bonus).' to your QuickWallet.');
+        return redirect()->route('verification.notice')
+            ->with('success', __('flash.auth.register_welcome', ['name' => $user->name, 'amount' => format_egp($bonus)]));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -100,6 +120,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'You have been signed out safely.');
+        return redirect()->route('home')->with('success', __('flash.auth.logged_out'));
     }
 }

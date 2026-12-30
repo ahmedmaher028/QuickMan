@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Actions\Coupons\ApplyCouponAction;
-use App\Actions\Orders\PlaceOrderAction;
-use App\DTOs\CheckoutData;
 use App\Enums\DeliveryType;
 use App\Enums\PaymentMethod;
 use App\Exceptions\EmptyCartException;
@@ -18,20 +15,22 @@ use App\Models\DeliverySlot;
 use App\Models\DeliveryZone;
 use App\Services\CartService;
 use App\Services\CheckoutCalculator;
+use App\Services\CouponService;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function index(CartService $cartService, CheckoutCalculator $calculator, ApplyCouponAction $applyCoupon): View|RedirectResponse
+    public function index(CartService $cartService, CheckoutCalculator $calculator, CouponService $coupons): View|RedirectResponse
     {
         $cart = $cartService->current();
         if ($cart->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Add items to your basket before checking out.');
+            return redirect()->route('cart.index')->with('error', __('flash.checkout.empty_cart'));
         }
 
         if (setting('maintenance_mode', false)) {
-            return redirect()->route('cart.index')->with('error', 'QuickMan checkout is briefly paused for maintenance.');
+            return redirect()->route('cart.index')->with('error', __('flash.checkout.maintenance'));
         }
 
         $user = auth()->user();
@@ -42,7 +41,7 @@ class CheckoutController extends Controller
         $coupon = null;
         if ($cart->coupon_code) {
             try {
-                $coupon = $applyCoupon->execute($cart->coupon_code, $cart->subtotal(), $user);
+                $coupon = $coupons->validate($cart->coupon_code, $cart->subtotal(), $user);
             } catch (InvalidCouponException) {
                 $cartService->applyCouponCode(null);
             }
@@ -56,16 +55,15 @@ class CheckoutController extends Controller
         return view('store.checkout', compact('cart', 'addresses', 'zones', 'slots', 'summary', 'coupon', 'paymentMethods', 'deliveryTypes'));
     }
 
-    public function store(CheckoutRequest $request, CartService $cartService, PlaceOrderAction $placeOrder): RedirectResponse
+    public function store(CheckoutRequest $request, CartService $cartService, OrderService $orders): RedirectResponse
     {
         try {
-            $data = CheckoutData::fromArray($request->user()->id, $request->validated());
-            $order = $placeOrder->execute($request->user(), $cartService->current(), $data);
+            $order = $orders->place($request->user(), $cartService->current(), $request->validated());
         } catch (EmptyCartException|InsufficientStockException|InvalidCouponException|ZoneUnavailableException|InsufficientWalletBalanceException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
 
         return redirect()->route('orders.show', $order)
-            ->with('success', "Order {$order->order_number} confirmed! Your QuickMan rider is preparing your basket.");
+            ->with('success', __('flash.checkout.order_confirmed', ['number' => $order->order_number]));
     }
 }

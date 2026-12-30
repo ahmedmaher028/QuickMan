@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\DTOs\ProductFilterData;
 use App\Enums\ProductBadge;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\ReviewRequest;
+use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Bundle;
 use App\Models\Category;
@@ -21,20 +21,21 @@ class CatalogController extends Controller
 {
     public function index(Request $request): View
     {
-        $filterDto = ProductFilterData::fromArray($request->all());
+        $filters = Product::normalizeFilters($request->all());
 
         $products = Product::query()
             ->with(['category', 'brand'])
             ->active()
-            ->filter($filterDto->toArray())
+            ->filter($filters)
             ->paginate((int) config('quickman.pagination.storefront_products', 12))
             ->withQueryString();
 
         $categories = Category::query()->active()->root()->withCount(['products' => fn ($q) => $q->active()])->orderBy('sort_order')->get();
         $brands = Brand::query()->active()->orderBy('name')->get();
         $badges = ProductBadge::cases();
+        $shopBanner = Banner::query()->live()->placement('shop')->first();
 
-        return view('store.shop', compact('products', 'categories', 'brands', 'badges', 'filterDto'));
+        return view('store.shop', compact('products', 'categories', 'brands', 'badges', 'filters', 'shopBanner'));
     }
 
     public function category(Category $category, Request $request): View
@@ -54,9 +55,15 @@ class CatalogController extends Controller
 
     public function bundles(): View
     {
-        $bundles = Bundle::query()->active()->with('products.category')->get();
+        $bundles = Bundle::query()
+            ->live()
+            ->whereHas('products', fn ($query) => $query->active())
+            ->with(['products' => fn ($query) => $query->active()->with('category')->orderBy('name')])
+            ->ordered()
+            ->get();
+        $offerBanner = Banner::query()->live()->placement('offers')->first();
 
-        return view('store.bundles', compact('bundles'));
+        return view('store.bundles', compact('bundles', 'offerBanner'));
     }
 
     public function show(Product $product, RecommendationService $recommendations): View
@@ -90,6 +97,6 @@ class CatalogController extends Controller
             ]
         );
 
-        return back()->with('success', 'Thanks for sharing your review with the QuickMan neighborhood!');
+        return back()->with('success', __('flash.catalog.review_posted'));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Services\StoreContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -36,7 +37,14 @@ trait HasSlug
         $counter = 1;
         $field = $model->slugAttribute();
 
-        while (static::query()->where($field, $slug)->when($model->exists, fn ($q) => $q->whereKeyNot($model->getKey()))->exists()) {
+        $query = static::query();
+
+        if (in_array(BelongsToStore::class, class_uses_recursive($model), true)) {
+            $query->withoutGlobalScope('store')
+                ->where('store_id', $model->getAttribute('store_id') ?? app(StoreContext::class)->id());
+        }
+
+        while ($query->where($field, $slug)->when($model->exists, fn ($q) => $q->whereKeyNot($model->getKey()))->exists()) {
             $slug = "{$base}-{$counter}";
             $counter++;
         }

@@ -3,14 +3,17 @@
 namespace App\Models;
 
 use App\Enums\CouponType;
+use App\Traits\BelongsToStore;
 use App\Traits\HasActiveScope;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Lang;
 
 #[Fillable([
+    'store_id',
     'code',
     'title',
     'description',
@@ -27,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Coupon extends Model
 {
-    use HasActiveScope, LogsActivity;
+    use BelongsToStore, HasActiveScope, LogsActivity;
 
     protected function casts(): array
     {
@@ -94,5 +97,43 @@ class Coupon extends Model
                 return min($subtotal, $discount);
             })(),
         };
+    }
+
+    public function displayTitle(): string
+    {
+        return (string) $this->translateCopy('title');
+    }
+
+    public function displayDescription(): ?string
+    {
+        return $this->translateCopy('description');
+    }
+
+    private function translateCopy(string $field): ?string
+    {
+        $value = $this->getAttribute($field);
+
+        if (! is_string($value) || $value === '' || app()->getLocale() === 'en') {
+            return $value;
+        }
+
+        $code = (string) $this->getAttribute('code');
+
+        foreach (['items', 'legacy'] as $section) {
+            $english = Lang::get('coupons.'.$section, [], 'en');
+            $entry = is_array($english) ? ($english[$code] ?? null) : null;
+
+            if (! is_array($entry) || ($entry[$field] ?? null) !== $value) {
+                continue;
+            }
+
+            $localized = Lang::get('coupons.'.$section);
+
+            if (is_array($localized) && isset($localized[$code][$field])) {
+                return (string) $localized[$code][$field];
+            }
+        }
+
+        return $value;
     }
 }

@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Actions\Orders\CancelOrderAction;
-use App\Actions\Orders\ReorderAction;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,30 +26,30 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load(['items', 'deliveryZone', 'deliverySlot', 'rider', 'statusHistories.changedBy']);
+        $order->load(['items', 'address.deliveryZone', 'deliveryZone', 'deliverySlot', 'rider', 'subscription.plan', 'statusHistories.changedBy']);
 
         return view('account.order-show', compact('order'));
     }
 
-    public function cancel(Request $request, Order $order, CancelOrderAction $cancelOrder): RedirectResponse
+    public function cancel(Request $request, Order $order, OrderService $orders): RedirectResponse
     {
         Gate::authorize('cancel', $order);
 
         try {
-            $cancelOrder->execute($order, $request->user(), $request->input('reason', 'Cancelled by customer'));
+            $orders->cancel($order, $request->user(), $request->input('reason', __('flash.order.cancelled_by_customer')));
         } catch (InvalidOrderTransitionException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Order {$order->order_number} has been cancelled.");
+        return back()->with('success', __('flash.order.cancelled', ['number' => $order->order_number]));
     }
 
-    public function reorder(Order $order, ReorderAction $reorder): RedirectResponse
+    public function reorder(Order $order, OrderService $orders): RedirectResponse
     {
         Gate::authorize('view', $order);
-        $count = $reorder->execute($order);
+        $count = $orders->reorder($order);
 
         return redirect()->route('cart.index')
-            ->with('success', "Re-added {$count} available item(s) from order {$order->order_number}.");
+            ->with('success', __('flash.order.reordered', ['count' => $count, 'number' => $order->order_number]));
     }
 }

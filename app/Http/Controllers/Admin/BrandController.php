@@ -30,13 +30,13 @@ class BrandController extends Controller
 
         Brand::query()->create($data);
 
-        return back()->with('success', 'Brand added to catalog.');
+        return back()->with('success', __('flash.admin.brand_added'));
     }
 
     public function destroy(Brand $brand): RedirectResponse
     {
         $brand->delete();
 
-        return back()->with('success', "Brand \"{$brand->name}\" deleted.");
+        return back()->with('success', __('flash.admin.brand_deleted', ['name' => $brand->name]));
     }
 }

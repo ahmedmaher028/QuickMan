@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DeliverySlotPeriod;
+use App\Traits\BelongsToStore;
 use App\Traits\HasActiveScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
+    'store_id',
     'delivery_zone_id',
     'slot_date',
     'period',
@@ -25,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class DeliverySlot extends Model
 {
-    use HasActiveScope;
+    use BelongsToStore, HasActiveScope;
 
     protected function casts(): array
     {
@@ -69,5 +71,19 @@ class DeliverySlot extends Model
     protected function timeWindow(): Attribute
     {
         return Attribute::get(fn () => substr((string) $this->starts_at, 0, 5).' – '.substr((string) $this->ends_at, 0, 5));
+    }
+
+    public function displayLabel(): string
+    {
+        $label = (string) $this->label;
+        $isSeededLabel = collect(config('quickman.delivery.dawn_slot_windows', []))
+            ->pluck('label')
+            ->contains($label);
+
+        if ($this->period && ($label === '' || $isSeededLabel)) {
+            return $this->period->label();
+        }
+
+        return $label;
     }
 }

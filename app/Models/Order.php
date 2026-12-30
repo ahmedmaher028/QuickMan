@@ -6,6 +6,7 @@ use App\Enums\DeliveryType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Traits\BelongsToStore;
 use App\Traits\Filterable;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
+    'store_id',
     'order_number',
     'user_id',
     'rider_id',
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'delivery_slot_id',
     'address_id',
     'coupon_id',
+    'subscription_id',
     'delivery_type',
     'status',
     'payment_method',
@@ -31,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'payment_reference',
     'subtotal',
     'discount_amount',
+    'subscription_discount_amount',
     'delivery_fee',
     'tax_amount',
     'tip_amount',
@@ -43,14 +47,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'estimated_delivery_at',
     'confirmed_at',
     'preparing_at',
+    'packed_at',
+    'ready_for_pickup_at',
     'dispatched_at',
+    'near_you_at',
     'delivered_at',
     'cancelled_at',
     'cancellation_reason',
 ])]
 class Order extends Model
 {
-    use Filterable, HasFactory, LogsActivity, SoftDeletes;
+    use BelongsToStore, Filterable, HasFactory, LogsActivity, SoftDeletes;
+
+    private const KNOWN_CANCELLATION_REASONS = [
+        'Customer updated schedule' => 'models.order.cancel_reason_customer_schedule',
+        'Cancelled by admin' => 'flash.order.cancelled_by_admin',
+        'Cancelled by store partner' => 'flash.order.cancelled_by_store',
+        'Cancelled by customer' => 'flash.order.cancelled_by_customer',
+        'Order cancelled' => 'flash.order.cancelled_default',
+    ];
 
     protected function casts(): array
     {
@@ -61,6 +76,7 @@ class Order extends Model
             'payment_status' => PaymentStatus::class,
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
+            'subscription_discount_amount' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'tip_amount' => 'decimal:2',
@@ -71,7 +87,10 @@ class Order extends Model
             'estimated_delivery_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'preparing_at' => 'datetime',
+            'packed_at' => 'datetime',
+            'ready_for_pickup_at' => 'datetime',
             'dispatched_at' => 'datetime',
+            'near_you_at' => 'datetime',
             'delivered_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
@@ -107,6 +126,11 @@ class Order extends Model
         return $this->belongsTo(Coupon::class);
     }
 
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
@@ -137,6 +161,37 @@ class Order extends Model
         return $this->status instanceof OrderStatus && $this->status->isCancellable();
     }
 
+    public function displayCancellationReason(): ?string
+    {
+        return translate_known_copy($this->cancellation_reason, self::KNOWN_CANCELLATION_REASONS);
+    }
+
+    public function displayShippingAddress(): ?string
+    {
+        $snapshot = $this->shipping_snapshot;
+
+        if (! is_array($snapshot) || $snapshot === []) {
+            return $this->address?->formatted_address;
+        }
+
+        if (! isset($snapshot['street']) && ! isset($snapshot['building'])) {
+            return $snapshot['formatted'] ?? $this->address?->formatted_address;
+        }
+
+        $zone = $this->deliveryZone?->displayName()
+            ?? translate_location_name('zones', $snapshot['zone_name'] ?? null);
+
+        $parts = [
+            $snapshot['street'] ?? null,
+            ! empty($snapshot['building']) ? __('models.address.building', ['value' => $snapshot['building']]) : null,
+            ! empty($snapshot['floor']) ? __('models.address.floor', ['value' => $snapshot['floor']]) : null,
+            ! empty($snapshot['apartment']) ? __('models.address.apartment', ['value' => $snapshot['apartment']]) : null,
+            $zone,
+        ];
+
+        return implode(', ', array_filter($parts)) ?: ($snapshot['formatted'] ?? null);
+    }
+
     public function scopeDelivered(Builder $query): Builder
     {
         return $query->where('status', OrderStatus::Delivered->value);
@@ -144,12 +199,26 @@ class Order extends Model
 
     public function scopeActivePipeline(Builder $query): Builder
     {
-        return $query->whereIn('status', [
-            OrderStatus::Pending->value,
-            OrderStatus::Confirmed->value,
-            OrderStatus::Preparing->value,
-            OrderStatus::OutForDelivery->value,
-        ]);
+        return $query->whereIn('status', OrderStatus::activeValues());
+    }
+
+    /**
+     * Human-friendly status timestamp map used by tracking timelines.
+     *
+     * @return array<string, mixed>
+     */
+    public function statusTimestamps(): array
+    {
+        return [
+            OrderStatus::Pending->value => $this->created_at,
+            OrderStatus::Confirmed->value => $this->confirmed_at,
+            OrderStatus::Preparing->value => $this->preparing_at,
+            OrderStatus::Packed->value => $this->packed_at,
+            OrderStatus::ReadyForPickup->value => $this->ready_for_pickup_at,
+            OrderStatus::OutForDelivery->value => $this->dispatched_at,
+            OrderStatus::NearYou->value => $this->near_you_at,
+            OrderStatus::Delivered->value => $this->delivered_at,
+        ];
     }
 
     protected function filterBySearch(Builder $query, string $value): void

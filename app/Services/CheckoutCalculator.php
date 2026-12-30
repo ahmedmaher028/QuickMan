@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\DTOs\OrderSummaryData;
 use App\Enums\DeliveryType;
 use App\Models\Cart;
 use App\Models\Coupon;
@@ -11,6 +10,10 @@ use App\Models\User;
 
 class CheckoutCalculator
 {
+    public function __construct(
+        private readonly SubscriptionService $subscriptions,
+    ) {}
+
     public function calculate(
         Cart $cart,
         DeliveryType $deliveryType = DeliveryType::QuickNow,
@@ -18,7 +21,7 @@ class CheckoutCalculator
         ?Coupon $coupon = null,
         ?User $user = null,
         float $tipAmount = 0.0,
-    ): OrderSummaryData {
+    ): array {
         $cart->loadMissing('items.product');
 
         $subtotal = $cart->subtotal();
@@ -29,7 +32,12 @@ class CheckoutCalculator
             DeliveryType::QuickNow => (float) ($zone?->delivery_fee ?? setting('quicknow_fee', config('quickman.delivery.quicknow_fee', 25))),
         };
 
-        $freeDeliveryApplied = $subtotal >= $threshold && $subtotal > 0;
+        $subscription = $this->subscriptions->benefitFor($user, $zone?->store_id ?? app(StoreContext::class)->id());
+        $subscriptionPlan = $subscription?->plan;
+
+        $freeDeliveryByThreshold = $subtotal >= $threshold && $subtotal > 0;
+        $freeDeliveryBySubscription = (bool) $subscriptionPlan?->free_delivery && $subtotal > 0;
+        $freeDeliveryApplied = $freeDeliveryByThreshold || $freeDeliveryBySubscription;
         $deliveryFee = $freeDeliveryApplied ? 0.0 : $baseFee;
 
         $discountAmount = 0.0;
@@ -41,26 +49,33 @@ class CheckoutCalculator
             }
         }
 
-        $taxableAmount = max(0.0, $subtotal - ($coupon?->type->value === 'free_delivery' ? 0.0 : $discountAmount));
+        $effectiveCouponDiscount = $coupon?->type->value === 'free_delivery' ? 0.0 : $discountAmount;
+        $subscriptionDiscount = $subscriptionPlan && (float) $subscriptionPlan->discount_percent > 0
+            ? round($subtotal * ((float) $subscriptionPlan->discount_percent / 100), 2)
+            : 0.0;
+
+        $taxableAmount = max(0.0, $subtotal - $effectiveCouponDiscount - $subscriptionDiscount);
         $vatRate = (float) config('quickman.tax.vat_rate', 0);
         $taxAmount = round($taxableAmount * $vatRate, 2);
 
-        $effectiveDiscount = $coupon?->type->value === 'free_delivery' ? 0.0 : $discountAmount;
-        $total = round(max(0.0, $subtotal - $effectiveDiscount + $deliveryFee + $taxAmount + max(0.0, $tipAmount)), 2);
+        $total = round(max(0.0, $subtotal - $effectiveCouponDiscount - $subscriptionDiscount + $deliveryFee + $taxAmount + max(0.0, $tipAmount)), 2);
 
         $cashbackRate = $user ? $user->cashbackRate() : (float) config('quickman.loyalty.cashback_rate_standard', 0.015);
         $estimatedCashback = round($total * $cashbackRate, 2);
 
-        return new OrderSummaryData(
-            subtotal: $subtotal,
-            discountAmount: $discountAmount,
-            deliveryFee: $deliveryFee,
-            taxAmount: $taxAmount,
-            tipAmount: max(0.0, $tipAmount),
-            total: $total,
-            estimatedCashback: $estimatedCashback,
-            freeDeliveryApplied: $freeDeliveryApplied,
-            couponCode: $coupon?->code,
-        );
+        return [
+            'subtotal' => round($subtotal, 2),
+            'discount_amount' => round($discountAmount, 2),
+            'subscription_discount_amount' => round($subscriptionDiscount, 2),
+            'subscription_id' => $subscription?->id,
+            'subscription_plan_name' => $subscriptionPlan?->displayName(),
+            'delivery_fee' => round($deliveryFee, 2),
+            'tax_amount' => round($taxAmount, 2),
+            'tip_amount' => round(max(0.0, $tipAmount), 2),
+            'total' => $total,
+            'estimated_cashback' => $estimatedCashback,
+            'free_delivery_applied' => $freeDeliveryApplied,
+            'coupon_code' => $coupon?->code,
+        ];
     }
 }

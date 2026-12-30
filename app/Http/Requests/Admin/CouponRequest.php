@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\CouponType;
+use App\Services\StoreContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,9 +24,10 @@ class CouponRequest extends FormRequest
     public function rules(): array
     {
         $couponId = $this->route('coupon')?->id;
+        $storeId = app(StoreContext::class)->id();
 
         return [
-            'code' => ['required', 'string', 'max:50', Rule::unique('coupons', 'code')->ignore($couponId)],
+            'code' => ['required', 'string', 'max:50', Rule::unique('coupons', 'code')->where('store_id', $storeId)->ignore($couponId)],
             'title' => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:280'],
             'type' => ['required', Rule::enum(CouponType::class)],

@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\StoreContext;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BundleRequest extends FormRequest
 {
@@ -13,6 +15,8 @@ class BundleRequest extends FormRequest
 
     public function rules(): array
     {
+        $storeId = app(StoreContext::class)->id();
+
         return [
             'name' => ['required', 'string', 'max:160'],
             'tagline' => ['nullable', 'string', 'max:220'],
@@ -21,10 +25,28 @@ class BundleRequest extends FormRequest
             'compare_at_price' => ['nullable', 'numeric', 'gt:price'],
             'accent_color' => ['nullable', 'string', 'max:20'],
             'servings' => ['required', 'integer', 'min:1', 'max:50'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => array_filter([
+                'nullable',
+                'date',
+                $this->filled('starts_at') ? 'after_or_equal:starts_at' : null,
+            ]),
             'product_ids' => ['required', 'array', 'min:2'],
-            'product_ids.*' => ['integer', 'exists:products,id'],
+            'product_ids.*' => ['integer', 'distinct', Rule::exists('products', 'id')->where('store_id', $storeId)],
+            'quantities' => ['nullable', 'array'],
+            'quantities.*' => ['integer', 'min:1', 'max:25'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'product_ids.required' => __('flash.validation.bundle_products'),
+            'product_ids.min' => __('flash.validation.bundle_products'),
+            'ends_at.after_or_equal' => __('flash.validation.bundle_end_after_start'),
         ];
     }
 }

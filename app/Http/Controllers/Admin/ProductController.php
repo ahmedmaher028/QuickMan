@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Inventory\AdjustStockAction;
 use App\Exports\ProductsCsvExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\InventoryService;
 use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,7 +55,7 @@ class ProductController extends Controller
         $product = Product::query()->create($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', "Product \"{$product->name}\" created successfully.");
+            ->with('success', __('flash.admin.product_created', ['name' => $product->displayName()]));
     }
 
     public function edit(Product $product): View
@@ -82,33 +82,35 @@ class ProductController extends Controller
         $product->update($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', "Product \"{$product->name}\" updated.");
+            ->with('success', __('flash.admin.product_updated', ['name' => $product->displayName()]));
     }
 
     public function destroy(Product $product): RedirectResponse
     {
         $product->delete();
 
-        return back()->with('success', "Product \"{$product->name}\" moved to trash.");
+        return back()->with('success', __('flash.admin.product_trashed', ['name' => $product->displayName()]));
     }
 
-    public function adjustStock(Request $request, Product $product, AdjustStockAction $adjustStock): RedirectResponse
+    public function adjustStock(Request $request, Product $product, InventoryService $inventory): RedirectResponse
     {
         $validated = $request->validate([
             'stock_quantity' => ['required', 'integer', 'min:0', 'max:99999'],
             'note' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $adjustStock->setExact($product, (int) $validated['stock_quantity'], $validated['note'] ?? null);
+        $inventory->setExact($product, (int) $validated['stock_quantity'], $validated['note'] ?? null);
 
-        return back()->with('success', "Stock for {$product->name} updated to {$validated['stock_quantity']}.");
+        return back()->with('success', __('flash.admin.stock_updated', ['name' => $product->displayName(), 'quantity' => $validated['stock_quantity']]));
     }
 
     public function toggleActive(Product $product): RedirectResponse
     {
         $product->update(['is_active' => ! $product->is_active]);
 
-        return back()->with('success', "{$product->name} is now ".($product->is_active ? 'active' : 'hidden').'.');
+        return back()->with('success', $product->is_active
+            ? __('flash.admin.product_active', ['name' => $product->displayName()])
+            : __('flash.admin.product_hidden', ['name' => $product->displayName()]));
     }
 
     public function export(ProductsCsvExport $export): StreamedResponse

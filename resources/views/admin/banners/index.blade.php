@@ -1,37 +1,73 @@
 @extends('layouts.admin')
-@section('title', 'Banners & Campaigns')
-@section('heading', 'Storefront Banners & Campaigns')
+@section('title', __('admin/banners/index.title'))
+@section('section', __('admin/banners/index.section'))
+@section('heading', __('admin/banners/index.heading'))
 
 @section('content')
+    <div class="adm-page-head">
+        <div>
+            <h2 style="font-size: 20px;">{{ __('admin/banners/index.page_heading') }}</h2>
+            <p>{{ __('admin/banners/index.subtitle') }}</p>
+        </div>
+    </div>
+
     <div class="adm-grid-main">
-        <div class="adm-card">
-            @foreach($banners as $banner)
-                <div style="border-radius:14px;padding:18px;color:#fff;background:{{ $banner->bg_gradient }};margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-                    <div>
-                        <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">{{ strtoupper($banner->placement) }}</span>
-                        <h4 style="margin:6px 0 4px;">{{ $banner->title }}</h4>
-                        <div style="font-size:12.5px;opacity:0.9;">{{ $banner->cta_label }} → {{ $banner->cta_url }}</div>
-                    </div>
-                    <div style="display:flex;gap:6px;">
-                        <form method="POST" action="{{ route('admin.banners.toggle', $banner) }}">@csrf<button class="adm-btn adm-btn-light adm-btn-sm">{{ $banner->is_active ? 'Hide' : 'Show' }}</button></form>
-                        <form method="POST" action="{{ route('admin.banners.destroy', $banner) }}">@csrf @method('DELETE')<button class="adm-btn adm-btn-danger adm-btn-sm">Del</button></form>
-                    </div>
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/banners/index.campaigns_title') }}</h3>
+                    <p>{{ __('admin/banners/index.campaigns_sub') }}</p>
                 </div>
-            @endforeach
-        </div>
-        <div class="adm-card">
-            <h3 style="margin-bottom:14px;">Publish Banner</h3>
-            <form method="POST" action="{{ route('admin.banners.store') }}">
-                @csrf
-                <div class="adm-field"><label class="adm-label">Headline</label><input type="text" name="title" required class="adm-input"></div>
-                <div class="adm-field"><label class="adm-label">Subtitle</label><input type="text" name="subtitle" class="adm-input"></div>
-                <div class="adm-grid-2">
-                    <div class="adm-field"><label class="adm-label">CTA Label</label><input type="text" name="cta_label" value="Shop Now" required class="adm-input"></div>
-                    <div class="adm-field"><label class="adm-label">CTA URL</label><input type="text" name="cta_url" value="/shop" required class="adm-input"></div>
+            </div>
+
+            @forelse($banners as $banner)
+                <article class="adm-banner-preview" style="background: {{ $banner->bg_gradient ?: 'linear-gradient(135deg, #16382B 0%, #1F5C43 100%)' }};">
+                    <div class="adm-banner-preview-main">
+                        @if($banner->image_path)
+                            <img src="{{ product_image_url($banner->image_path) }}" alt="" class="adm-banner-thumb">
+                        @endif
+                        <div>
+                            <div class="adm-banner-meta">
+                                <span class="badge badge-solid">{{ $banner->placementLabel() }}</span>
+                                <span class="badge badge-{{ $banner->scheduleBadgeClass() }}">{{ $banner->scheduleLabel() }}</span>
+                                <span class="adm-banner-sort">{{ __('admin/banners/index.sort', ['order' => $banner->sort_order]) }}</span>
+                            </div>
+                            <h3>{{ $banner->displayTitle() }}</h3>
+                            <p>{{ $banner->displaySubtitle() ?: $banner->displayCtaLabel().' → '.$banner->cta_url }}</p>
+                            @if($banner->starts_at || $banner->ends_at)
+                                <p class="adm-banner-schedule">
+                                    {{ $banner->starts_at?->translatedFormat('M j, Y H:i') ?? __('admin/banners/index.now') }} → {{ $banner->ends_at?->translatedFormat('M j, Y H:i') ?? __('admin/banners/index.open') }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="adm-table-actions">
+                        <a href="{{ route('admin.banners.edit', $banner) }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('admin/banners/index.edit') }}</a>
+                        <form method="POST" action="{{ route('admin.banners.toggle', $banner) }}">
+                            @csrf
+                            <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">{{ $banner->is_active ? __('admin/banners/index.hide') : __('admin/banners/index.show') }}</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.banners.destroy', $banner) }}" data-confirm="{{ __('admin/banners/index.delete_confirm', ['title' => $banner->displayTitle()]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">{{ __('admin/banners/index.delete') }}</button>
+                        </form>
+                    </div>
+                </article>
+            @empty
+                <p class="adm-empty">{{ __('admin/banners/index.empty') }}</p>
+            @endforelse
+        </section>
+
+        <section class="adm-card">
+            <div class="adm-card-head">
+                <div>
+                    <h3>{{ __('admin/banners/index.publish_title') }}</h3>
+                    <p>{{ __('admin/banners/index.publish_sub') }}</p>
                 </div>
-                <div class="adm-field"><label class="adm-label">Placement</label><select name="placement" class="adm-select"><option value="hero">Hero Banner</option><option value="promo">Promo Card</option></select></div>
-                <button type="submit" class="adm-btn adm-btn-primary">Publish Banner</button>
-            </form>
-        </div>
+            </div>
+
+            @include('admin.banners._form', ['banner' => null])
+        </section>
     </div>
 @endsection

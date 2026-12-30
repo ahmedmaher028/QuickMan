@@ -10,16 +10,16 @@ enum DeliveryType: string
     public function label(): string
     {
         return match ($this) {
-            self::QuickNow => 'QuickNow (Instant)',
-            self::QuickDawn => 'QuickDawn (Scheduled Morning)',
+            self::QuickNow => __('enums.delivery_type.quick_now'),
+            self::QuickDawn => __('enums.delivery_type.quick_dawn'),
         };
     }
 
     public function badge(): string
     {
         return match ($this) {
-            self::QuickNow => '20–30 min',
-            self::QuickDawn => 'Next morning',
+            self::QuickNow => __('enums.delivery_type.badge_quick_now'),
+            self::QuickDawn => __('enums.delivery_type.badge_quick_dawn'),
         };
     }
 

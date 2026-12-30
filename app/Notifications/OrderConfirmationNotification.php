@@ -22,19 +22,19 @@ class OrderConfirmationNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("QuickMan Order {$this->order->order_number} Confirmed!")
-            ->greeting("Hi {$notifiable->name},")
-            ->line("We received your order {$this->order->order_number} totaling ".format_egp($this->order->total).'.')
-            ->line('Fulfillment: '.$this->order->delivery_type->label())
-            ->action('Track Live Order', url('/orders/'.$this->order->order_number))
-            ->line('Thank you for shopping at lightning speed with QuickMan!');
+            ->subject(__('notifications.order_confirmation.subject', ['number' => $this->order->order_number]))
+            ->greeting(__('notifications.order_confirmation.greeting', ['name' => $notifiable->name]))
+            ->line(__('notifications.order_confirmation.received', ['number' => $this->order->order_number, 'total' => format_egp($this->order->total)]))
+            ->line(__('notifications.order_confirmation.delivery', ['type' => $this->order->delivery_type->label()]))
+            ->action(__('notifications.order_confirmation.action'), url('/orders/'.$this->order->order_number))
+            ->line(__('notifications.order_confirmation.footer'));
     }
 
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => "Order {$this->order->order_number} placed",
-            'message' => 'Total '.format_egp($this->order->total).' · '.$this->order->delivery_type->label(),
+            'title' => __('notifications.order_confirmation.title', ['number' => $this->order->order_number]),
+            'message' => __('notifications.order_confirmation.message', ['total' => format_egp($this->order->total), 'type' => $this->order->delivery_type->label()]),
             'order_number' => $this->order->order_number,
             'url' => '/orders/'.$this->order->order_number,
         ];

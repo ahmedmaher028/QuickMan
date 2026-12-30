@@ -12,7 +12,7 @@ class ValidEgyptianPhone implements ValidationRule
         $normalized = preg_replace('/[\s\-]/', '', (string) $value) ?? '';
 
         if (! preg_match('/^(\+20|0020|0)?1[0125][0-9]{8}$/', $normalized)) {
-            $fail('Please enter a valid Egyptian mobile number (e.g., 01012345678).');
+            $fail(app()->bound('translator') ? __('exceptions.rule.invalid_phone') : 'The phone number must be a valid Egyptian mobile number.');
         }
     }
 }

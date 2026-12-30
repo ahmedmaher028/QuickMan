@@ -13,7 +13,17 @@ class ProductsCsvExport
 
         return response()->streamDownload(function (): void {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['SKU', 'Name', 'Category', 'Brand', 'Price (EGP)', 'Compare Price', 'Stock', 'Sales', 'Active']);
+            fputcsv($handle, [
+                __('exports.products.sku'),
+                __('exports.products.name'),
+                __('exports.products.category'),
+                __('exports.products.brand'),
+                __('exports.products.price', ['currency' => __('common.currency_symbol')]),
+                __('exports.products.compare_price'),
+                __('exports.products.stock'),
+                __('exports.products.sales'),
+                __('exports.products.active'),
+            ]);
 
             Product::query()->with(['category', 'brand'])->orderBy('id')->chunk(200, function ($products) use ($handle): void {
                 foreach ($products as $product) {
@@ -26,7 +36,7 @@ class ProductsCsvExport
                         $product->compare_at_price,
                         $product->stock_quantity,
                         $product->sales_count,
-                        $product->is_active ? 'Yes' : 'No',
+                        $product->is_active ? __('exports.yes') : __('exports.no'),
                     ]);
                 }
             });

@@ -20,13 +20,13 @@ class ReviewController extends Controller
     {
         $review->update(['is_approved' => ! $review->is_approved]);
 
-        return back()->with('success', 'Review '.($review->is_approved ? 'approved' : 'hidden').'.');
+        return back()->with('success', $review->is_approved ? __('flash.admin.review_approved') : __('flash.admin.review_hidden'));
     }
 
     public function destroy(Review $review): RedirectResponse
     {
         $review->delete();
 
-        return back()->with('success', 'Review deleted.');
+        return back()->with('success', __('flash.admin.review_deleted'));
     }
 }

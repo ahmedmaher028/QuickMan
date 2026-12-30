@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToStore;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
+    'store_id',
     'order_id',
     'product_id',
     'product_name',
@@ -19,6 +21,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class OrderItem extends Model
 {
+    use BelongsToStore;
+
     protected function casts(): array
     {
         return [
@@ -36,5 +40,15 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function displayProductName(): string
+    {
+        return (string) (Product::translateName($this->product_name) ?? $this->product_name);
+    }
+
+    public function displayUnitLabel(): ?string
+    {
+        return Product::translateUnitLabel($this->unit_label);
     }
 }
