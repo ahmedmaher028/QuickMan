@@ -1,16 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
     <defs>
-        <linearGradient id="qm-bg" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#2A8763"/>
-            <stop offset="0.55" stop-color="#1B6046"/>
-            <stop offset="1" stop-color="#0F3A29"/>
+        <linearGradient id="qm-bg" x1="8" y1="2" x2="58" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#31A276"/>
+            <stop offset="0.52" stop-color="#1A6A4D"/>
+            <stop offset="1" stop-color="#0B3325"/>
         </linearGradient>
-        <linearGradient id="qm-leaf" x1="39" y1="38" x2="52" y2="51" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#FFD07A"/>
-            <stop offset="1" stop-color="#F0642A"/>
+        <linearGradient id="qm-tail" x1="35" y1="36" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#FFE08C"/>
+            <stop offset="0.52" stop-color="#F6A23F"/>
+            <stop offset="1" stop-color="#E85D2A"/>
         </linearGradient>
+        <linearGradient id="qm-spark" x1="25" y1="24" x2="35" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#FFFBEA"/>
+            <stop offset="1" stop-color="#FFC85F"/>
+        </linearGradient>
+        <clipPath id="qm-clip">
+            <rect width="64" height="64" rx="18"/>
+        </clipPath>
     </defs>
-    <rect width="64" height="64" rx="18" fill="url(#qm-bg)"/>
-    <circle cx="31" cy="30.5" r="12.5" fill="none" stroke="#FFF8EC" stroke-width="6" stroke-linecap="round"/>
-    <path d="M38.8 38.8c5.7.2 10.2 3.2 12.1 9.7-6.7-.1-11.3-3.2-12.1-9.7Z" fill="url(#qm-leaf)"/>
+    <g clip-path="url(#qm-clip)">
+        <rect width="64" height="64" fill="url(#qm-bg)"/>
+        <path d="M-6 47C12 36 27 51 70 26V70H-6Z" fill="#FFFFFF" opacity=".07"/>
+        <path d="M-4 17C11 11 22 8 35 7" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <path d="M36.42 43.27A15.2 15.2 0 1 1 43.78 35.92" fill="none" stroke="#FFF8EA" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M30.5 23.2L32.25 27.25L36.2 29L32.25 30.75L30.5 34.7L28.75 30.75L24.8 29L28.75 27.25Z" fill="url(#qm-spark)"/>
+    <path d="M35.1 36.1L54.2 51.2L40.7 48.5L35.1 36.1Z" fill="url(#qm-tail)"/>
+    <path d="M35.1 36.1L40.7 48.5L45 42.8Z" fill="#FFF0C7" fill-opacity=".62"/>
+    <path d="M44.1 11.7L45.3 14.6L48.2 15.8L45.3 17L44.1 19.9L42.9 17L40 15.8L42.9 14.6Z" fill="#FFE6A6"/>
+    <circle cx="50.6" cy="21.2" r="1.6" fill="#FFF3D3" opacity=".8"/>
 </svg>
