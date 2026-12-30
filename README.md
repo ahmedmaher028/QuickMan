@@ -18,6 +18,7 @@
   </p>
 
   <p>
+    <a href="#preview">Preview</a> ·
     <a href="#why-quickman">Why QuickMan</a> ·
     <a href="#the-customer-journey">Shopping</a> ·
     <a href="#offers-banners-and-quickpass">Offers</a> ·
@@ -50,6 +51,7 @@
 
 ## Table of contents
 
+- [Preview](#preview)
 - [Why QuickMan?](#why-quickman)
 - [The customer journey](#the-customer-journey)
 - [Offers, banners and QuickPass](#offers-banners-and-quickpass)
@@ -74,6 +76,64 @@
 - [Production checklist](#production-checklist)
 - [Contributing](#contributing)
 - [License](#license)
+
+---
+
+## Preview
+
+Real screens from the running application, captured at 1440×900 against the
+seeded demo dataset.
+
+**Storefront**
+
+| Home page | Shop and catalog |
+|:---:|:---:|
+| ![QuickMan storefront home page](docs/screenshots/home.png) | ![QuickMan shop page](docs/screenshots/shop.png) |
+
+| Product detail | Grouped offers |
+|:---:|:---:|
+| ![QuickMan product detail page](docs/screenshots/product.png) | ![QuickMan grouped offers page](docs/screenshots/offers.png) |
+
+| Cart and coupons | QuickPass subscriptions |
+|:---:|:---:|
+| ![QuickMan cart page](docs/screenshots/cart.png) | ![QuickMan subscriptions page](docs/screenshots/subscriptions.png) |
+
+**Arabic RTL and dark mode**
+
+| Arabic storefront (RTL) | Dark mode storefront |
+|:---:|:---:|
+| ![QuickMan Arabic storefront in RTL layout](docs/screenshots/arabic-home.png) | ![QuickMan storefront in dark mode](docs/screenshots/dark-home.png) |
+
+**Admin command center**
+
+| Dashboard and analytics | Orders and dispatch |
+|:---:|:---:|
+| ![QuickMan admin dashboard](docs/screenshots/admin-dashboard.png) | ![QuickMan admin orders page](docs/screenshots/admin-orders.png) |
+
+| Products and inventory | Grouped offers management |
+|:---:|:---:|
+| ![QuickMan admin products page](docs/screenshots/admin-products.png) | ![QuickMan admin grouped offers page](docs/screenshots/admin-bundles.png) |
+
+| Advertising banners | Riders and zones |
+|:---:|:---:|
+| ![QuickMan admin banners page](docs/screenshots/admin-banners.png) | ![QuickMan admin riders page](docs/screenshots/admin-riders.png) |
+
+| Stores and marketplaces | Subscriptions overview |
+|:---:|:---:|
+| ![QuickMan admin stores page](docs/screenshots/admin-stores.png) | ![QuickMan admin subscriptions page](docs/screenshots/admin-subscriptions.png) |
+
+**Partner and rider dashboards**
+
+| Store partner dashboard | Rider dashboard |
+|:---:|:---:|
+| ![QuickMan partner dashboard](docs/screenshots/partner-dashboard.png) | ![QuickMan rider dashboard](docs/screenshots/rider-dashboard.png) |
+
+| Rider deliveries | Customer account |
+|:---:|:---:|
+| ![QuickMan rider deliveries page](docs/screenshots/rider-deliveries.png) | ![QuickMan customer account page](docs/screenshots/account.png) |
+
+> **Database diagram:** the full entity-relationship diagram covering all 35
+> tables is in [Database](#database).
 
 ---
 
@@ -977,7 +1037,9 @@ QuickMan/
 │   └── console.php           # Scheduled commands
 │
 ├── tests/                    # Feature and unit coverage
-├── docs/ARCHITECTURE.md      # Deeper architecture and design decisions
+├── docs/
+│   ├── ARCHITECTURE.md       # Deeper architecture and design decisions
+│   └── screenshots/          # README preview screenshots
 ├── CHANGELOG.md              # Notable changes and releases
 ├── erd.png                   # Database diagram
 └── composer.json
