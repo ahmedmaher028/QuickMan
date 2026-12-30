@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'offer_name' => 'اسم العرض',
+    'tagline' => 'الشعار',
+    'description' => 'الوصف',
+    'offer_price' => 'سعر العرض (:currency)',
+    'compare_value' => 'القيمة قبل الخصم (:currency)',
+    'servings' => 'عدد الحصص',
+    'accent_color' => 'اللون المميز',
+    'products_quantities' => 'المنتجات والكميات',
+    'stock' => 'المخزون :count',
+    'hidden' => 'مخفي',
+    'qty' => 'الكمية',
+    'no_products' => 'لا توجد منتجات في هذا المتجر بعد. أضف منتجات قبل بناء عرض.',
+    'products_hint' => 'اختر منتجين على الأقل. الكمية تعني عدد الوحدات التي يضيفها العرض إلى السلة من كل منتج.',
+    'schedule_visibility' => 'الجدولة والظهور',
+    'starts_at' => 'يبدأ في',
+    'starts_hint' => 'اتركه فارغًا للبدء فورًا.',
+    'ends_at' => 'ينتهي في',
+    'ends_hint' => 'اتركه فارغًا ليبقى مستمرًا.',
+    'sort_order' => 'ترتيب العرض',
+    'active' => 'نشط',
+    'featured_homepage' => 'مميز في الصفحة الرئيسية',
+    'save_offer' => 'حفظ العرض',
+    'create_offer' => 'إنشاء عرض',
+    'cancel' => 'إلغاء',
+];

@@ -1,5 +1,5 @@
 @extends('layouts.store')
-@section('title', 'Verify your email — QuickMan')
+@section('title', __('auth/verify-email.title'))
 
 @section('content')
     <div class="auth-shell">
@@ -9,12 +9,12 @@
                     <span class="brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                     <span>Quick<em style="color: #f5c577;">Man</em></span>
                 </a>
-                <h2>One quick step to unlock your account.</h2>
-                <p>We sent a verification link to your inbox. Verify your email to start checking out, saving addresses and tracking orders.</p>
+                <h2>{{ __('auth/verify-email.side_heading') }}</h2>
+                <p>{{ __('auth/verify-email.side_intro') }}</p>
                 <ul class="auth-points">
-                    <li><x-icon name="check" :size="15" /> Protected checkout &amp; order history</li>
-                    <li><x-icon name="check" :size="15" /> Faster delivery updates</li>
-                    <li><x-icon name="check" :size="15" /> Subscription plans and QuickPass perks</li>
+                    <li><x-icon name="check" :size="15" /> {{ __('auth/verify-email.point_1') }}</li>
+                    <li><x-icon name="check" :size="15" /> {{ __('auth/verify-email.point_2') }}</li>
+                    <li><x-icon name="check" :size="15" /> {{ __('auth/verify-email.point_3') }}</li>
                 </ul>
             </div>
             <div class="auth-photos" aria-hidden="true">
@@ -24,33 +24,33 @@
         </aside>
 
         <div class="auth-panel">
-            <span class="eyebrow">Email verification</span>
-            <h1 class="auth-title">Check your inbox</h1>
+            <span class="eyebrow">{{ __('auth/verify-email.eyebrow') }}</span>
+            <h1 class="auth-title">{{ __('auth/verify-email.heading') }}</h1>
             <p class="auth-subtitle">
-                We sent a verification link to <strong>{{ auth()->user()?->email }}</strong>.
-                Click the link in the email to verify your address and continue to QuickMan.
+                {{ __('auth/verify-email.subtitle_before') }} <strong>{{ auth()->user()?->email }}</strong>.
+                {{ __('auth/verify-email.subtitle_after') }}
             </p>
 
             <div class="panel" style="padding: 16px; margin-bottom: 18px; background: var(--qm-cream); box-shadow: none;">
                 <p style="font-size: 13px; color: var(--qm-ink-soft); margin: 0;">
-                    Didn't get the email? Check your spam folder or resend it below. The link expires after 60 minutes.
+                    {{ __('auth/verify-email.didnt_get') }}
                 </p>
             </div>
 
             <form method="POST" action="{{ route('verification.send') }}">
                 @csrf
                 <button type="submit" class="btn btn-primary btn-lg btn-block">
-                    <x-icon name="mail" :size="17" /> Resend verification email
+                    <x-icon name="mail" :size="17" /> {{ __('auth/verify-email.resend') }}
                 </button>
             </form>
 
             <form method="POST" action="{{ route('logout') }}" style="margin-top: 10px;">
                 @csrf
-                <button type="submit" class="btn btn-outline btn-block">Sign out</button>
+                <button type="submit" class="btn btn-outline btn-block">{{ __('auth/verify-email.sign_out') }}</button>
             </form>
 
             <p class="auth-footer">
-                Need help? <a href="{{ route('home') }}">Back to storefront</a>
+                {{ __('auth/verify-email.need_help') }} <a href="{{ route('home') }}">{{ __('auth/verify-email.back_to_storefront') }}</a>
             </p>
         </div>
     </div>

@@ -24,20 +24,22 @@ class CouponController extends Controller
 
         Coupon::query()->create($data);
 
-        return back()->with('success', "Coupon {$data['code']} created.");
+        return back()->with('success', __('flash.admin.coupon_created', ['code' => $data['code']]));
     }
 
     public function toggle(Coupon $coupon): RedirectResponse
     {
         $coupon->update(['is_active' => ! $coupon->is_active]);
 
-        return back()->with('success', "Coupon {$coupon->code} is now ".($coupon->is_active ? 'active' : 'disabled').'.');
+        return back()->with('success', $coupon->is_active
+            ? __('flash.admin.coupon_active', ['code' => $coupon->code])
+            : __('flash.admin.coupon_disabled', ['code' => $coupon->code]));
     }
 
     public function destroy(Coupon $coupon): RedirectResponse
     {
         $coupon->delete();
 
-        return back()->with('success', "Coupon {$coupon->code} removed.");
+        return back()->with('success', __('flash.admin.coupon_removed', ['code' => $coupon->code]));
     }
 }

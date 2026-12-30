@@ -1,5 +1,5 @@
 @extends('layouts.store')
-@section('title', 'Choose a new password — QuickMan')
+@section('title', __('auth/reset-password.title'))
 
 @section('content')
     <div class="auth-shell">
@@ -9,12 +9,12 @@
                     <span class="brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                     <span>Quick<em style="color: #f5c577;">Man</em></span>
                 </a>
-                <h2>Choose a fresh password.</h2>
-                <p>Pick something strong and unique so your QuickMan account stays protected.</p>
+                <h2>{{ __('auth/reset-password.side_heading') }}</h2>
+                <p>{{ __('auth/reset-password.side_intro') }}</p>
                 <ul class="auth-points">
-                    <li><x-icon name="check" :size="15" /> At least 8 characters</li>
-                    <li><x-icon name="check" :size="15" /> Mix letters and numbers</li>
-                    <li><x-icon name="check" :size="15" /> Never share it with anyone</li>
+                    <li><x-icon name="check" :size="15" /> {{ __('auth/reset-password.point_1') }}</li>
+                    <li><x-icon name="check" :size="15" /> {{ __('auth/reset-password.point_2') }}</li>
+                    <li><x-icon name="check" :size="15" /> {{ __('auth/reset-password.point_3') }}</li>
                 </ul>
             </div>
             <div class="auth-photos" aria-hidden="true">
@@ -24,36 +24,36 @@
         </aside>
 
         <div class="auth-panel">
-            <span class="eyebrow">Account recovery</span>
-            <h1 class="auth-title">Set a new password</h1>
-            <p class="auth-subtitle">Enter your email and choose a new password.</p>
+            <span class="eyebrow">{{ __('auth/reset-password.eyebrow') }}</span>
+            <h1 class="auth-title">{{ __('auth/reset-password.heading') }}</h1>
+            <p class="auth-subtitle">{{ __('auth/reset-password.subtitle') }}</p>
 
             <form method="POST" action="{{ route('password.store') }}">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
 
                 <div class="form-group">
-                    <label class="form-label" for="email">Email address</label>
+                    <label class="form-label" for="email">{{ __('auth/reset-password.email_label') }}</label>
                     <input id="email" type="email" name="email" value="{{ old('email', $email) }}" required autocomplete="email" class="form-control">
                     @error('email')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password">New password</label>
+                    <label class="form-label" for="password">{{ __('auth/reset-password.new_password') }}</label>
                     <input id="password" type="password" name="password" required autocomplete="new-password" class="form-control">
                     @error('password')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password_confirmation">Confirm new password</label>
+                    <label class="form-label" for="password_confirmation">{{ __('auth/reset-password.confirm_new_password') }}</label>
                     <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="form-control">
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg btn-block">Reset password</button>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">{{ __('auth/reset-password.submit') }}</button>
             </form>
 
             <p class="auth-footer">
-                <a href="{{ route('login') }}">Back to sign in</a>
+                <a href="{{ route('login') }}">{{ __('auth/reset-password.back_to_sign_in') }}</a>
             </p>
         </div>
     </div>

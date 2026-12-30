@@ -6,8 +6,8 @@ use RuntimeException;
 
 class EmptyCartException extends RuntimeException
 {
-    public function __construct(string $message = 'Your QuickMan cart is empty. Add fresh essentials before checking out.')
+    public function __construct(?string $message = null)
     {
-        parent::__construct($message);
+        parent::__construct($message ?? __('exceptions.empty_cart'));
     }
 }

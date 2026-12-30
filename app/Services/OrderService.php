@@ -222,7 +222,7 @@ class OrderService
                 'changed_by' => $actor?->id,
                 'from_status' => $from,
                 'to_status' => $nextStatus,
-                'note' => $note ?? "Transitioned to {$nextStatus->label()}",
+                'note' => $note ?? __('flash.order.transitioned', ['status' => $nextStatus->label()]),
             ]);
         });
 
@@ -242,7 +242,7 @@ class OrderService
                     user: $order->user,
                     amount: (float) $order->cashback_earned,
                     type: WalletTransactionType::Cashback,
-                    description: "Cashback earned on order {$order->order_number}",
+                    description: __('flash.order.cashback_description', ['number' => $order->order_number]),
                     order: $order,
                 );
             }
@@ -255,7 +255,7 @@ class OrderService
     {
         $order->loadMissing('items.product', 'user');
 
-        $cancelled = $this->transition($order, OrderStatus::Cancelled, $actor, $reason ?? 'Order cancelled');
+        $cancelled = $this->transition($order, OrderStatus::Cancelled, $actor, $reason ?? __('flash.order.cancelled_default'));
 
         if ($cancelled->payment_status === PaymentStatus::Paid) {
             $this->payments->refund($cancelled, $reason);

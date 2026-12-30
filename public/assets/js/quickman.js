@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const rootEl = document.documentElement;
+
     // Flash messages can be dismissed or fade out on their own.
     document.querySelectorAll('[data-autodismiss]').forEach((node) => {
         window.setTimeout(() => {
@@ -33,6 +35,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Flash deal countdowns
+    const dealEndedText = rootEl.dataset.dealEnded || 'Deal ended';
+    const unitHours = rootEl.dataset.unitHours || 'h';
+    const unitMinutes = rootEl.dataset.unitMinutes || 'm';
+    const unitSeconds = rootEl.dataset.unitSeconds || 's';
+
     document.querySelectorAll('[data-countdown]').forEach((node) => {
         const target = new Date(node.dataset.countdown).getTime();
         if (Number.isNaN(target)) return;
@@ -44,11 +51,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const seconds = Math.floor((remaining % 60000) / 1000);
 
             if (remaining <= 0) {
-                node.textContent = 'Deal ended';
+                node.textContent = dealEndedText;
                 return;
             }
 
-            node.textContent = `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+            node.textContent = `${String(hours).padStart(2, '0')}${unitHours} ${String(minutes).padStart(2, '0')}${unitMinutes} ${String(seconds).padStart(2, '0')}${unitSeconds}`;
         };
 
         update();
@@ -103,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Dark / light theme toggle (persisted in localStorage)
-    const root = document.documentElement;
+    const root = rootEl;
     const isDark = () => root.getAttribute('data-theme') === 'dark';
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
         button.setAttribute('aria-pressed', String(isDark()));
@@ -140,6 +147,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const citySelect = form.querySelector('[data-location-city]');
         const zoneSelect = form.querySelector('[data-location-zone]');
         const hint = form.querySelector('[data-location-hint]');
+        const anyAreaText = form.dataset.locationAnyArea || 'Any available area';
+        const areasOneText = form.dataset.locationAreasOne || ':count delivery area available in :city.';
+        const areasManyText = form.dataset.locationAreasMany || ':count delivery areas available in :city.';
+        const configuringText = form.dataset.locationConfiguring || 'Coverage is being configured in :city.';
+        const yourAreaText = form.dataset.locationYourArea || 'your area';
+
+        const fillTemplate = (template, values) => Object.entries(values)
+            .reduce((text, [key, value]) => text.replaceAll(`:${key}`, String(value)), template);
 
         const renderZones = (city) => {
             if (!zoneSelect) return;
@@ -147,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
             zoneSelect.innerHTML = '';
             const anyOption = document.createElement('option');
             anyOption.value = '';
-            anyOption.textContent = 'Any available area';
+            anyOption.textContent = anyAreaText;
             zoneSelect.appendChild(anyOption);
             zones.forEach((zone) => {
                 const option = document.createElement('option');
@@ -157,9 +172,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             if (zones.length) zoneSelect.value = String(zones[0].id ?? '');
             if (hint) {
+                const cityName = city?.name ?? yourAreaText;
                 hint.textContent = zones.length
-                    ? `${zones.length} delivery area${zones.length === 1 ? '' : 's'} available in ${city?.name ?? 'your area'}.`
-                    : `Coverage is being configured in ${city?.name ?? 'your area'}.`;
+                    ? fillTemplate(zones.length === 1 ? areasOneText : areasManyText, { count: zones.length, city: cityName })
+                    : fillTemplate(configuringText, { city: cityName });
             }
         };
 

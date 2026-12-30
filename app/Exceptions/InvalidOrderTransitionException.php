@@ -10,7 +10,7 @@ class InvalidOrderTransitionException extends RuntimeException
     public function __construct(OrderStatus $from, OrderStatus $to)
     {
         parent::__construct(
-            "Cannot transition order status from \"{$from->label()}\" to \"{$to->label()}\"."
+            __('exceptions.invalid_transition', ['from' => $from->label(), 'to' => $to->label()])
         );
     }
 }

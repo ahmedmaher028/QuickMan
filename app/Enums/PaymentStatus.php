@@ -12,10 +12,10 @@ enum PaymentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending',
-            self::Paid => 'Paid',
-            self::Failed => 'Failed',
-            self::Refunded => 'Refunded',
+            self::Pending => __('enums.payment_status.pending'),
+            self::Paid => __('enums.payment_status.paid'),
+            self::Failed => __('enums.payment_status.failed'),
+            self::Refunded => __('enums.payment_status.refunded'),
         };
     }
 

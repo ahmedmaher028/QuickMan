@@ -97,6 +97,6 @@ class CatalogController extends Controller
             ]
         );
 
-        return back()->with('success', 'Your review has been posted.');
+        return back()->with('success', __('flash.catalog.review_posted'));
     }
 }

@@ -1,18 +1,18 @@
 @extends('layouts.store')
-@section('title', 'Grouped Offers — QuickMan')
+@section('title', __('store/bundles.title'))
 
 @section('content')
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Home</a>
+    <nav class="breadcrumbs" aria-label="{{ __('store/bundles.breadcrumb_aria') }}">
+        <a href="{{ route('home') }}">{{ __('store/bundles.home') }}</a>
         <span class="sep">/</span>
-        <strong>Offers</strong>
+        <strong>{{ __('store/bundles.offers') }}</strong>
     </nav>
 
     <div class="page-head">
         <div>
-            <span class="eyebrow">Grouped offers</span>
-            <h1>Curated bundles, one tap to cart</h1>
-            <p>Fixed-quantity boxes for breakfast, meal prep and family dinners. Each offer lists exactly what it includes, and adds the full group to your cart together.</p>
+            <span class="eyebrow">{{ __('store/bundles.eyebrow') }}</span>
+            <h1>{{ __('store/bundles.heading') }}</h1>
+            <p>{{ __('store/bundles.intro') }}</p>
         </div>
     </div>
 
@@ -21,9 +21,9 @@
     @if($bundles->isEmpty())
         <div class="panel empty-state">
             <div class="empty-icon"><x-icon name="package" :size="27" /></div>
-            <h2>No offers available right now</h2>
-            <p>Browse the market while we put together the next group of offers.</p>
-            <a href="{{ route('shop.index') }}" class="btn btn-primary">Browse groceries</a>
+            <h2>{{ __('store/bundles.empty_title') }}</h2>
+            <p>{{ __('store/bundles.empty_text') }}</p>
+            <a href="{{ route('shop.index') }}" class="btn btn-primary">{{ __('store/bundles.browse_groceries') }}</a>
         </div>
     @else
         <div class="bundle-grid">

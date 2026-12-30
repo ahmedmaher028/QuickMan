@@ -12,10 +12,10 @@ enum DeliverySlotPeriod: string
     public function label(): string
     {
         return match ($this) {
-            self::EarlyMorning => 'Early Rise',
-            self::Morning => 'Fresh Morning',
-            self::LateMorning => 'Brunch Drop',
-            self::Midday => 'Midday Run',
+            self::EarlyMorning => __('enums.delivery_slot_period.early_morning'),
+            self::Morning => __('enums.delivery_slot_period.morning'),
+            self::LateMorning => __('enums.delivery_slot_period.late_morning'),
+            self::Midday => __('enums.delivery_slot_period.midday'),
         };
     }
 }

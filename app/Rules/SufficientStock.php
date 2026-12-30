@@ -13,7 +13,11 @@ class SufficientStock implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if ((int) $value > $this->product->stock_quantity) {
-            $fail("Only {$this->product->stock_quantity} unit(s) of {$this->product->name} remain in stock.");
+            $message = app()->bound('translator')
+                ? __('exceptions.rule.insufficient_stock', ['available' => $this->product->stock_quantity, 'product' => $this->product->name])
+                : "Only {$this->product->stock_quantity} units of {$this->product->name} are available.";
+
+            $fail($message);
         }
     }
 }

@@ -18,16 +18,16 @@ enum OrderStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending Confirmation',
-            self::Confirmed => 'Confirmed',
-            self::Preparing => 'Preparing at Store',
-            self::Packed => 'Packed',
-            self::ReadyForPickup => 'Ready for Pickup',
-            self::OutForDelivery => 'Out for Delivery',
-            self::NearYou => 'Near You',
-            self::Delivered => 'Delivered',
-            self::Cancelled => 'Cancelled',
-            self::Refunded => 'Refunded',
+            self::Pending => __('enums.order_status.pending'),
+            self::Confirmed => __('enums.order_status.confirmed'),
+            self::Preparing => __('enums.order_status.preparing'),
+            self::Packed => __('enums.order_status.packed'),
+            self::ReadyForPickup => __('enums.order_status.ready_for_pickup'),
+            self::OutForDelivery => __('enums.order_status.out_for_delivery'),
+            self::NearYou => __('enums.order_status.near_you'),
+            self::Delivered => __('enums.order_status.delivered'),
+            self::Cancelled => __('enums.order_status.cancelled'),
+            self::Refunded => __('enums.order_status.refunded'),
         };
     }
 

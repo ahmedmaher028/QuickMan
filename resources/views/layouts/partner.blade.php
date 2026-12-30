@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Partner') — QuickMan Partner</title>
+    <title>@yield('title', __('layouts/partner.default_title')) — QuickMan Partner</title>
     <meta name="theme-color" content="#17231c">
     <script>
         (function () {
@@ -26,22 +26,22 @@
             <a href="{{ route('partner.dashboard') }}" class="adm-brand">
                 <span class="adm-brand-mark"><img src="{{ asset('assets/images/quickman-mark.svg') }}" alt=""></span>
                 <span>Quick<em>Man</em></span>
-                <span class="adm-brand-tag">Partner</span>
+                <span class="adm-brand-tag">{{ __('layouts/partner.brand_tag') }}</span>
             </a>
 
-            <div class="adm-nav-group">{{ $partnerStore?->name ?? 'Your store' }}</div>
+            <div class="adm-nav-group">{{ $partnerStore?->name ?? __('layouts/partner.your_store') }}</div>
             <a href="{{ route('partner.dashboard') }}" class="adm-link {{ active_route('partner.dashboard') }}">
-                <x-icon name="grid" :size="17" /> Dashboard
+                <x-icon name="grid" :size="17" /> {{ __('layouts/partner.dashboard') }}
             </a>
             <a href="{{ route('partner.products.index') }}" class="adm-link {{ active_route('partner.products.*') }}">
-                <x-icon name="bag" :size="17" /> Catalog
+                <x-icon name="bag" :size="17" /> {{ __('layouts/partner.catalog') }}
             </a>
             <a href="{{ route('partner.orders.index') }}" class="adm-link {{ active_route('partner.orders.*') }}">
-                <x-icon name="clipboard" :size="17" /> Orders
+                <x-icon name="clipboard" :size="17" /> {{ __('layouts/partner.orders') }}
             </a>
 
             @if($partnerStore)
-                <div class="adm-nav-group">Store status</div>
+                <div class="adm-nav-group">{{ __('layouts/partner.store_status') }}</div>
                 <div class="adm-partner-status">
                     <span class="badge badge-{{ $partnerStore->isApproved() ? 'teal' : ($partnerStore->isPending() ? 'amber' : 'rose') }}">
                         {{ $partnerStore->statusLabel() }}
@@ -52,10 +52,10 @@
 
             <div class="adm-sidebar-footer">
                 <a href="{{ route('subscriptions.index') }}" class="adm-link" style="margin: 0;">
-                    <x-icon name="crown" :size="16" /> QuickPass plans
+                    <x-icon name="crown" :size="16" /> {{ __('layouts/partner.quickpass_plans') }}
                 </a>
                 <a href="{{ route('home') }}" class="adm-link" style="margin: 0;">
-                    <x-icon name="arrow-right" :size="16" /> View storefront
+                    <x-icon name="arrow-right" :size="16" /> {{ __('layouts/partner.view_storefront') }}
                 </a>
             </div>
         </aside>
@@ -65,12 +65,12 @@
         <div class="adm-main">
             <header class="adm-topbar">
                 <div class="adm-topbar-left">
-                    <button type="button" class="adm-menu-btn" data-admin-toggle aria-label="Toggle navigation">
+                    <button type="button" class="adm-menu-btn" data-admin-toggle aria-label="{{ __('layouts/partner.toggle_navigation') }}">
                         <x-icon name="menu" :size="19" />
                     </button>
                     <div style="min-width: 0;">
-                        <div class="adm-topbar-crumb">{{ $partnerStore?->name ?? 'Store' }} Partner / @yield('section', 'Overview')</div>
-                        <div class="adm-topbar-title">@yield('heading', 'Dashboard')</div>
+                        <div class="adm-topbar-crumb">{{ __('layouts/partner.crumb', ['store' => $partnerStore?->name ?? __('layouts/partner.store_fallback')]) }} / @yield('section', __('layouts/partner.dashboard'))</div>
+                        <div class="adm-topbar-title">@yield('heading', __('layouts/partner.default_heading'))</div>
                     </div>
                 </div>
 
@@ -81,7 +81,9 @@
                         </span>
                     @endif
 
-                    <button type="button" class="adm-theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <x-language-switcher />
+
+                    <button type="button" class="adm-theme-toggle" data-theme-toggle aria-label="{{ __('layouts/partner.toggle_dark_mode') }}" title="{{ __('layouts/partner.toggle_dark_mode') }}">
                         <span class="theme-icon-light"><x-icon name="sun" :size="17" /></span>
                         <span class="theme-icon-dark"><x-icon name="moon" :size="17" /></span>
                     </button>
@@ -90,12 +92,12 @@
                         <span class="adm-avatar">{{ auth()->user()?->initials }}</span>
                         <span class="adm-user-meta">
                             <strong>{{ auth()->user()?->name }}</strong>
-                            <span>Store partner</span>
+                            <span>{{ __('layouts/partner.store_partner') }}</span>
                         </span>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">Sign out</button>
+                        <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">{{ __('layouts/partner.sign_out') }}</button>
                     </form>
                 </div>
             </header>
@@ -104,19 +106,19 @@
                 @if(session('success'))
                     <div class="adm-alert adm-alert-success" role="status">
                         <span>{{ session('success') }}</span>
-                        <button type="button" class="adm-alert-close" data-dismiss aria-label="Dismiss"><x-icon name="close" :size="15" /></button>
+                        <button type="button" class="adm-alert-close" data-dismiss aria-label="{{ __('layouts/partner.dismiss') }}"><x-icon name="close" :size="15" /></button>
                     </div>
                 @endif
                 @if(session('error'))
                     <div class="adm-alert adm-alert-error" role="alert">
                         <span>{{ session('error') }}</span>
-                        <button type="button" class="adm-alert-close" data-dismiss aria-label="Dismiss"><x-icon name="close" :size="15" /></button>
+                        <button type="button" class="adm-alert-close" data-dismiss aria-label="{{ __('layouts/partner.dismiss') }}"><x-icon name="close" :size="15" /></button>
                     </div>
                 @endif
                 @if($errors->any())
                     <div class="adm-alert adm-alert-error" role="alert">
-                        <span>Please fix the highlighted fields and submit again.</span>
-                        <button type="button" class="adm-alert-close" data-dismiss aria-label="Dismiss"><x-icon name="close" :size="15" /></button>
+                        <span>{{ __('layouts/partner.check_fields') }}</span>
+                        <button type="button" class="adm-alert-close" data-dismiss aria-label="{{ __('layouts/partner.dismiss') }}"><x-icon name="close" :size="15" /></button>
                     </div>
                 @endif
 

@@ -16,7 +16,7 @@ class EnsureStoreOwner
         $user = $request->user();
 
         if (! $user || ! $user->isStoreOwner()) {
-            abort(403, 'Store owner access is required to view the partner dashboard.');
+            abort(403, __('flash.errors.store_owner_access'));
         }
 
         $store = $user->ownedStores()
@@ -29,7 +29,7 @@ class EnsureStoreOwner
         }
 
         if (! $store) {
-            abort(403, 'No store is linked to this partner account yet.');
+            abort(403, __('flash.errors.no_store_linked'));
         }
 
         app(StoreContext::class)->set($store);

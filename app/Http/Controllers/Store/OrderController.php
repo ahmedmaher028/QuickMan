@@ -36,12 +36,12 @@ class OrderController extends Controller
         Gate::authorize('cancel', $order);
 
         try {
-            $orders->cancel($order, $request->user(), $request->input('reason', 'Cancelled by customer'));
+            $orders->cancel($order, $request->user(), $request->input('reason', __('flash.order.cancelled_by_customer')));
         } catch (InvalidOrderTransitionException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Order {$order->order_number} has been cancelled.");
+        return back()->with('success', __('flash.order.cancelled', ['number' => $order->order_number]));
     }
 
     public function reorder(Order $order, OrderService $orders): RedirectResponse
@@ -50,6 +50,6 @@ class OrderController extends Controller
         $count = $orders->reorder($order);
 
         return redirect()->route('cart.index')
-            ->with('success', "Re-added {$count} available item(s) from order {$order->order_number}.");
+            ->with('success', __('flash.order.reordered', ['count' => $count, 'number' => $order->order_number]));
     }
 }

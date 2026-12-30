@@ -53,7 +53,7 @@ class SubscriptionPlan extends Model
 
     public function cycleLabel(): string
     {
-        return $this->billing_cycle === 'yearly' ? 'Yearly' : 'Monthly';
+        return $this->billing_cycle === 'yearly' ? __('models.subscription_plan.cycle.yearly') : __('models.subscription_plan.cycle.monthly');
     }
 
     public function monthlyEquivalent(): float

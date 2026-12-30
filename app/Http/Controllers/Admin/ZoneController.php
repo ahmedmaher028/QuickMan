@@ -27,7 +27,7 @@ class ZoneController extends Controller
         DeliveryZone::query()->create($data);
         $this->forgetZoneCache();
 
-        return back()->with('success', "QuickHub zone \"{$data['name']}\" added.");
+        return back()->with('success', __('flash.admin.zone_added', ['name' => $data['name']]));
     }
 
     public function toggle(DeliveryZone $zone): RedirectResponse
@@ -35,14 +35,18 @@ class ZoneController extends Controller
         $zone->update(['is_active' => ! $zone->is_active]);
         $this->forgetZoneCache();
 
-        return back()->with('success', "{$zone->name} is now ".($zone->is_active ? 'live' : 'paused').'.');
+        return back()->with('success', $zone->is_active
+            ? __('flash.admin.zone_live', ['name' => $zone->name])
+            : __('flash.admin.zone_paused', ['name' => $zone->name]));
     }
 
     public function generateSlots(): RedirectResponse
     {
         Artisan::call('quickman:generate-delivery-slots', ['--days' => 4]);
 
-        return back()->with('success', trim(Artisan::output()) ?: 'Delivery slots refreshed.');
+        Artisan::output();
+
+        return back()->with('success', __('flash.admin.slots_refreshed'));
     }
 
     private function forgetZoneCache(): void

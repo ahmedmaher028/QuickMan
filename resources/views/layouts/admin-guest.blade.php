@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Staff sign in') — QuickMan Admin</title>
+    <title>@yield('title', __('layouts/admin-guest.default_title')) — QuickMan Admin</title>
     <meta name="theme-color" content="#17231c">
     <script>
         (function () {
@@ -26,27 +26,28 @@
                 <a href="{{ route('home') }}" class="adm-auth-logo">
                     <img src="{{ asset('assets/images/quickman-logo-light.svg') }}" alt="QuickMan">
                 </a>
-                <span class="adm-auth-eyebrow">Operations console</span>
-                <h1>Run every storefront from one clear command center.</h1>
-                <p>Track orders, manage catalog and stock, coordinate riders and tune storefront campaigns for each store independently.</p>
+                <span class="adm-auth-eyebrow">{{ __('layouts/admin-guest.eyebrow') }}</span>
+                <h1>{{ __('layouts/admin-guest.headline') }}</h1>
+                <p>{{ __('layouts/admin-guest.description') }}</p>
             </div>
 
             <ul class="adm-auth-points">
-                <li><x-icon name="clipboard" :size="16" /> Orders &amp; dispatch in one queue</li>
-                <li><x-icon name="bag" :size="16" /> Store-scoped catalog and pricing</li>
-                <li><x-icon name="store" :size="16" /> Multi-store tenancy built in</li>
+                <li><x-icon name="clipboard" :size="16" /> {{ __('layouts/admin-guest.point_orders') }}</li>
+                <li><x-icon name="bag" :size="16" /> {{ __('layouts/admin-guest.point_catalog') }}</li>
+                <li><x-icon name="store" :size="16" /> {{ __('layouts/admin-guest.point_multistore') }}</li>
             </ul>
 
             <div class="adm-auth-side-foot">
-                <span>QuickMan Admin</span>
-                <a href="{{ route('home') }}">Back to storefront <x-icon name="arrow-right" :size="14" /></a>
+                <span>{{ __('layouts/admin-guest.brand') }}</span>
+                <a href="{{ route('home') }}">{{ __('layouts/admin-guest.back_to_storefront') }} <x-icon name="arrow-right" :size="14" /></a>
             </div>
         </aside>
 
         <section class="adm-auth-card-wrap">
             <div class="adm-auth-card">
                 <div class="adm-auth-theme">
-                    <button type="button" class="adm-theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <x-language-switcher />
+                    <button type="button" class="adm-theme-toggle" data-theme-toggle aria-label="{{ __('layouts/admin-guest.toggle_dark_mode') }}" title="{{ __('layouts/admin-guest.toggle_dark_mode') }}">
                         <span class="theme-icon-light"><x-icon name="sun" :size="17" /></span>
                         <span class="theme-icon-dark"><x-icon name="moon" :size="17" /></span>
                     </button>

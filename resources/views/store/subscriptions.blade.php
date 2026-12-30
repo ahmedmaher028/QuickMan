@@ -1,18 +1,18 @@
 @extends('layouts.store')
-@section('title', 'Subscriptions — QuickMan')
+@section('title', __('store/subscriptions.title'))
 
 @section('content')
     <section class="subscriptions-hero">
         <div>
-            <span class="eyebrow" style="color: #f5c577;">QuickMan Subscriptions</span>
-            <h1>Free delivery and member pricing every month.</h1>
-            <p>Unlock free delivery and a discount on every order in this store. Cancel anytime — your benefits stay active until the end of your paid period.</p>
+            <span class="eyebrow" style="color: #f5c577;">{{ __('store/subscriptions.eyebrow') }}</span>
+            <h1>{{ __('store/subscriptions.hero_title') }}</h1>
+            <p>{{ __('store/subscriptions.hero_body') }}</p>
         </div>
         <div class="subscriptions-hero-badge">
             <x-icon name="crown" :size="26" />
             <div>
-                <strong>Monthly &amp; yearly plans</strong>
-                <span>Yearly plans save more</span>
+                <strong>{{ __('store/subscriptions.plans_badge_title') }}</strong>
+                <span>{{ __('store/subscriptions.plans_badge_subtitle') }}</span>
             </div>
         </div>
     </section>
@@ -20,42 +20,42 @@
     @if($current)
         <section class="panel subscription-active-panel">
             <div>
-                <span class="eyebrow">Your active membership</span>
-                <h2>{{ $current->plan?->name ?? 'QuickMan Subscription' }}</h2>
+                <span class="eyebrow">{{ __('store/subscriptions.active_eyebrow') }}</span>
+                <h2>{{ $current->plan?->name ?? __('store/subscriptions.default_plan_name') }}</h2>
                 <p>
-                    <span class="badge badge-{{ $current->isCancelled() ? 'amber' : 'teal' }}">{{ $current->isCancelled() ? 'Cancelled — active until period end' : 'Active' }}</span>
-                    <span style="margin-left: 8px;">{{ $current->starts_at?->format('M j, Y') }} → {{ $current->ends_at?->format('M j, Y') }}</span>
+                    <span class="badge badge-{{ $current->isCancelled() ? 'amber' : 'teal' }}">{{ $current->isCancelled() ? __('store/subscriptions.status_cancelled_active') : __('store/subscriptions.status_active') }}</span>
+                    <span style="margin-inline-start: 8px;">{{ $current->starts_at?->translatedFormat('M j, Y') }} → {{ $current->ends_at?->translatedFormat('M j, Y') }}</span>
                 </p>
                 @if($current->plan)
                     <div class="subscription-active-perks">
                         @if((float) $current->plan->discount_percent > 0)
-                            <span><x-icon name="tag" :size="14" /> {{ rtrim(rtrim(number_format((float) $current->plan->discount_percent, 2), '0'), '.') }}% off every order</span>
+                            <span><x-icon name="tag" :size="14" /> {{ __('store/subscriptions.percent_off_every_order', ['percent' => rtrim(rtrim(number_format((float) $current->plan->discount_percent, 2), '0'), '.')]) }}</span>
                         @endif
                         @if($current->plan->free_delivery)
-                            <span><x-icon name="truck" :size="14" /> Free delivery</span>
+                            <span><x-icon name="truck" :size="14" /> {{ __('store/subscriptions.free_delivery') }}</span>
                         @endif
                     </div>
                 @endif
             </div>
             <div class="subscription-active-actions">
                 @if($current->status === 'active')
-                    <form method="POST" action="{{ route('subscriptions.cancel', $current) }}" data-confirm="Cancel this subscription? Benefits remain active until {{ $current->ends_at?->format('M j, Y') }}.">
+                    <form method="POST" action="{{ route('subscriptions.cancel', $current) }}" data-confirm="{{ __('store/subscriptions.cancel_confirm', ['date' => $current->ends_at?->translatedFormat('M j, Y')]) }}">
                         @csrf
-                        <button type="submit" class="btn btn-outline btn-sm">Cancel subscription</button>
+                        <button type="submit" class="btn btn-outline btn-sm">{{ __('store/subscriptions.cancel_subscription') }}</button>
                     </form>
                 @endif
             </div>
         </section>
     @endif
 
-    @foreach(['monthly' => 'Monthly plans', 'yearly' => 'Yearly plans'] as $cycle => $cycleLabel)
+    @foreach(['monthly' => __('store/subscriptions.monthly_plans'), 'yearly' => __('store/subscriptions.yearly_plans')] as $cycle => $cycleLabel)
         @if(isset($plans[$cycle]) && $plans[$cycle]->isNotEmpty())
             <section class="section">
                 <div class="section-head">
                     <div>
-                        <span class="eyebrow">{{ $cycle === 'yearly' ? 'Best value' : 'Flexible' }}</span>
+                        <span class="eyebrow">{{ $cycle === 'yearly' ? __('store/subscriptions.eyebrow_best_value') : __('store/subscriptions.eyebrow_flexible') }}</span>
                         <h2>{{ $cycleLabel }}</h2>
-                        <p>{{ $cycle === 'yearly' ? 'Pay once a year for the biggest savings on delivery and discounts.' : 'Try membership month by month and cancel whenever you like.' }}</p>
+                        <p>{{ $cycle === 'yearly' ? __('store/subscriptions.yearly_plans_description') : __('store/subscriptions.monthly_plans_description') }}</p>
                     </div>
                 </div>
 
@@ -63,27 +63,27 @@
                     @foreach($plans[$cycle] as $plan)
                         <article class="subscription-plan {{ $plan->is_popular ? 'is-popular' : '' }}">
                             @if($plan->is_popular)
-                                <span class="subscription-popular-badge">Most popular</span>
+                                <span class="subscription-popular-badge">{{ __('store/subscriptions.most_popular') }}</span>
                             @endif
                             <h3>{{ $plan->name }}</h3>
                             <div class="subscription-price">
                                 <strong>{{ format_egp($plan->price, false) }}</strong>
-                                <span>/ {{ $cycle === 'yearly' ? 'year' : 'month' }}</span>
+                                <span>/ {{ $cycle === 'yearly' ? __('store/subscriptions.per_year') : __('store/subscriptions.per_month') }}</span>
                             </div>
                             @if($cycle === 'yearly')
-                                <p class="subscription-equivalent">Equivalent to {{ format_egp($plan->monthlyEquivalent(), false) }} / month</p>
+                                <p class="subscription-equivalent">{{ __('store/subscriptions.equivalent_to', ['price' => format_egp($plan->monthlyEquivalent(), false)]) }}</p>
                             @endif
                             <ul class="subscription-perks">
                                 @if($plan->free_delivery)
-                                    <li><x-icon name="check" :size="15" /> Free delivery on every order</li>
+                                    <li><x-icon name="check" :size="15" /> {{ __('store/subscriptions.free_delivery_every_order') }}</li>
                                 @endif
                                 @if((float) $plan->discount_percent > 0)
-                                    <li><x-icon name="check" :size="15" /> {{ rtrim(rtrim(number_format((float) $plan->discount_percent, 2), '0'), '.') }}% off your order subtotal</li>
+                                    <li><x-icon name="check" :size="15" /> {{ __('store/subscriptions.percent_off_subtotal', ['percent' => rtrim(rtrim(number_format((float) $plan->discount_percent, 2), '0'), '.')]) }}</li>
                                 @endif
                                 @foreach(($plan->perks ?? []) as $perk)
                                     <li><x-icon name="check" :size="15" /> {{ $perk }}</li>
                                 @endforeach
-                                <li><x-icon name="check" :size="15" /> Active for {{ $plan->duration_days }} days</li>
+                                <li><x-icon name="check" :size="15" /> {{ __('store/subscriptions.active_for_days', ['days' => $plan->duration_days]) }}</li>
                             </ul>
 
                             @auth
@@ -91,18 +91,18 @@
                                     <form method="POST" action="{{ route('subscriptions.subscribe', $plan) }}">
                                         @csrf
                                         <label class="checkbox-row" style="font-size: 12px;">
-                                            <input type="checkbox" name="auto_renew" value="1" checked> Auto-renew at period end
+                                            <input type="checkbox" name="auto_renew" value="1" checked> {{ __('store/subscriptions.auto_renew') }}
                                         </label>
                                         <button type="submit" class="btn {{ $plan->is_popular ? 'btn-primary' : 'btn-outline' }} btn-block">
-                                            {{ $current && (int) $current->subscription_plan_id === $plan->id && $current->isActive() ? 'Renew this plan' : 'Choose ' . $plan->name }}
+                                            {{ $current && (int) $current->subscription_plan_id === $plan->id && $current->isActive() ? __('store/subscriptions.renew_plan') : __('store/subscriptions.choose_plan', ['plan' => $plan->name]) }}
                                         </button>
                                     </form>
-                                    <p class="secure-note"><x-icon name="credit-card" :size="14" /> Simulated card payment — instant activation.</p>
+                                    <p class="secure-note"><x-icon name="credit-card" :size="14" /> {{ __('store/subscriptions.simulated_payment_note') }}</p>
                                 @else
-                                    <a href="{{ route('verification.notice') }}" class="btn btn-outline btn-block">Verify email to subscribe</a>
+                                    <a href="{{ route('verification.notice') }}" class="btn btn-outline btn-block">{{ __('store/subscriptions.verify_email') }}</a>
                                 @endif
                             @else
-                                <a href="{{ route('login') }}" class="btn {{ $plan->is_popular ? 'btn-primary' : 'btn-outline' }} btn-block">Sign in to subscribe</a>
+                                <a href="{{ route('login') }}" class="btn {{ $plan->is_popular ? 'btn-primary' : 'btn-outline' }} btn-block">{{ __('store/subscriptions.sign_in_to_subscribe') }}</a>
                             @endauth
                         </article>
                     @endforeach
@@ -114,28 +114,36 @@
     @if($plans->isEmpty())
         <div class="panel empty-state">
             <div class="empty-icon"><x-icon name="crown" :size="28" /></div>
-            <h2>Plans are coming soon</h2>
-            <p>Subscription plans are being configured for this store. Check back shortly.</p>
-            <a href="{{ route('shop.index') }}" class="btn btn-primary">Browse groceries</a>
+            <h2>{{ __('store/subscriptions.empty_title') }}</h2>
+            <p>{{ __('store/subscriptions.empty_body') }}</p>
+            <a href="{{ route('shop.index') }}" class="btn btn-primary">{{ __('store/subscriptions.browse_groceries') }}</a>
         </div>
     @endif
 
     @auth
         @if($history->isNotEmpty())
+            @php
+                $subscriptionStatusLabels = [
+                    'active' => __('store/subscriptions.status_active'),
+                    'cancelled' => __('store/subscriptions.status_cancelled'),
+                    'expired' => __('store/subscriptions.status_expired'),
+                    'refunded' => __('store/subscriptions.status_refunded'),
+                ];
+            @endphp
             <section class="panel card" id="subscription-history">
-                <h2 class="card-title">Subscription history</h2>
+                <h2 class="card-title">{{ __('store/subscriptions.history_title') }}</h2>
                 <div class="table-wrap">
                     <table class="data-table">
                         <thead>
-                            <tr><th>Plan</th><th>Status</th><th>Started</th><th>Ends</th><th>Paid</th></tr>
+                            <tr><th>{{ __('store/subscriptions.th_plan') }}</th><th>{{ __('store/subscriptions.th_status') }}</th><th>{{ __('store/subscriptions.th_started') }}</th><th>{{ __('store/subscriptions.th_ends') }}</th><th>{{ __('store/subscriptions.th_paid') }}</th></tr>
                         </thead>
                         <tbody>
                             @foreach($history as $subscription)
                                 <tr>
-                                    <td><strong>{{ $subscription->plan?->name ?? 'Plan' }}</strong></td>
-                                    <td><span class="badge badge-{{ $subscription->status === 'active' ? 'teal' : ($subscription->status === 'cancelled' ? 'amber' : 'slate') }}">{{ ucfirst($subscription->status) }}</span></td>
-                                    <td>{{ $subscription->starts_at?->format('M j, Y') }}</td>
-                                    <td>{{ $subscription->ends_at?->format('M j, Y') }}</td>
+                                    <td><strong>{{ $subscription->plan?->name ?? __('store/subscriptions.plan_fallback') }}</strong></td>
+                                    <td><span class="badge badge-{{ $subscription->status === 'active' ? 'teal' : ($subscription->status === 'cancelled' ? 'amber' : 'slate') }}">{{ $subscriptionStatusLabels[$subscription->status] ?? __('store/subscriptions.status_'.$subscription->status) }}</span></td>
+                                    <td>{{ $subscription->starts_at?->translatedFormat('M j, Y') }}</td>
+                                    <td>{{ $subscription->ends_at?->translatedFormat('M j, Y') }}</td>
                                     <td>{{ format_egp($subscription->price_paid, false) }}</td>
                                 </tr>
                             @endforeach

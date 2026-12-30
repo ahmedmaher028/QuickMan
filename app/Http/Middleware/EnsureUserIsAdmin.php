@@ -13,7 +13,7 @@ class EnsureUserIsAdmin
         $user = $request->user();
 
         if (! $user || ! $user->isAdmin()) {
-            abort(403, 'QuickMan staff access is required to view this console.');
+            abort(403, __('flash.errors.staff_access'));
         }
 
         return $next($request);

@@ -23,13 +23,13 @@
         @endif
 
         @if($product->is_flash_deal && $product->flash_ends_at)
-            <span class="product-timer" data-countdown="{{ $product->flash_ends_at->toIso8601String() }}">Ending soon</span>
+            <span class="product-timer" data-countdown="{{ $product->flash_ends_at->toIso8601String() }}">{{ __('components/product-card.ending_soon') }}</span>
         @endif
     </a>
 
     <div class="product-body">
         <div class="product-meta">
-            <span>{{ $product->category?->name ?? 'Market' }}</span>
+            <span>{{ $product->category?->name ?? __('components/product-card.market') }}</span>
             @if($product->reviews_count > 0)
                 <span class="product-rating">
                     <x-icon name="star" :size="12" />
@@ -52,12 +52,12 @@
             @if($product->isInStock())
                 <form method="POST" action="{{ route('cart.add', $product) }}">
                     @csrf
-                    <button type="submit" class="add-button" aria-label="Add {{ $product->name }} to cart">
+                    <button type="submit" class="add-button" aria-label="{{ __('components/product-card.add_to_cart_aria', ['name' => $product->name]) }}">
                         <x-icon name="plus" :size="17" />
                     </button>
                 </form>
             @else
-                <span class="sold-out-label">Sold out</span>
+                <span class="sold-out-label">{{ __('components/product-card.sold_out') }}</span>
             @endif
         </div>
     </div>

@@ -35,8 +35,8 @@ class CheckoutRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'address_id.required' => 'Please select a delivery address before placing your order.',
-            'delivery_slot_id.required_if' => 'Please choose a QuickDawn morning window for scheduled delivery.',
+            'address_id.required' => __('flash.validation.checkout_address'),
+            'delivery_slot_id.required_if' => __('flash.validation.checkout_slot'),
         ];
     }
 }

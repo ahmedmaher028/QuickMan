@@ -12,10 +12,10 @@ enum SupportTicketStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Open',
-            self::InProgress => 'In Progress',
-            self::Resolved => 'Resolved',
-            self::Closed => 'Closed',
+            self::Open => __('enums.support_ticket_status.open'),
+            self::InProgress => __('enums.support_ticket_status.in_progress'),
+            self::Resolved => __('enums.support_ticket_status.resolved'),
+            self::Closed => __('enums.support_ticket_status.closed'),
         };
     }
 

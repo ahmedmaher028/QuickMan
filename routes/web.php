@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Partner\DashboardController as PartnerDashboardController;
 use App\Http\Controllers\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Partner\ProductController as PartnerProductController;
@@ -44,6 +45,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/locale/{locale}', LocaleController::class)
+    ->whereIn('locale', array_keys(config('app.supported_locales', ['en' => 'English', 'ar' => 'العربية'])))
+    ->name('locale.switch');
 Route::post('/newsletter', [HomeController::class, 'subscribe'])->name('newsletter.subscribe');
 Route::post('/store/switch', StoreSwitchController::class)->name('store.switch');
 

@@ -38,7 +38,7 @@ class CategoryController extends Controller
 
         Category::query()->create($data);
 
-        return back()->with('success', 'Category created successfully.');
+        return back()->with('success', __('flash.admin.category_created'));
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -58,13 +58,13 @@ class CategoryController extends Controller
 
         $category->update($data);
 
-        return back()->with('success', "Category \"{$category->name}\" updated.");
+        return back()->with('success', __('flash.admin.category_updated', ['name' => $category->name]));
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         $category->delete();
 
-        return back()->with('success', "Category \"{$category->name}\" deleted.");
+        return back()->with('success', __('flash.admin.category_deleted', ['name' => $category->name]));
     }
 }

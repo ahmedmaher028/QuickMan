@@ -10,7 +10,7 @@
 <article class="bundle-card">
     <div class="bundle-media">
         @forelse($images as $image)
-            <img src="{{ $image }}" alt="{{ $bundle->name }} item" loading="lazy">
+            <img src="{{ $image }}" alt="{{ __('components/bundle-card.image_alt', ['name' => $bundle->name]) }}" loading="lazy">
         @empty
             <span class="fallback"><x-icon name="package" :size="34" /></span>
         @endforelse
@@ -18,11 +18,11 @@
 
     <div class="bundle-body">
         <div class="bundle-topline">
-            <span class="badge badge-teal">Serves {{ $bundle->servings }}</span>
+            <span class="badge badge-teal">{{ __('components/bundle-card.serves', ['count' => $bundle->servings]) }}</span>
             <span class="bundle-badges">
-                <span class="badge badge-sky">{{ $bundle->totalUnits() }} units</span>
+                <span class="badge badge-sky">{{ __('components/bundle-card.units', ['count' => $bundle->totalUnits()]) }}</span>
                 @if($bundle->discount_percentage)
-                    <span class="badge badge-orange">Save {{ $bundle->discount_percentage }}%</span>
+                    <span class="badge badge-orange">{{ __('components/bundle-card.save', ['percent' => $bundle->discount_percentage]) }}</span>
                 @endif
             </span>
         </div>
@@ -42,12 +42,12 @@
                 </li>
             @endforeach
             @if(! $showAll && $bundle->products->count() > 4)
-                <li><span>+ {{ $bundle->products->count() - 4 }} more items</span></li>
+                <li><span>{{ __('components/bundle-card.more_items', ['count' => $bundle->products->count() - 4]) }}</span></li>
             @endif
         </ul>
 
         @if($hasUnavailable)
-            <p class="bundle-note">Some items are out of stock and will be skipped when added.</p>
+            <p class="bundle-note">{{ __('components/bundle-card.unavailable_note') }}</p>
         @endif
 
         <div class="bundle-footer">
@@ -58,11 +58,11 @@
                 @endif
             </div>
             @if($availableCount === 0)
-                <button type="button" class="btn btn-dark btn-sm" disabled>Out of stock</button>
+                <button type="button" class="btn btn-dark btn-sm" disabled>{{ __('components/bundle-card.out_of_stock') }}</button>
             @else
                 <form method="POST" action="{{ route('cart.add-bundle', $bundle) }}">
                     @csrf
-                    <button type="submit" class="btn btn-dark btn-sm">Add offer</button>
+                    <button type="submit" class="btn btn-dark btn-sm">{{ __('components/bundle-card.add_offer') }}</button>
                 </form>
             @endif
         </div>

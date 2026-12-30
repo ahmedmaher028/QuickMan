@@ -53,6 +53,6 @@ class SupportTicketController extends Controller
             'resolved_at' => $newStatus === SupportTicketStatus::Resolved ? now() : $ticket->resolved_at,
         ]);
 
-        return back()->with('success', 'Reply sent to customer.');
+        return back()->with('success', __('flash.admin.reply_sent'));
     }
 }

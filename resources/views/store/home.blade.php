@@ -1,5 +1,5 @@
 @extends('layouts.store')
-@section('title', 'QuickMan — Fresh Groceries & Bakery Delivered')
+@section('title', __('store/home.title'))
 
 @section('content')
     @php
@@ -30,21 +30,21 @@
             @if($heroBanner?->badge_text)
                 <span class="hero-eyebrow"><x-icon name="truck" :size="14" /> {{ $heroBanner->badge_text }}</span>
             @endif
-            <h1 class="hero-title">{{ $heroBanner?->title ?? 'Fresh groceries and bakery, delivered in about 25 minutes.' }}</h1>
-            <p class="hero-text">{{ $heroBanner?->subtitle ?? 'Shop local produce, small-batch coffee, and everyday essentials from the hub nearest you.' }}</p>
+            <h1 class="hero-title">{{ $heroBanner?->title ?? __('store/home.hero_title_fallback') }}</h1>
+            <p class="hero-text">{{ $heroBanner?->subtitle ?? __('store/home.hero_subtitle_fallback') }}</p>
 
             <div class="hero-actions">
                 <a href="{{ url($heroBanner?->cta_url ?? '/shop') }}" class="btn btn-primary btn-lg">
-                    {{ $heroBanner?->cta_label ?? 'Start shopping' }}
+                    {{ $heroBanner?->cta_label ?? __('store/home.hero_cta_fallback') }}
                     <x-icon name="arrow-right" :size="17" />
                 </a>
-                <a href="{{ route('deals.index') }}" class="btn btn-outline btn-lg">This week's deals</a>
+                <a href="{{ route('deals.index') }}" class="btn btn-outline btn-lg">{{ __('store/home.hero_deals_link') }}</a>
             </div>
 
             <div class="hero-points">
-                <span><x-icon name="check" :size="15" /> Same-day delivery</span>
-                <span><x-icon name="check" :size="15" /> Morning slots from 5 AM</span>
-                <span><x-icon name="check" :size="15" /> Free delivery over EGP 450</span>
+                <span><x-icon name="check" :size="15" /> {{ __('store/home.hero_point_same_day') }}</span>
+                <span><x-icon name="check" :size="15" /> {{ __('store/home.hero_point_morning') }}</span>
+                <span><x-icon name="check" :size="15" /> {{ __('store/home.hero_point_free_delivery', ['currency' => __('common.currency_symbol')]) }}</span>
             </div>
         </div>
 
@@ -55,21 +55,26 @@
             <div class="hero-float-card">
                 <x-icon name="clock" :size="22" />
                 <div>
-                    <strong>25–35 min average</strong>
-                    <span>From {{ $zones->count() }} neighborhood hubs</span>
+                    <strong>{{ __('store/home.hero_avg_time') }}</strong>
+                    <span>{{ __('store/home.hero_hubs_from', ['count' => $zones->count()]) }}</span>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="location-hero section" aria-label="Choose your delivery location">
+    <section class="location-hero section" aria-label="{{ __('store/home.location_aria') }}">
         <div class="location-hero-copy">
-            <span class="eyebrow">Delivery coverage</span>
-            <h2>Where should we deliver?</h2>
-            <p>Pick your governorate, then choose your city and neighborhood hub to unlock the right products, fees and delivery windows.</p>
-            <div class="governorate-pills" aria-label="Egyptian governorates we serve">
+            <span class="eyebrow">{{ __('store/home.coverage_eyebrow') }}</span>
+            <h2>{{ __('store/home.location_title') }}</h2>
+            <p>{{ __('store/home.location_text') }}</p>
+            <div class="governorate-pills" aria-label="{{ __('store/home.governorates_aria') }}">
                 @php
-                    $fallbackGovernorates = ['Cairo', 'Alexandria', 'Giza', 'Menofia'];
+                    $fallbackGovernorates = [
+                        __('store/home.governorate_cairo'),
+                        __('store/home.governorate_alexandria'),
+                        __('store/home.governorate_giza'),
+                        __('store/home.governorate_menofia'),
+                    ];
                     $servedGovernorates = collect($locationData ?? [])->pluck('name')->filter()->values()->all();
                     if (empty($servedGovernorates)) {
                         $servedGovernorates = $fallbackGovernorates;
@@ -87,37 +92,37 @@
         </div>
     </section>
 
-    <section class="trust-strip" aria-label="Why shop with QuickMan">
+    <section class="trust-strip" aria-label="{{ __('store/home.trust_aria') }}">
         <div class="trust-item">
             <span class="trust-icon"><x-icon name="truck" :size="19" /></span>
-            <div><strong>Fast local delivery</strong><span>Dispatched from your nearest hub</span></div>
+            <div><strong>{{ __('store/home.trust_fast_title') }}</strong><span>{{ __('store/home.trust_fast_text') }}</span></div>
         </div>
         <div class="trust-item">
             <span class="trust-icon"><x-icon name="leaf" :size="19" /></span>
-            <div><strong>Fresh every morning</strong><span>Bakery and produce restocked daily</span></div>
+            <div><strong>{{ __('store/home.trust_fresh_title') }}</strong><span>{{ __('store/home.trust_fresh_text') }}</span></div>
         </div>
         <div class="trust-item">
             <span class="trust-icon"><x-icon name="credit-card" :size="19" /></span>
-            <div><strong>Flexible payment</strong><span>Cash, card or QuickWallet</span></div>
+            <div><strong>{{ __('store/home.trust_payment_title') }}</strong><span>{{ __('store/home.trust_payment_text') }}</span></div>
         </div>
         <div class="trust-item">
             <span class="trust-icon"><x-icon name="shield" :size="19" /></span>
-            <div><strong>Easy issue resolution</strong><span>Support tickets answered in-app</span></div>
+            <div><strong>{{ __('store/home.trust_support_title') }}</strong><span>{{ __('store/home.trust_support_text') }}</span></div>
         </div>
     </section>
 
     <section class="subscription-cta">
         <div>
-            <span class="eyebrow" style="color: #f5c577;">QuickMan Subscriptions</span>
-            <h2>Free delivery and member pricing, every month.</h2>
-            <p>Choose a monthly or yearly plan for automatic free delivery, exclusive discounts and priority morning slots.</p>
+            <span class="eyebrow" style="color: #f5c577;">{{ __('store/home.subscription_eyebrow') }}</span>
+            <h2>{{ __('store/home.subscription_title') }}</h2>
+            <p>{{ __('store/home.subscription_text') }}</p>
         </div>
         <div class="subscription-cta-actions">
             <a href="{{ route('subscriptions.index') }}" class="btn btn-primary btn-lg">
-                <x-icon name="crown" :size="17" /> Explore plans
+                <x-icon name="crown" :size="17" /> {{ __('store/home.explore_plans') }}
             </a>
             <a href="{{ route('join.store') }}" class="btn btn-outline btn-lg">
-                <x-icon name="store" :size="17" /> Sell on QuickMan
+                <x-icon name="store" :size="17" /> {{ __('store/home.sell_on_quickman') }}
             </a>
         </div>
     </section>
@@ -125,9 +130,9 @@
     <section class="section">
         <div class="section-head">
             <div>
-                <span class="eyebrow">Delivery options</span>
-                <h2>Shop your way</h2>
-                <p>Order for right now or book a morning window for fresh bread and coffee.</p>
+                <span class="eyebrow">{{ __('store/home.delivery_options_eyebrow') }}</span>
+                <h2>{{ __('store/home.delivery_options_title') }}</h2>
+                <p>{{ __('store/home.delivery_options_text') }}</p>
             </div>
         </div>
 
@@ -136,22 +141,22 @@
                 <div class="delivery-option-left">
                     <span class="delivery-option-icon green"><x-icon name="truck" :size="21" /></span>
                     <div>
-                        <h3>QuickNow</h3>
-                        <p>Same-day delivery in about 20–35 minutes from the hub covering your address.</p>
+                        <h3>{{ __('store/home.quicknow_title') }}</h3>
+                        <p>{{ __('store/home.quicknow_text') }}</p>
                     </div>
                 </div>
-                <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">Shop now</a>
+                <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">{{ __('store/home.shop_now') }}</a>
             </div>
 
             <div class="delivery-option">
                 <div class="delivery-option-left">
                     <span class="delivery-option-icon orange"><x-icon name="clock" :size="21" /></span>
                     <div>
-                        <h3>QuickDawn</h3>
-                        <p>Reserve a scheduled morning slot between 5 AM and 1 PM. Perfect for breakfast boxes.</p>
+                        <h3>{{ __('store/home.quickdawn_title') }}</h3>
+                        <p>{{ __('store/home.quickdawn_text') }}</p>
                     </div>
                 </div>
-                <a href="{{ route('offers.index') }}" class="btn btn-outline btn-sm">See offers</a>
+                <a href="{{ route('offers.index') }}" class="btn btn-outline btn-sm">{{ __('store/home.see_offers') }}</a>
             </div>
         </div>
     </section>
@@ -160,10 +165,10 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Departments</span>
-                    <h2>Shop by category</h2>
+                    <span class="eyebrow">{{ __('store/home.departments_eyebrow') }}</span>
+                    <h2>{{ __('store/home.shop_by_category') }}</h2>
                 </div>
-                <a href="{{ route('shop.index') }}" class="link-arrow">All groceries <x-icon name="arrow-right" :size="15" /></a>
+                <a href="{{ route('shop.index') }}" class="link-arrow">{{ __('store/home.all_groceries') }} <x-icon name="arrow-right" :size="15" /></a>
             </div>
 
             <div class="category-grid">
@@ -173,7 +178,7 @@
                             <x-icon :name="$categoryIcons[$category->slug] ?? 'bag'" :size="23" />
                         </span>
                         <h3>{{ $category->name }}</h3>
-                        <span>{{ $category->products_count }} {{ Str::plural('item', $category->products_count) }}</span>
+                        <span>{{ $category->products_count === 1 ? __('store/home.item_one', ['count' => $category->products_count]) : __('store/home.item_many', ['count' => $category->products_count]) }}</span>
                     </a>
                 @endforeach
             </div>
@@ -184,11 +189,11 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Weekly deals</span>
-                    <h2>Fresh markdowns before they sell out</h2>
-                    <p>Limited batches from our bakery, roastery and partner growers.</p>
+                    <span class="eyebrow">{{ __('store/home.weekly_deals_eyebrow') }}</span>
+                    <h2>{{ __('store/home.weekly_deals_title') }}</h2>
+                    <p>{{ __('store/home.weekly_deals_text') }}</p>
                 </div>
-                <a href="{{ route('deals.index') }}" class="link-arrow">All deals <x-icon name="arrow-right" :size="15" /></a>
+                <a href="{{ route('deals.index') }}" class="link-arrow">{{ __('store/home.all_deals') }} <x-icon name="arrow-right" :size="15" /></a>
             </div>
 
             <div class="product-grid">
@@ -232,11 +237,11 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Popular right now</span>
-                    <h2>Neighborhood favorites</h2>
-                    <p>Most-reordered picks across our delivery areas.</p>
+                    <span class="eyebrow">{{ __('store/home.popular_eyebrow') }}</span>
+                    <h2>{{ __('store/home.popular_title') }}</h2>
+                    <p>{{ __('store/home.popular_text') }}</p>
                 </div>
-                <a href="{{ route('shop.index', ['sort' => 'rating']) }}" class="link-arrow">Top rated <x-icon name="arrow-right" :size="15" /></a>
+                <a href="{{ route('shop.index', ['sort' => 'rating']) }}" class="link-arrow">{{ __('store/home.top_rated') }} <x-icon name="arrow-right" :size="15" /></a>
             </div>
 
             <div class="product-grid">
@@ -251,11 +256,11 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Grouped offers</span>
-                    <h2>Bundle your week and save</h2>
-                    <p>Curated boxes for breakfast, meal prep and family dinners, ready in one tap.</p>
+                    <span class="eyebrow">{{ __('store/home.grouped_offers_eyebrow') }}</span>
+                    <h2>{{ __('store/home.bundled_title') }}</h2>
+                    <p>{{ __('store/home.bundled_text') }}</p>
                 </div>
-                <a href="{{ route('offers.index') }}" class="link-arrow">All offers <x-icon name="arrow-right" :size="15" /></a>
+                <a href="{{ route('offers.index') }}" class="link-arrow">{{ __('store/home.all_offers') }} <x-icon name="arrow-right" :size="15" /></a>
             </div>
 
             <div class="bundle-grid">
@@ -269,9 +274,9 @@
     <section class="section">
         <div class="section-head">
             <div>
-                <span class="eyebrow">Coverage</span>
-                <h2>Delivery areas</h2>
-                <p>Each neighborhood is served by its own hub with chilled storage and local riders.</p>
+                <span class="eyebrow">{{ __('store/home.coverage_section_eyebrow') }}</span>
+                <h2>{{ __('store/home.delivery_areas_title') }}</h2>
+                <p>{{ __('store/home.delivery_areas_text') }}</p>
             </div>
         </div>
 
@@ -280,10 +285,10 @@
                 <div class="zone-card">
                     <div class="zone-card-top">
                         <h3>{{ $zone->name }}</h3>
-                        <span class="badge badge-teal">{{ $zone->eta_minutes }} min</span>
+                        <span class="badge badge-teal">{{ __('store/home.eta_minutes', ['count' => $zone->eta_minutes]) }}</span>
                     </div>
                     <p>{{ $zone->city }} · {{ $zone->hub_name }}</p>
-                    <span class="zone-note">Free delivery over {{ format_egp($zone->free_delivery_threshold, false) }} · Delivery {{ format_egp($zone->delivery_fee, false) }}</span>
+                    <span class="zone-note">{{ __('store/home.zone_free_delivery_note', ['threshold' => format_egp($zone->free_delivery_threshold, false), 'fee' => format_egp($zone->delivery_fee, false)]) }}</span>
                 </div>
             @endforeach
         </div>
@@ -292,20 +297,20 @@
     <section class="section partner-cta-grid">
         <article class="partner-cta-card">
             <span class="partner-cta-icon"><x-icon name="store" :size="22" /></span>
-            <span class="eyebrow">For stores &amp; restaurants</span>
-            <h2>Grow your business on QuickMan</h2>
-            <p>Reach neighborhoods across Egypt, manage your catalog and orders from a dedicated partner dashboard, and get paid faster.</p>
+            <span class="eyebrow">{{ __('store/home.partner_stores_eyebrow') }}</span>
+            <h2>{{ __('store/home.partner_stores_title') }}</h2>
+            <p>{{ __('store/home.partner_stores_text') }}</p>
             <a href="{{ route('join.store') }}" class="btn btn-primary">
-                Join as a store <x-icon name="arrow-right" :size="16" />
+                {{ __('store/home.join_as_store') }} <x-icon name="arrow-right" :size="16" />
             </a>
         </article>
         <article class="partner-cta-card partner-cta-rider">
             <span class="partner-cta-icon"><x-icon name="bike" :size="22" /></span>
-            <span class="eyebrow">For riders</span>
-            <h2>Ride with QuickMan</h2>
-            <p>Choose your zones, claim deliveries near you and track your daily earnings from a simple rider dashboard.</p>
+            <span class="eyebrow">{{ __('store/home.partner_riders_eyebrow') }}</span>
+            <h2>{{ __('store/home.partner_riders_title') }}</h2>
+            <p>{{ __('store/home.partner_riders_text') }}</p>
             <a href="{{ route('join.rider') }}" class="btn btn-dark">
-                Join as a rider <x-icon name="arrow-right" :size="16" />
+                {{ __('store/home.join_as_rider') }} <x-icon name="arrow-right" :size="16" />
             </a>
         </article>
     </section>

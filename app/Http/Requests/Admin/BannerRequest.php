@@ -39,9 +39,9 @@ class BannerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'placement.in' => 'Choose one of the available banner placements.',
-            'ends_at.after_or_equal' => 'The banner end date must be after or equal to the start date.',
-            'image.image' => 'Upload a JPG, PNG, GIF or WebP image up to 4 MB.',
+            'placement.in' => __('flash.validation.banner_placement'),
+            'ends_at.after_or_equal' => __('flash.validation.banner_end_after_start'),
+            'image.image' => __('flash.validation.banner_image'),
         ];
     }
 }

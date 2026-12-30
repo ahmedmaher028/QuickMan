@@ -11,9 +11,9 @@ enum CouponType: string
     public function label(): string
     {
         return match ($this) {
-            self::Percentage => 'Percentage Off',
-            self::Fixed => 'Fixed Amount Off',
-            self::FreeDelivery => 'Free Delivery',
+            self::Percentage => __('enums.coupon_type.percentage'),
+            self::Fixed => __('enums.coupon_type.fixed'),
+            self::FreeDelivery => __('enums.coupon_type.free_delivery'),
         };
     }
 }

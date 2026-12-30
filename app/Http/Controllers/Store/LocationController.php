@@ -25,7 +25,7 @@ class LocationController extends Controller
             'city_id' => ['nullable', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
             'delivery_zone_id' => ['nullable', 'integer', Rule::exists('delivery_zones', 'id')->where('store_id', $storeId)->where('is_active', true)],
         ], [
-            'delivery_zone_id.exists' => 'Please choose a delivery area available in this store.',
+            'delivery_zone_id.exists' => __('flash.location.invalid_zone'),
         ]);
 
         $governorateId = $validated['governorate_id'] ?? null;
@@ -35,7 +35,7 @@ class LocationController extends Controller
         if ($governorateId && $cityId) {
             $city = City::query()->find($cityId);
             if (! $city || (int) $city->governorate_id !== (int) $governorateId) {
-                return back()->withErrors(['city_id' => 'Please choose a city inside the selected governorate.'])->withInput();
+                return back()->withErrors(['city_id' => __('flash.location.invalid_city')])->withInput();
             }
         }
 
@@ -50,7 +50,7 @@ class LocationController extends Controller
         }
 
         if ($zone && $governorateId && $zone->governorate_id && (int) $zone->governorate_id !== (int) $governorateId) {
-            return back()->withErrors(['delivery_zone_id' => 'That delivery area belongs to another governorate.'])->withInput();
+            return back()->withErrors(['delivery_zone_id' => __('flash.location.zone_other_governorate')])->withInput();
         }
 
         $session = $request->session();
@@ -70,10 +70,14 @@ class LocationController extends Controller
         if ($zone) {
             $cartService->setDeliveryZone($zone);
 
-            return back()->with('success', "Delivering from {$zone->hub_name} to {$zone->name} ({$zone->eta_label}).");
+            return back()->with('success', __('flash.location.zone_set', [
+                'hub' => $zone->hub_name,
+                'area' => $zone->name,
+                'eta' => $zone->eta_label,
+            ]));
         }
 
-        return back()->with('success', 'Delivery location saved.');
+        return back()->with('success', __('flash.location.saved'));
     }
 
     public function data(LocationService $locations): JsonResponse

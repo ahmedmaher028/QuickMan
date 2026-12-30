@@ -95,21 +95,21 @@ class Store extends Model
     public function typeLabel(): string
     {
         return match ($this->type) {
-            'restaurant' => 'Restaurant',
-            'bakery' => 'Bakery',
-            'pharmacy' => 'Pharmacy',
-            'grocery' => 'Grocery store',
-            default => 'Store',
+            'restaurant' => __('models.store.type.restaurant'),
+            'bakery' => __('models.store.type.bakery'),
+            'pharmacy' => __('models.store.type.pharmacy'),
+            'grocery' => __('models.store.type.grocery'),
+            default => __('models.store.type.default'),
         };
     }
 
     public function statusLabel(): string
     {
         return match ($this->status) {
-            'pending' => 'Pending review',
-            'rejected' => 'Rejected',
-            'suspended' => 'Suspended',
-            default => 'Approved',
+            'pending' => __('models.store.status.pending'),
+            'rejected' => __('models.store.status.rejected'),
+            'suspended' => __('models.store.status.suspended'),
+            default => __('models.store.status.approved'),
         };
     }
 

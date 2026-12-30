@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'title' => 'Reviews',
+    'section' => 'Customers',
+    'heading' => 'Reviews moderation',
+    'page_heading' => 'Product reviews',
+    'subtitle' => ':count reviews submitted. Only approved reviews appear on the storefront.',
+    'product' => 'Product',
+    'customer' => 'Customer',
+    'rating' => 'Rating',
+    'review' => 'Review',
+    'status' => 'Status',
+    'submitted' => 'Submitted',
+    'deleted_product' => 'Deleted product',
+    'deleted_customer' => 'Deleted customer',
+    'rating_aria' => ':rating out of 5',
+    'rating_value' => ':rating / 5',
+    'approved' => 'Approved',
+    'pending' => 'Pending',
+    'hide' => 'Hide',
+    'approve' => 'Approve',
+    'delete' => 'Delete',
+    'delete_confirm' => 'Delete this review permanently?',
+    'empty' => 'No reviews submitted yet.',
+];

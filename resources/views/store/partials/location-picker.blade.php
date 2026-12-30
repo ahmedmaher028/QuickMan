@@ -41,21 +41,26 @@
     $initialZones = collect($initialCity['zones'] ?? []);
 @endphp
 
-<form action="{{ route('location.set') }}" method="POST" class="location-picker {{ $compact ? 'location-picker-compact' : '' }}" data-location-form>
+<form action="{{ route('location.set') }}" method="POST" class="location-picker {{ $compact ? 'location-picker-compact' : '' }}" data-location-form
+    data-location-any-area="{{ __('store/partials/location-picker.js_any_area') }}"
+    data-location-areas-one="{{ __('store/partials/location-picker.js_areas_one') }}"
+    data-location-areas-many="{{ __('store/partials/location-picker.js_areas_many') }}"
+    data-location-configuring="{{ __('store/partials/location-picker.js_configuring') }}"
+    data-location-your-area="{{ __('store/partials/location-picker.js_your_area') }}">
     @csrf
     @if($showHeading)
         <div class="location-picker-head">
             <span class="location-picker-icon"><x-icon name="map-pin" :size="20" /></span>
             <div>
-                <strong>Deliver to your area</strong>
-                <span>Choose your governorate, city and delivery zone.</span>
+                <strong>{{ __('store/partials/location-picker.heading') }}</strong>
+                <span>{{ __('store/partials/location-picker.subtitle') }}</span>
             </div>
         </div>
     @endif
 
     <div class="location-grid">
         <div class="form-group">
-            <label class="form-label" for="{{ $prefix }}-governorate">Governorate</label>
+            <label class="form-label" for="{{ $prefix }}-governorate">{{ __('store/partials/location-picker.governorate') }}</label>
             <select id="{{ $prefix }}-governorate" name="governorate_id" class="form-control" data-location-governorate>
                 @foreach($locationTree as $governorate)
                     <option value="{{ $governorate['id'] ?? '' }}" @selected((string) ($selectedGovernorateId ?? $initialGovernorate['id'] ?? '') === (string) ($governorate['id'] ?? ''))>
@@ -66,7 +71,7 @@
         </div>
 
         <div class="form-group">
-            <label class="form-label" for="{{ $prefix }}-city">City</label>
+            <label class="form-label" for="{{ $prefix }}-city">{{ __('store/partials/location-picker.city') }}</label>
             <select id="{{ $prefix }}-city" name="city_id" class="form-control" data-location-city>
                 @foreach($initialCities as $city)
                     <option value="{{ $city['id'] ?? '' }}" @selected((string) ($selectedCityId ?? $initialCity['id'] ?? '') === (string) ($city['id'] ?? ''))>
@@ -77,9 +82,9 @@
         </div>
 
         <div class="form-group">
-            <label class="form-label" for="{{ $prefix }}-zone">Delivery area</label>
+            <label class="form-label" for="{{ $prefix }}-zone">{{ __('store/partials/location-picker.delivery_area') }}</label>
             <select id="{{ $prefix }}-zone" name="delivery_zone_id" class="form-control" data-location-zone>
-                <option value="">Any available area</option>
+                <option value="">{{ __('store/partials/location-picker.any_area') }}</option>
                 @foreach($initialZones as $zone)
                     <option value="{{ $zone['id'] }}" @selected((string) $selectedZoneId === (string) $zone['id'])>
                         {{ $zone['name'] }} · {{ $zone['eta'] ?? '' }}
@@ -91,13 +96,13 @@
 
     <div class="location-picker-actions">
         <button type="submit" class="btn btn-primary btn-sm">
-            <x-icon name="map-pin" :size="14" /> Apply location
+            <x-icon name="map-pin" :size="14" /> {{ __('store/partials/location-picker.apply') }}
         </button>
         <span class="location-picker-hint" data-location-hint>
             @if($isFallbackTree)
-                Coverage is being configured in your area.
+                {{ __('store/partials/location-picker.fallback_hint') }}
             @else
-                Deliveries update automatically for your selected hub.
+                {{ __('store/partials/location-picker.default_hint') }}
             @endif
         </span>
     </div>

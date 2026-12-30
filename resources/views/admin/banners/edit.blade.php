@@ -1,17 +1,17 @@
 @extends('layouts.admin')
-@section('title', 'Edit Banner')
-@section('section', 'Marketing')
-@section('heading', 'Edit banner')
+@section('title', __('admin/banners/edit.title'))
+@section('section', __('admin/banners/edit.section'))
+@section('heading', __('admin/banners/edit.heading'))
 
 @section('content')
     <div class="adm-page-head">
         <div>
             <h2 style="font-size: 20px;">{{ $banner->title }}</h2>
-            <p>Update banner copy, image, placement and schedule.</p>
+            <p>{{ __('admin/banners/edit.subtitle') }}</p>
         </div>
         <div class="adm-toolbar">
             <span class="badge badge-{{ $banner->scheduleBadgeClass() }}">{{ $banner->scheduleLabel() }}</span>
-            <a href="{{ route('admin.banners.index') }}" class="adm-btn adm-btn-light">Back to banners</a>
+            <a href="{{ route('admin.banners.index') }}" class="adm-btn adm-btn-light">{{ __('admin/banners/edit.back') }}</a>
         </div>
     </div>
 

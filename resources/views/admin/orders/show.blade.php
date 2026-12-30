@@ -1,20 +1,20 @@
 @extends('layouts.admin')
-@section('title', 'Order '.$order->order_number)
-@section('section', 'Operations')
-@section('heading', 'Order '.$order->order_number)
+@section('title', __('admin/orders/show.title', ['order' => $order->order_number]))
+@section('section', __('admin/orders/show.section'))
+@section('heading', __('admin/orders/show.heading', ['order' => $order->order_number]))
 
 @section('content')
     <div style="margin-bottom: 14px;">
         <a href="{{ route('admin.orders.index') }}" class="adm-btn adm-btn-ghost adm-btn-sm">
-            <x-icon name="arrow-right" :size="14" style="transform: rotate(180deg);" /> All orders
+            <x-icon name="arrow-right" :size="14" class="icon-back" /> {{ __('admin/orders/show.back') }}
         </a>
     </div>
 
     <div class="adm-detail-head">
         <div>
-            <h2>Order {{ $order->order_number }}</h2>
+            <h2>{{ __('admin/orders/show.order_heading', ['order' => $order->order_number]) }}</h2>
             <p>
-                Placed {{ $order->created_at?->format('F j, Y \a\t g:i A') }}
+                {{ __('admin/orders/show.placed', ['date' => $order->created_at?->translatedFormat('F j, Y \a\t g:i A')]) }}
                 · {{ $order->user?->name }}
                 @if($order->deliveryZone)
                     · {{ $order->deliveryZone->name }}
@@ -22,7 +22,7 @@
             </p>
         </div>
         <div class="adm-toolbar">
-            <span class="badge badge-{{ $order->payment_status->color() }}">Payment: {{ $order->payment_status->label() }}</span>
+            <span class="badge badge-{{ $order->payment_status->color() }}">{{ __('admin/orders/show.payment_badge', ['status' => $order->payment_status->label()]) }}</span>
             <span class="badge badge-{{ $order->status->color() }}" style="padding: 6px 10px; font-size: 12px;">{{ $order->status->label() }}</span>
         </div>
     </div>
@@ -32,15 +32,15 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Line items</h3>
-                        <p>{{ $order->items->sum('quantity') }} {{ Str::plural('unit', $order->items->sum('quantity')) }} in this order.</p>
+                        <h3>{{ __('admin/orders/show.line_items') }}</h3>
+                        <p>{{ $order->items->sum('quantity') === 1 ? __('admin/orders/show.unit_count_one', ['count' => $order->items->sum('quantity')]) : __('admin/orders/show.unit_count_many', ['count' => $order->items->sum('quantity')]) }}</p>
                     </div>
                 </div>
 
                 <div class="adm-table-wrap">
                     <table class="adm-table">
                         <thead>
-                            <tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr>
+                            <tr><th>{{ __('admin/orders/show.product') }}</th><th>{{ __('admin/orders/show.qty') }}</th><th>{{ __('admin/orders/show.unit_price') }}</th><th>{{ __('admin/orders/show.line_total') }}</th></tr>
                         </thead>
                         <tbody>
                             @forelse($order->items as $item)
@@ -55,49 +55,49 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="adm-empty">No line items recorded.</td>
+                                    <td colspan="4" class="adm-empty">{{ __('admin/orders/show.no_line_items') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
 
-                <div class="adm-section-label" style="margin-top: 18px;">Payment breakdown</div>
-                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; max-width: 340px; margin-left: auto;">
+                <div class="adm-section-label" style="margin-top: 18px;">{{ __('admin/orders/show.payment_breakdown') }}</div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; max-width: 340px; margin-inline-start: auto;">
                     <div style="display: flex; justify-content: space-between;">
-                        <span class="adm-muted">Subtotal</span>
+                        <span class="adm-muted">{{ __('admin/orders/show.subtotal') }}</span>
                         <span>{{ format_egp($order->subtotal) }}</span>
                     </div>
                     @if($order->discount_amount > 0)
                         <div style="display: flex; justify-content: space-between;">
-                            <span class="adm-muted">Discount @if($order->coupon_code) ({{ $order->coupon_code }}) @endif</span>
+                            <span class="adm-muted">{{ __('admin/orders/show.discount') }} @if($order->coupon_code) ({{ $order->coupon_code }}) @endif</span>
                             <span class="adm-text-success">−{{ format_egp($order->discount_amount) }}</span>
                         </div>
                     @endif
                     @if($order->subscription_discount_amount > 0)
                         <div style="display: flex; justify-content: space-between;">
-                            <span class="adm-muted">Membership discount @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
+                            <span class="adm-muted">{{ __('admin/orders/show.membership_discount') }} @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
                             <span class="adm-text-success">−{{ format_egp($order->subscription_discount_amount) }}</span>
                         </div>
                     @endif
                     <div style="display: flex; justify-content: space-between;">
-                        <span class="adm-muted">Delivery fee</span>
-                        <span>{{ $order->delivery_fee > 0 ? format_egp($order->delivery_fee) : 'Free' }}</span>
+                        <span class="adm-muted">{{ __('admin/orders/show.delivery_fee') }}</span>
+                        <span>{{ $order->delivery_fee > 0 ? format_egp($order->delivery_fee) : __('common.free') }}</span>
                     </div>
                     @if($order->tax_amount > 0)
                         <div style="display: flex; justify-content: space-between;">
-                            <span class="adm-muted">VAT</span>
+                            <span class="adm-muted">{{ __('admin/orders/show.vat') }}</span>
                             <span>{{ format_egp($order->tax_amount) }}</span>
                         </div>
                     @endif
                     @if($order->tip_amount > 0)
                         <div style="display: flex; justify-content: space-between;">
-                            <span class="adm-muted">Rider tip</span>
+                            <span class="adm-muted">{{ __('admin/orders/show.rider_tip') }}</span>
                             <span>{{ format_egp($order->tip_amount) }}</span>
                         </div>
                     @endif
                     <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--adm-border); padding-top: 8px; margin-top: 4px;">
-                        <strong>Total</strong>
+                        <strong>{{ __('admin/orders/show.total') }}</strong>
                         <strong style="font-size: 16px;">{{ format_egp($order->total) }}</strong>
                     </div>
                 </div>
@@ -106,8 +106,8 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Status timeline</h3>
-                        <p>Every transition recorded for this order.</p>
+                        <h3>{{ __('admin/orders/show.status_timeline') }}</h3>
+                        <p>{{ __('admin/orders/show.status_timeline_sub') }}</p>
                     </div>
                 </div>
 
@@ -120,14 +120,14 @@
                             @endif
                         </div>
                         <div class="adm-list-row-end adm-muted adm-small">
-                            <div>{{ $history->created_at?->format('M j, Y · g:i A') }}</div>
+                            <div>{{ $history->created_at?->translatedFormat('M j, Y · g:i A') }}</div>
                             @if($history->changedBy)
                                 <div>{{ $history->changedBy->name }}</div>
                             @endif
                         </div>
                     </div>
                 @empty
-                    <p class="adm-empty" style="padding: 16px 0;">No status updates recorded yet.</p>
+                    <p class="adm-empty" style="padding: 16px 0;">{{ __('admin/orders/show.no_status_updates') }}</p>
                 @endforelse
             </section>
         </div>
@@ -136,21 +136,21 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Update status</h3>
-                        <p>Only valid next states are listed.</p>
+                        <h3>{{ __('admin/orders/show.update_status') }}</h3>
+                        <p>{{ __('admin/orders/show.update_status_sub') }}</p>
                     </div>
                 </div>
 
                 @php $allowedTransitions = $order->status->allowedTransitions(); @endphp
                 @if(empty($allowedTransitions))
                     <p class="adm-muted" style="font-size: 13px;">
-                        This order is in a terminal state ({{ $order->status->label() }}) and cannot move further.
+                        {{ __('admin/orders/show.terminal_state', ['status' => $order->status->label()]) }}
                     </p>
                 @else
                     <form method="POST" action="{{ route('admin.orders.status', $order) }}">
                         @csrf
                         <div class="adm-field">
-                            <label class="adm-label" for="order-status">Next status</label>
+                            <label class="adm-label" for="order-status">{{ __('admin/orders/show.next_status') }}</label>
                             <select id="order-status" name="status" class="adm-select">
                                 @foreach($allowedTransitions as $nextStatus)
                                     <option value="{{ $nextStatus->value }}" @selected(old('status') === $nextStatus->value)>{{ $nextStatus->label() }}</option>
@@ -159,11 +159,11 @@
                             @error('status')<span class="adm-error">{{ $message }}</span>@enderror
                         </div>
                         <div class="adm-field">
-                            <label class="adm-label" for="order-note">Internal note <span class="adm-muted">(optional)</span></label>
-                            <input id="order-note" type="text" name="note" value="{{ old('note') }}" maxlength="255" placeholder="e.g. Rider picked up from hub" class="adm-input">
+                            <label class="adm-label" for="order-note">{{ __('admin/orders/show.internal_note') }} <span class="adm-muted">{{ __('admin/orders/show.optional') }}</span></label>
+                            <input id="order-note" type="text" name="note" value="{{ old('note') }}" maxlength="255" placeholder="{{ __('admin/orders/show.note_placeholder') }}" class="adm-input">
                             @error('note')<span class="adm-error">{{ $message }}</span>@enderror
                         </div>
-                        <button type="submit" class="adm-btn adm-btn-primary">Save status</button>
+                        <button type="submit" class="adm-btn adm-btn-primary">{{ __('admin/orders/show.save_status') }}</button>
                     </form>
                 @endif
             </section>
@@ -171,24 +171,24 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Rider assignment</h3>
+                        <h3>{{ __('admin/orders/show.rider_assignment') }}</h3>
                         <p>
                             @if($order->rider)
-                                Currently assigned to <strong>{{ $order->rider->name }}</strong>.
+                                {!! __('admin/orders/show.assigned_to', ['name' => '<strong>'.e($order->rider->name).'</strong>']) !!}
                             @else
-                                No rider assigned yet.
+                                {{ __('admin/orders/show.no_rider') }}
                             @endif
                         </p>
                     </div>
                 </div>
 
                 @if($riders->isEmpty())
-                    <p class="adm-muted" style="font-size: 13px;">No active riders are available. Add a rider from Staff &amp; riders first.</p>
+                    <p class="adm-muted" style="font-size: 13px;">{{ __('admin/orders/show.no_riders') }}</p>
                 @else
                     <form method="POST" action="{{ route('admin.orders.rider', $order) }}">
                         @csrf
                         <div class="adm-field">
-                            <label class="adm-label" for="rider_id">QuickMan rider</label>
+                            <label class="adm-label" for="rider_id">{{ __('admin/orders/show.rider_label') }}</label>
                             <select id="rider_id" name="rider_id" class="adm-select">
                                 @foreach($riders as $rider)
                                     <option value="{{ $rider->id }}" @selected((int) old('rider_id', $order->rider_id) === $rider->id)>
@@ -198,7 +198,7 @@
                             </select>
                             @error('rider_id')<span class="adm-error">{{ $message }}</span>@enderror
                         </div>
-                        <button type="submit" class="adm-btn adm-btn-primary">Assign rider</button>
+                        <button type="submit" class="adm-btn adm-btn-primary">{{ __('admin/orders/show.assign_rider') }}</button>
                     </form>
                 @endif
             </section>
@@ -206,57 +206,57 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Customer &amp; delivery</h3>
+                        <h3>{{ __('admin/orders/show.customer_delivery') }}</h3>
                     </div>
                 </div>
 
                 <div class="adm-dl">
                     <div>
-                        <span>Customer</span>
-                        <strong>{{ $order->user?->name ?? 'Guest' }}</strong>
+                        <span>{{ __('admin/orders/show.customer') }}</span>
+                        <strong>{{ $order->user?->name ?? __('admin/orders/show.guest') }}</strong>
                     </div>
                     <div>
-                        <span>Contact</span>
+                        <span>{{ __('admin/orders/show.contact') }}</span>
                         <strong>{{ $order->user?->phone ?: $order->user?->email }}</strong>
                     </div>
                     <div>
-                        <span>Delivery mode</span>
+                        <span>{{ __('admin/orders/show.delivery_mode') }}</span>
                         <strong>{{ $order->delivery_type->label() }}</strong>
                     </div>
                     <div>
-                        <span>Hub</span>
+                        <span>{{ __('admin/orders/show.hub') }}</span>
                         <strong>{{ $order->deliveryZone?->hub_name }} · {{ $order->deliveryZone?->name }}</strong>
                     </div>
                     @if($order->deliverySlot)
                         <div>
-                            <span>Scheduled window</span>
-                            <strong>{{ $order->deliverySlot->slot_date->format('D, M j') }} · {{ $order->deliverySlot->time_window }}</strong>
+                            <span>{{ __('admin/orders/show.scheduled_window') }}</span>
+                            <strong>{{ $order->deliverySlot->slot_date->translatedFormat('D, M j') }} · {{ $order->deliverySlot->time_window }}</strong>
                         </div>
                     @endif
                     <div>
-                        <span>Payment method</span>
+                        <span>{{ __('admin/orders/show.payment_method') }}</span>
                         <strong>{{ $order->payment_method->label() }}</strong>
                     </div>
                 </div>
 
-                <div class="adm-section-label">Delivery address</div>
+                <div class="adm-section-label">{{ __('admin/orders/show.delivery_address') }}</div>
                 <p style="font-size: 13px; color: var(--adm-ink-soft);">
-                    {{ $order->shipping_snapshot['formatted'] ?? 'Address snapshot unavailable' }}
+                    {{ $order->shipping_snapshot['formatted'] ?? __('admin/orders/show.address_unavailable') }}
                 </p>
 
                 @if($order->leave_at_door)
                     <div style="margin-top: 10px;">
-                        <span class="badge badge-teal">Leave at door</span>
+                        <span class="badge badge-teal">{{ __('admin/orders/show.leave_at_door') }}</span>
                     </div>
                 @endif
 
                 @if($order->notes)
-                    <div class="adm-section-label">Customer instructions</div>
+                    <div class="adm-section-label">{{ __('admin/orders/show.customer_instructions') }}</div>
                     <p style="font-size: 13px; color: var(--adm-ink-soft);">{{ $order->notes }}</p>
                 @endif
 
                 @if($order->cancellation_reason)
-                    <div class="adm-section-label">Cancellation reason</div>
+                    <div class="adm-section-label">{{ __('admin/orders/show.cancellation_reason') }}</div>
                     <p style="font-size: 13px; color: var(--adm-text-danger);">{{ $order->cancellation_reason }}</p>
                 @endif
             </section>

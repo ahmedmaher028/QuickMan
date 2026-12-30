@@ -19,6 +19,6 @@ class StoreSwitchController extends Controller
         $store = Store::query()->findOrFail($validated['store_id']);
         $request->session()->put('current_store_id', $store->id);
 
-        return back()->with('success', "Now shopping {$store->name}.");
+        return back()->with('success', __('flash.store.switched', ['store' => $store->name]));
     }
 }

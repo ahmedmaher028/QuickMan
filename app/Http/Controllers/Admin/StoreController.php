@@ -83,13 +83,13 @@ class StoreController extends Controller
 
         if ($store->is_default && ! $validated['is_active']) {
             return back()
-                ->withErrors(['store' => 'The default storefront must stay active.'])
+                ->withErrors(['store' => __('flash.admin.default_store_active')])
                 ->withInput();
         }
 
         $store->update($validated);
 
-        return back()->with('success', "Store \"{$store->name}\" updated.");
+        return back()->with('success', __('flash.admin.store_updated', ['name' => $store->name]));
     }
 
     public function approve(Store $store): RedirectResponse
@@ -97,7 +97,7 @@ class StoreController extends Controller
         Gate::authorize('manage-stores');
 
         if ($store->isDefault()) {
-            return back()->withErrors(['store' => 'The default storefront is already approved.']);
+            return back()->withErrors(['store' => __('flash.admin.default_store_approved')]);
         }
 
         $store->update([
@@ -108,7 +108,7 @@ class StoreController extends Controller
             'rejection_reason' => null,
         ]);
 
-        return back()->with('success', "\"{$store->name}\" was approved and is now live on the marketplace.");
+        return back()->with('success', __('flash.admin.store_approved', ['name' => $store->name]));
     }
 
     public function reject(Request $request, Store $store): RedirectResponse
@@ -116,7 +116,7 @@ class StoreController extends Controller
         Gate::authorize('manage-stores');
 
         if ($store->isDefault()) {
-            return back()->withErrors(['store' => 'The default storefront cannot be rejected.']);
+            return back()->withErrors(['store' => __('flash.admin.default_store_cannot_reject')]);
         }
 
         $validated = $request->validate([
@@ -130,7 +130,7 @@ class StoreController extends Controller
             'suspended_at' => null,
         ]);
 
-        return back()->with('success', "\"{$store->name}\" application was rejected.");
+        return back()->with('success', __('flash.admin.store_rejected', ['name' => $store->name]));
     }
 
     public function suspend(Store $store): RedirectResponse
@@ -138,7 +138,7 @@ class StoreController extends Controller
         Gate::authorize('manage-stores');
 
         if ($store->isDefault()) {
-            return back()->withErrors(['store' => 'The default storefront must stay active.']);
+            return back()->withErrors(['store' => __('flash.admin.default_store_active')]);
         }
 
         $store->update([
@@ -147,7 +147,7 @@ class StoreController extends Controller
             'suspended_at' => now(),
         ]);
 
-        return back()->with('success', "\"{$store->name}\" was suspended from the marketplace.");
+        return back()->with('success', __('flash.admin.store_suspended', ['name' => $store->name]));
     }
 
     public function reactivate(Store $store): RedirectResponse
@@ -162,7 +162,7 @@ class StoreController extends Controller
             'rejection_reason' => null,
         ]);
 
-        return back()->with('success', "\"{$store->name}\" was reactivated.");
+        return back()->with('success', __('flash.admin.store_reactivated', ['name' => $store->name]));
     }
 
     public function switch(Request $request): RedirectResponse
@@ -176,6 +176,6 @@ class StoreController extends Controller
         $store = Store::query()->findOrFail($validated['store_id']);
         $request->session()->put('current_store_id', $store->id);
 
-        return back()->with('success', "Now viewing {$store->name}.");
+        return back()->with('success', __('flash.admin.viewing_store', ['name' => $store->name]));
     }
 }

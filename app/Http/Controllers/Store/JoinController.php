@@ -94,7 +94,7 @@ class JoinController extends Controller
         $owner->sendEmailVerificationNotification();
 
         return redirect()->route('partner.dashboard')
-            ->with('success', 'Your store application is in! Our marketplace team will review it shortly.');
+            ->with('success', __('flash.join.store_submitted'));
     }
 
     public function rider(): View
@@ -119,7 +119,7 @@ class JoinController extends Controller
         ]);
 
         $notes = trim(implode(' · ', array_filter([
-            filled($validated['city'] ?? null) ? 'Preferred area: '.$validated['city'] : null,
+            filled($validated['city'] ?? null) ? __('flash.join.preferred_area', ['city' => $validated['city']]) : null,
             $validated['notes'] ?? null,
         ])));
 
@@ -140,6 +140,6 @@ class JoinController extends Controller
         $rider->sendEmailVerificationNotification();
 
         return redirect()->route('join.rider')
-            ->with('success', 'Your rider application was submitted. Our operations team will review it and activate your account.');
+            ->with('success', __('flash.join.rider_submitted'));
     }
 }

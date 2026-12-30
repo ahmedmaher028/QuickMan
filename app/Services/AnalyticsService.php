@@ -68,7 +68,7 @@ class AnalyticsService
         $series = [];
         for ($i = $days - 1; $i >= 0; $i--) {
             $date = now()->subDays($i)->toDateString();
-            $label = now()->subDays($i)->format('M j');
+            $label = now()->subDays($i)->translatedFormat('M j');
             $entry = $rows->get($date);
             $series[] = [
                 'date' => $date,

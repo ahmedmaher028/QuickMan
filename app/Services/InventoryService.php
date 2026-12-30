@@ -32,7 +32,7 @@ class InventoryService
     {
         $product->increment('stock_quantity', max(0, $quantity));
         $product->refresh();
-        $product->recordActivity('stock_adjusted', "Restocked {$product->name} (+{$quantity})", [
+        $product->recordActivity('stock_adjusted', __('flash.activity.restocked', ['product' => $product->name, 'quantity' => $quantity]), [
             'new_stock' => $product->stock_quantity,
             'note' => $note,
         ]);
@@ -44,7 +44,7 @@ class InventoryService
     {
         $previous = $product->stock_quantity;
         $product->update(['stock_quantity' => max(0, $quantity)]);
-        $product->recordActivity('stock_adjusted', "Updated stock for {$product->name} ({$previous} → {$quantity})", [
+        $product->recordActivity('stock_adjusted', __('flash.activity.stock_updated', ['product' => $product->name, 'previous' => $previous, 'quantity' => $quantity]), [
             'previous' => $previous,
             'new_stock' => $product->stock_quantity,
             'note' => $note,

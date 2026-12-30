@@ -22,14 +22,14 @@ class PaymentService
             PaymentMethod::Card->value => [
                 'status' => PaymentStatus::Paid,
                 'reference' => 'QM-CARD-'.strtoupper(Str::random(10)),
-                'message' => 'Card payment authorized (simulated sandbox gateway).',
+                'message' => __('flash.order.payment_message_card'),
             ],
             PaymentMethod::CashOnDelivery->value => [
                 'status' => PaymentStatus::Pending,
                 'reference' => 'COD-'.$order->order_number,
-                'message' => 'Payment scheduled for collection upon delivery.',
+                'message' => __('flash.order.payment_message_cod'),
             ],
-            default => throw new InvalidArgumentException("Unsupported payment gateway [{$key}]."),
+            default => throw new InvalidArgumentException(__('exceptions.unsupported_payment', ['gateway' => $key])),
         };
     }
 
@@ -45,7 +45,9 @@ class PaymentService
             user: $order->user,
             amount: (float) $order->total,
             type: WalletTransactionType::Refund,
-            description: "Refund for order {$order->order_number}".($reason ? " ({$reason})" : ''),
+            description: $reason
+                ? __('flash.order.refund_description_with_reason', ['number' => $order->order_number, 'reason' => $reason])
+                : __('flash.order.refund_description', ['number' => $order->order_number]),
             order: $order,
         );
 
@@ -57,14 +59,14 @@ class PaymentService
         $tx = $this->wallet->debit(
             user: $order->user,
             amount: (float) $order->total,
-            description: "Payment for QuickMan order {$order->order_number}",
+            description: __('flash.order.payment_description', ['number' => $order->order_number]),
             order: $order,
         );
 
         return [
             'status' => PaymentStatus::Paid,
             'reference' => $tx->reference,
-            'message' => 'Paid instantly via QuickWallet balance.',
+            'message' => __('flash.order.payment_message_wallet'),
         ];
     }
 }

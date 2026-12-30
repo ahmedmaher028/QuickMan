@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Brands',
+    'section' => 'Catalog',
+    'heading' => 'Brands & artisans',
+    'page_heading' => 'Brands',
+    'subtitle' => 'Suppliers, bakeries and local producers attached to products.',
+    'brand' => 'Brand',
+    'origin' => 'Origin',
+    'products' => 'Products',
+    'type' => 'Type',
+    'local_artisan' => 'Local artisan',
+    'standard' => 'Standard',
+    'delete' => 'Delete',
+    'delete_confirm' => 'Delete brand :name?',
+    'empty' => 'No brands added yet.',
+    'add_title' => 'Add brand',
+    'add_sub' => 'Create a supplier or artisan profile.',
+    'name' => 'Name',
+    'origin_country' => 'Origin country',
+    'description' => 'Description',
+    'local_partner' => 'Local artisan partner',
+    'add_button' => 'Add brand',
+];

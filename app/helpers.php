@@ -14,7 +14,7 @@ if (! function_exists('format_egp')) {
             ? number_format($numeric, 2)
             : number_format($numeric, floor($numeric) == $numeric ? 0 : 2);
 
-        return config('quickman.brand.currency_symbol', 'EGP').' '.$formatted;
+        return __('common.currency_symbol').' '.$formatted;
     }
 }
 
@@ -109,6 +109,6 @@ if (! function_exists('delivery_eta_label')) {
     {
         $max = $minutes + 10;
 
-        return "{$minutes}-{$max} min";
+        return __('common.eta_label', ['min' => $minutes, 'max' => $max]);
     }
 }

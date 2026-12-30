@@ -46,7 +46,7 @@ class StaffController extends Controller
             $user->roles()->sync([$roleModel->id]);
         }
 
-        return back()->with('success', "Updated role for {$user->name}.");
+        return back()->with('success', __('flash.admin.role_updated', ['name' => $user->name]));
     }
 
     public function auditLogs(): View
@@ -71,7 +71,7 @@ class StaffController extends Controller
             $settings->set($key, $value);
         }
 
-        return back()->with('success', 'Store settings updated and cache refreshed.');
+        return back()->with('success', __('flash.admin.settings_updated'));
     }
 
     public function clearCache(): RedirectResponse
@@ -79,6 +79,6 @@ class StaffController extends Controller
         Cache::flush();
         Artisan::call('quickman:warm-cache');
 
-        return back()->with('success', 'QuickMan application & catalog caches flushed and warmed.');
+        return back()->with('success', __('flash.admin.cache_cleared'));
     }
 }

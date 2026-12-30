@@ -1,13 +1,13 @@
 @extends('layouts.admin')
-@section('title', 'Reviews')
-@section('section', 'Customers')
-@section('heading', 'Reviews moderation')
+@section('title', __('admin/reviews/index.title'))
+@section('section', __('admin/reviews/index.section'))
+@section('heading', __('admin/reviews/index.heading'))
 
 @section('content')
     <div class="adm-page-head">
         <div>
-            <h2 style="font-size: 20px;">Product reviews</h2>
-            <p>{{ $reviews->total() }} reviews submitted. Only approved reviews appear on the storefront.</p>
+            <h2 style="font-size: 20px;">{{ __('admin/reviews/index.page_heading') }}</h2>
+            <p>{{ __('admin/reviews/index.subtitle', ['count' => $reviews->total()]) }}</p>
         </div>
     </div>
 
@@ -16,12 +16,12 @@
             <table class="adm-table">
                 <thead>
                     <tr>
-                        <th>Product</th>
-                        <th>Customer</th>
-                        <th>Rating</th>
-                        <th>Review</th>
-                        <th>Status</th>
-                        <th>Submitted</th>
+                        <th>{{ __('admin/reviews/index.product') }}</th>
+                        <th>{{ __('admin/reviews/index.customer') }}</th>
+                        <th>{{ __('admin/reviews/index.rating') }}</th>
+                        <th>{{ __('admin/reviews/index.review') }}</th>
+                        <th>{{ __('admin/reviews/index.status') }}</th>
+                        <th>{{ __('admin/reviews/index.submitted') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -32,13 +32,13 @@
                                 @if($review->product)
                                     <a href="{{ route('admin.products.edit', $review->product) }}" class="adm-row-title">{{ $review->product->name }}</a>
                                 @else
-                                    <span class="adm-muted">Deleted product</span>
+                                    <span class="adm-muted">{{ __('admin/reviews/index.deleted_product') }}</span>
                                 @endif
                             </td>
-                            <td>{{ $review->user?->name ?? 'Deleted customer' }}</td>
+                            <td>{{ $review->user?->name ?? __('admin/reviews/index.deleted_customer') }}</td>
                             <td>
-                                <span class="adm-stars" aria-label="{{ $review->rating }} out of 5">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', max(0, 5 - $review->rating)) }}</span>
-                                <div class="adm-row-sub">{{ $review->rating }} / 5</div>
+                                <span class="adm-stars" aria-label="{{ __('admin/reviews/index.rating_aria', ['rating' => $review->rating]) }}">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', max(0, 5 - $review->rating)) }}</span>
+                                <div class="adm-row-sub">{{ __('admin/reviews/index.rating_value', ['rating' => $review->rating]) }}</div>
                             </td>
                             <td style="max-width: 340px;">
                                 @if($review->title)
@@ -48,29 +48,29 @@
                             </td>
                             <td>
                                 <span class="badge badge-{{ $review->is_approved ? 'teal' : 'amber' }}">
-                                    {{ $review->is_approved ? 'Approved' : 'Pending' }}
+                                    {{ $review->is_approved ? __('admin/reviews/index.approved') : __('admin/reviews/index.pending') }}
                                 </span>
                             </td>
-                            <td class="adm-muted adm-small adm-nowrap">{{ $review->created_at?->format('M j, Y') }}</td>
+                            <td class="adm-muted adm-small adm-nowrap">{{ $review->created_at?->translatedFormat('M j, Y') }}</td>
                             <td>
                                 <div class="adm-table-actions">
                                     <form method="POST" action="{{ route('admin.reviews.toggle', $review) }}">
                                         @csrf
                                         <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">
-                                            {{ $review->is_approved ? 'Hide' : 'Approve' }}
+                                            {{ $review->is_approved ? __('admin/reviews/index.hide') : __('admin/reviews/index.approve') }}
                                         </button>
                                     </form>
-                                    <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" data-confirm="Delete this review permanently?">
+                                    <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" data-confirm="{{ __('admin/reviews/index.delete_confirm') }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">Delete</button>
+                                        <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">{{ __('admin/reviews/index.delete') }}</button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="adm-empty">No reviews submitted yet.</td>
+                            <td colspan="7" class="adm-empty">{{ __('admin/reviews/index.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

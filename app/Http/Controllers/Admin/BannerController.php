@@ -33,7 +33,7 @@ class BannerController extends Controller
         $banner = Banner::query()->create($data);
 
         return redirect()->route('admin.banners.index')
-            ->with('success', "Banner \"{$banner->title}\" published.");
+            ->with('success', __('flash.admin.banner_published', ['title' => $banner->title]));
     }
 
     public function edit(Banner $banner): View
@@ -56,14 +56,16 @@ class BannerController extends Controller
         $banner->update($data);
 
         return redirect()->route('admin.banners.index')
-            ->with('success', "Banner \"{$banner->title}\" updated.");
+            ->with('success', __('flash.admin.banner_updated', ['title' => $banner->title]));
     }
 
     public function toggle(Banner $banner): RedirectResponse
     {
         $banner->update(['is_active' => ! $banner->is_active]);
 
-        return back()->with('success', "\"{$banner->title}\" is now ".($banner->is_active ? 'visible' : 'hidden').'.');
+        return back()->with('success', $banner->is_active
+            ? __('flash.admin.banner_visible', ['title' => $banner->title])
+            : __('flash.admin.banner_hidden', ['title' => $banner->title]));
     }
 
     public function destroy(Banner $banner, MediaUploadService $media): RedirectResponse
@@ -72,7 +74,7 @@ class BannerController extends Controller
         $media->delete($banner->image_path);
         $banner->delete();
 
-        return back()->with('success', "Banner \"{$title}\" deleted.");
+        return back()->with('success', __('flash.admin.banner_deleted', ['title' => $title]));
     }
 
     /**

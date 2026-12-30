@@ -32,19 +32,19 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return back()
-                ->withErrors(['email' => 'Those credentials do not match our QuickMan staff records.'])
+                ->withErrors(['email' => __('flash.auth.admin_login_failed')])
                 ->onlyInput('email');
         }
 
         if (! $user->is_active) {
             return back()
-                ->withErrors(['email' => 'This staff account is currently suspended.'])
+                ->withErrors(['email' => __('flash.auth.admin_suspended')])
                 ->onlyInput('email');
         }
 
         if (! $user->isAdmin()) {
             return back()
-                ->withErrors(['email' => 'QuickMan staff access is required for the admin console.'])
+                ->withErrors(['email' => __('flash.auth.admin_staff_only')])
                 ->onlyInput('email');
         }
 

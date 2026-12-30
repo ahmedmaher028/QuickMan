@@ -55,7 +55,7 @@ class RiderController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', "{$rider->name} is now an approved QuickMan rider.");
+        return back()->with('success', __('flash.admin.rider_approved', ['name' => $rider->name]));
     }
 
     public function reject(Request $request, User $rider): RedirectResponse
@@ -72,7 +72,7 @@ class RiderController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', "{$rider->name}'s rider application was rejected.");
+        return back()->with('success', __('flash.admin.rider_rejected', ['name' => $rider->name]));
     }
 
     public function suspend(User $rider): RedirectResponse
@@ -84,7 +84,7 @@ class RiderController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', "{$rider->name} was suspended from deliveries.");
+        return back()->with('success', __('flash.admin.rider_suspended', ['name' => $rider->name]));
     }
 
     public function assignZones(Request $request, User $rider): RedirectResponse
@@ -100,7 +100,7 @@ class RiderController extends Controller
         $zoneIds = array_values(array_unique($validated['zone_ids'] ?? []));
         $rider->riderZones()->sync($zoneIds);
 
-        return back()->with('success', "Delivery zones updated for {$rider->name} (".count($zoneIds).' assigned).');
+        return back()->with('success', __('flash.admin.zones_updated', ['name' => $rider->name, 'count' => count($zoneIds)]));
     }
 
     private function authorizeRider(User $rider): void

@@ -64,7 +64,7 @@ class AccountController extends Controller
 
         $request->user()->update($validated);
 
-        return back()->with('success', 'Your profile details were updated.');
+        return back()->with('success', __('flash.account.profile_updated'));
     }
 
     public function storeAddress(AddressRequest $request): RedirectResponse
@@ -81,7 +81,7 @@ class AccountController extends Controller
             $user->addresses()->create([...$data, 'is_default' => $makeDefault]);
         });
 
-        return back()->with('success', 'Delivery address saved.');
+        return back()->with('success', __('flash.account.address_saved'));
     }
 
     public function destroyAddress(Address $address): RedirectResponse
@@ -89,7 +89,7 @@ class AccountController extends Controller
         Gate::authorize('delete', $address);
         $address->delete();
 
-        return back()->with('success', 'Address removed.');
+        return back()->with('success', __('flash.account.address_removed'));
     }
 
     public function toggleWishlist(Request $request, Product $product): RedirectResponse
@@ -102,12 +102,12 @@ class AccountController extends Controller
         if ($existing) {
             $existing->delete();
 
-            return back()->with('success', "Removed {$product->name} from saved items.");
+            return back()->with('success', __('flash.account.wishlist_removed', ['name' => $product->name]));
         }
 
         Wishlist::query()->create(['user_id' => $request->user()->id, 'product_id' => $product->id]);
 
-        return back()->with('success', "Saved {$product->name} to your wishlist.");
+        return back()->with('success', __('flash.account.wishlist_saved', ['name' => $product->name]));
     }
 
     public function storeTicket(Request $request): RedirectResponse
@@ -135,13 +135,13 @@ class AccountController extends Controller
             'is_staff_reply' => false,
         ]);
 
-        return back()->with('success', "Support ticket {$ticket->ticket_number} submitted. Our team will respond shortly.");
+        return back()->with('success', __('flash.account.ticket_submitted', ['ticket' => $ticket->ticket_number]));
     }
 
     public function markNotificationsRead(Request $request): RedirectResponse
     {
         $request->user()->unreadNotifications->markAsRead();
 
-        return back()->with('success', 'All notifications marked as read.');
+        return back()->with('success', __('flash.account.notifications_read'));
     }
 }

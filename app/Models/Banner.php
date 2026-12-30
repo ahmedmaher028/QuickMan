@@ -73,7 +73,9 @@ class Banner extends Model
 
     public function placementLabel(): string
     {
-        return self::PLACEMENTS[$this->placement] ?? ucfirst((string) $this->placement);
+        return isset(self::PLACEMENTS[$this->placement])
+            ? __('models.banner.placement.'.$this->placement)
+            : ucfirst((string) $this->placement);
     }
 
     public function scheduleStatus(): string
@@ -96,10 +98,10 @@ class Banner extends Model
     public function scheduleLabel(): string
     {
         return match ($this->scheduleStatus()) {
-            'live' => 'Live',
-            'scheduled' => 'Scheduled',
-            'expired' => 'Expired',
-            default => 'Hidden',
+            'live' => __('models.schedule.live'),
+            'scheduled' => __('models.schedule.scheduled'),
+            'expired' => __('models.schedule.expired'),
+            default => __('models.schedule.hidden'),
         };
     }
 

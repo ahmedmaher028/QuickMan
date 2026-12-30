@@ -1,13 +1,13 @@
 @extends('layouts.admin')
-@section('title', 'Banners')
-@section('section', 'Marketing')
-@section('heading', 'Storefront banners')
+@section('title', __('admin/banners/index.title'))
+@section('section', __('admin/banners/index.section'))
+@section('heading', __('admin/banners/index.heading'))
 
 @section('content')
     <div class="adm-page-head">
         <div>
-            <h2 style="font-size: 20px;">Banners &amp; campaigns</h2>
-            <p>Advertising banners for the homepage hero, promo cards, shop and offers pages.</p>
+            <h2 style="font-size: 20px;">{{ __('admin/banners/index.page_heading') }}</h2>
+            <p>{{ __('admin/banners/index.subtitle') }}</p>
         </div>
     </div>
 
@@ -15,8 +15,8 @@
         <section class="adm-card">
             <div class="adm-card-head">
                 <div>
-                    <h3>Campaign banners</h3>
-                    <p>Edit copy and images, toggle visibility or remove campaigns.</p>
+                    <h3>{{ __('admin/banners/index.campaigns_title') }}</h3>
+                    <p>{{ __('admin/banners/index.campaigns_sub') }}</p>
                 </div>
             </div>
 
@@ -30,40 +30,40 @@
                             <div class="adm-banner-meta">
                                 <span class="badge badge-solid">{{ $banner->placementLabel() }}</span>
                                 <span class="badge badge-{{ $banner->scheduleBadgeClass() }}">{{ $banner->scheduleLabel() }}</span>
-                                <span class="adm-banner-sort">Sort {{ $banner->sort_order }}</span>
+                                <span class="adm-banner-sort">{{ __('admin/banners/index.sort', ['order' => $banner->sort_order]) }}</span>
                             </div>
                             <h3>{{ $banner->title }}</h3>
                             <p>{{ $banner->subtitle ?: $banner->cta_label.' → '.$banner->cta_url }}</p>
                             @if($banner->starts_at || $banner->ends_at)
                                 <p class="adm-banner-schedule">
-                                    {{ $banner->starts_at?->format('M j, Y H:i') ?? 'Now' }} → {{ $banner->ends_at?->format('M j, Y H:i') ?? 'Open' }}
+                                    {{ $banner->starts_at?->translatedFormat('M j, Y H:i') ?? __('admin/banners/index.now') }} → {{ $banner->ends_at?->translatedFormat('M j, Y H:i') ?? __('admin/banners/index.open') }}
                                 </p>
                             @endif
                         </div>
                     </div>
                     <div class="adm-table-actions">
-                        <a href="{{ route('admin.banners.edit', $banner) }}" class="adm-btn adm-btn-light adm-btn-sm">Edit</a>
+                        <a href="{{ route('admin.banners.edit', $banner) }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('admin/banners/index.edit') }}</a>
                         <form method="POST" action="{{ route('admin.banners.toggle', $banner) }}">
                             @csrf
-                            <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">{{ $banner->is_active ? 'Hide' : 'Show' }}</button>
+                            <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">{{ $banner->is_active ? __('admin/banners/index.hide') : __('admin/banners/index.show') }}</button>
                         </form>
-                        <form method="POST" action="{{ route('admin.banners.destroy', $banner) }}" data-confirm="Delete banner {{ $banner->title }}?">
+                        <form method="POST" action="{{ route('admin.banners.destroy', $banner) }}" data-confirm="{{ __('admin/banners/index.delete_confirm', ['title' => $banner->title]) }}">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">Delete</button>
+                            <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">{{ __('admin/banners/index.delete') }}</button>
                         </form>
                     </div>
                 </article>
             @empty
-                <p class="adm-empty">No banners yet. Create one to fill the homepage hero or a storefront placement.</p>
+                <p class="adm-empty">{{ __('admin/banners/index.empty') }}</p>
             @endforelse
         </section>
 
         <section class="adm-card">
             <div class="adm-card-head">
                 <div>
-                    <h3>Publish banner</h3>
-                    <p>Add a hero, promo, shop or offers banner.</p>
+                    <h3>{{ __('admin/banners/index.publish_title') }}</h3>
+                    <p>{{ __('admin/banners/index.publish_sub') }}</p>
                 </div>
             </div>
 

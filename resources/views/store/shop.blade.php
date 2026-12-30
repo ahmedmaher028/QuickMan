@@ -4,28 +4,28 @@
     $activeCategory = $filters['category'] ? $categories->firstWhere('slug', $filters['category']) : null;
 @endphp
 
-@section('title', ($activeCategory?->name ?? 'Shop Groceries').' — QuickMan')
+@section('title', ($activeCategory?->name ?? __('store/shop.default_title')).' — QuickMan')
 
 @section('content')
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Home</a>
+    <nav class="breadcrumbs" aria-label="{{ __('store/shop.breadcrumb_aria') }}">
+        <a href="{{ route('home') }}">{{ __('store/shop.home') }}</a>
         <span class="sep">/</span>
         @if($activeCategory)
-            <a href="{{ route('shop.index') }}">Shop</a>
+            <a href="{{ route('shop.index') }}">{{ __('store/shop.shop') }}</a>
             <span class="sep">/</span>
             <strong>{{ $activeCategory->name }}</strong>
         @else
-            <strong>Shop</strong>
+            <strong>{{ __('store/shop.shop') }}</strong>
         @endif
     </nav>
 
     <div class="page-head">
         <div>
-            <h1>{{ $activeCategory?->name ?? 'All groceries' }}</h1>
+            <h1>{{ $activeCategory?->name ?? __('store/shop.all_groceries') }}</h1>
             <p>
-                {{ $products->total() }} {{ Str::plural('product', $products->total()) }}
+                {{ $products->total() }} {{ $products->total() === 1 ? __('store/shop.product_count_one') : __('store/shop.product_count_many') }}
                 @if($filters['search'])
-                    matching "{{ $filters['search'] }}"
+                    {{ __('store/shop.matching_search', ['term' => $filters['search']]) }}
                 @endif
             </p>
         </div>
@@ -36,13 +36,13 @@
                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                 @endif
             @endforeach
-            <select name="sort" class="form-control sort-select" onchange="this.form.submit()" aria-label="Sort products">
-                <option value="featured" @selected($filters['sort'] === 'featured')>Sort: Featured</option>
-                <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Price: Low to high</option>
-                <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Price: High to low</option>
-                <option value="rating" @selected($filters['sort'] === 'rating')>Highest rated</option>
-                <option value="newest" @selected($filters['sort'] === 'newest')>Newest</option>
-                <option value="bestsellers" @selected($filters['sort'] === 'bestsellers')>Best selling</option>
+            <select name="sort" class="form-control sort-select" onchange="this.form.submit()" aria-label="{{ __('store/shop.sort_aria') }}">
+                <option value="featured" @selected($filters['sort'] === 'featured')>{{ __('store/shop.sort_featured') }}</option>
+                <option value="price_asc" @selected($filters['sort'] === 'price_asc')>{{ __('store/shop.sort_price_asc') }}</option>
+                <option value="price_desc" @selected($filters['sort'] === 'price_desc')>{{ __('store/shop.sort_price_desc') }}</option>
+                <option value="rating" @selected($filters['sort'] === 'rating')>{{ __('store/shop.sort_rating') }}</option>
+                <option value="newest" @selected($filters['sort'] === 'newest')>{{ __('store/shop.sort_newest') }}</option>
+                <option value="bestsellers" @selected($filters['sort'] === 'bestsellers')>{{ __('store/shop.sort_bestsellers') }}</option>
             </select>
         </form>
     </div>
@@ -51,7 +51,7 @@
 
     <div class="shop-layout">
         <aside class="panel filter-card collapsed" data-filter-card>
-            <h3 class="filter-title"><x-icon name="filter" :size="17" /> Filters</h3>
+            <h3 class="filter-title"><x-icon name="filter" :size="17" /> {{ __('store/shop.filters') }}</h3>
 
             <form method="GET" action="{{ route('shop.index') }}">
                 @if($filters['sort'] !== 'featured')
@@ -59,14 +59,14 @@
                 @endif
 
                 <div class="form-group">
-                    <label class="form-label" for="filter-q">Keyword</label>
-                    <input id="filter-q" type="text" name="q" value="{{ $filters['search'] }}" class="form-control" placeholder="Search items...">
+                    <label class="form-label" for="filter-q">{{ __('store/shop.keyword') }}</label>
+                    <input id="filter-q" type="text" name="q" value="{{ $filters['search'] }}" class="form-control" placeholder="{{ __('store/shop.search_placeholder') }}">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="filter-category">Category</label>
+                    <label class="form-label" for="filter-category">{{ __('store/shop.category') }}</label>
                     <select id="filter-category" name="category" class="form-control">
-                        <option value="">All categories</option>
+                        <option value="">{{ __('store/shop.all_categories') }}</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->slug }}" @selected($filters['category'] === $category->slug)>
                                 {{ $category->name }} ({{ $category->products_count }})
@@ -76,9 +76,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="filter-brand">Brand</label>
+                    <label class="form-label" for="filter-brand">{{ __('store/shop.brand') }}</label>
                     <select id="filter-brand" name="brand" class="form-control">
-                        <option value="">All brands</option>
+                        <option value="">{{ __('store/shop.all_brands') }}</option>
                         @foreach($brands as $brand)
                             <option value="{{ $brand->slug }}" @selected($filters['brand'] === $brand->slug)>{{ $brand->name }}</option>
                         @endforeach
@@ -86,9 +86,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="filter-badge">Badge</label>
+                    <label class="form-label" for="filter-badge">{{ __('store/shop.badge') }}</label>
                     <select id="filter-badge" name="badge" class="form-control">
-                        <option value="">Any badge</option>
+                        <option value="">{{ __('store/shop.any_badge') }}</option>
                         @foreach($badges as $badge)
                             <option value="{{ $badge->value }}" @selected($filters['badge'] === $badge->value)>{{ $badge->label() }}</option>
                         @endforeach
@@ -97,41 +97,41 @@
 
                 <div class="filter-range">
                     <div>
-                        <label class="form-label" for="filter-min">Min EGP</label>
+                        <label class="form-label" for="filter-min">{{ __('store/shop.min_price', ['currency' => __('common.currency_symbol')]) }}</label>
                         <input id="filter-min" type="number" name="min_price" value="{{ $filters['min_price'] }}" class="form-control" min="0" step="5">
                     </div>
                     <div>
-                        <label class="form-label" for="filter-max">Max EGP</label>
+                        <label class="form-label" for="filter-max">{{ __('store/shop.max_price', ['currency' => __('common.currency_symbol')]) }}</label>
                         <input id="filter-max" type="number" name="max_price" value="{{ $filters['max_price'] }}" class="form-control" min="0" step="5">
                     </div>
                 </div>
 
                 <label class="checkbox-row">
-                    <input type="checkbox" name="in_stock" value="1" @checked($filters['in_stock'])> In stock only
+                    <input type="checkbox" name="in_stock" value="1" @checked($filters['in_stock'])> {{ __('store/shop.in_stock_only') }}
                 </label>
                 <label class="checkbox-row">
-                    <input type="checkbox" name="on_sale" value="1" @checked($filters['on_sale'])> On sale only
+                    <input type="checkbox" name="on_sale" value="1" @checked($filters['on_sale'])> {{ __('store/shop.on_sale_only') }}
                 </label>
 
-                <button type="submit" class="btn btn-primary btn-block">Apply filters</button>
-                <a href="{{ route('shop.index') }}" class="btn btn-ghost btn-block btn-sm" style="margin-top: 6px;">Reset filters</a>
+                <button type="submit" class="btn btn-primary btn-block">{{ __('store/shop.apply_filters') }}</button>
+                <a href="{{ route('shop.index') }}" class="btn btn-ghost btn-block btn-sm" style="margin-top: 6px;">{{ __('store/shop.reset_filters') }}</a>
             </form>
         </aside>
 
         <div>
             <div class="shop-toolbar" style="margin-bottom: 14px;">
-                <span class="result-count">Showing <strong>{{ $products->count() }}</strong> of <strong>{{ $products->total() }}</strong> products</span>
+                <span class="result-count">{{ __('store/shop.showing') }} <strong>{{ $products->count() }}</strong> {{ __('store/shop.of') }} <strong>{{ $products->total() }}</strong> {{ __('store/shop.products') }}</span>
                 <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" data-filter-toggle>
-                    <x-icon name="filter" :size="15" /> Filters
+                    <x-icon name="filter" :size="15" /> {{ __('store/shop.filters') }}
                 </button>
             </div>
 
             @if($products->isEmpty())
                 <div class="panel empty-state">
                     <div class="empty-icon"><x-icon name="search" :size="27" /></div>
-                    <h2>No products matched your filters</h2>
-                    <p>Try removing a filter or browse all items in the market.</p>
-                    <a href="{{ route('shop.index') }}" class="btn btn-primary">Browse all products</a>
+                    <h2>{{ __('store/shop.empty_title') }}</h2>
+                    <p>{{ __('store/shop.empty_text') }}</p>
+                    <a href="{{ route('shop.index') }}" class="btn btn-primary">{{ __('store/shop.browse_all') }}</a>
                 </div>
             @else
                 <div class="product-grid">

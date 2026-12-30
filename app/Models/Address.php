@@ -48,9 +48,9 @@ class Address extends Model
         return Attribute::get(function (): string {
             $parts = [
                 $this->street,
-                "Bldg {$this->building}",
-                $this->floor ? "Floor {$this->floor}" : null,
-                $this->apartment ? "Apt {$this->apartment}" : null,
+                __('models.address.building', ['value' => $this->building]),
+                $this->floor ? __('models.address.floor', ['value' => $this->floor]) : null,
+                $this->apartment ? __('models.address.apartment', ['value' => $this->apartment]) : null,
                 $this->deliveryZone?->name,
             ];
 

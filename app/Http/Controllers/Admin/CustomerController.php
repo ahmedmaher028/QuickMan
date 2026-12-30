@@ -44,7 +44,9 @@ class CustomerController extends Controller
         $this->ensureCustomerBelongsToCurrentStore($customer);
         $customer->update(['is_active' => ! $customer->is_active]);
 
-        return back()->with('success', "{$customer->name} is now ".($customer->is_active ? 'active' : 'suspended').'.');
+        return back()->with('success', $customer->is_active
+            ? __('flash.admin.customer_active', ['name' => $customer->name])
+            : __('flash.admin.customer_suspended', ['name' => $customer->name]));
     }
 
     public function toggleQuickPass(User $customer): RedirectResponse
@@ -56,7 +58,9 @@ class CustomerController extends Controller
             'quickpass_expires_at' => $enable ? now()->addYear() : null,
         ]);
 
-        return back()->with('success', 'QuickPass membership '.($enable ? 'activated' : 'revoked')." for {$customer->name}.");
+        return back()->with('success', $enable
+            ? __('flash.admin.quickpass_activated', ['name' => $customer->name])
+            : __('flash.admin.quickpass_revoked', ['name' => $customer->name]));
     }
 
     public function adjustWallet(Request $request, User $customer, WalletService $wallet): RedirectResponse
@@ -80,7 +84,7 @@ class CustomerController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'QuickWallet balance updated for '.$customer->name.'.');
+        return back()->with('success', __('flash.admin.wallet_updated', ['name' => $customer->name]));
     }
 
     private function ensureCustomerBelongsToCurrentStore(User $customer): void

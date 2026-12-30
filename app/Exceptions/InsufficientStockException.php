@@ -12,7 +12,7 @@ class InsufficientStockException extends RuntimeException
         public readonly int $available,
     ) {
         parent::__construct(
-            "Only {$available} unit(s) of \"{$productName}\" are currently in stock (requested {$requested})."
+            __('exceptions.insufficient_stock', ['available' => $available, 'product' => $productName, 'requested' => $requested])
         );
     }
 }

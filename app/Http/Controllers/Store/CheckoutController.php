@@ -26,11 +26,11 @@ class CheckoutController extends Controller
     {
         $cart = $cartService->current();
         if ($cart->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Add items to your cart before checking out.');
+            return redirect()->route('cart.index')->with('error', __('flash.checkout.empty_cart'));
         }
 
         if (setting('maintenance_mode', false)) {
-            return redirect()->route('cart.index')->with('error', 'QuickMan checkout is briefly paused for maintenance.');
+            return redirect()->route('cart.index')->with('error', __('flash.checkout.maintenance'));
         }
 
         $user = auth()->user();
@@ -64,6 +64,6 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('orders.show', $order)
-            ->with('success', "Order {$order->order_number} confirmed! Your QuickMan rider is preparing your order.");
+            ->with('success', __('flash.checkout.order_confirmed', ['number' => $order->order_number]));
     }
 }

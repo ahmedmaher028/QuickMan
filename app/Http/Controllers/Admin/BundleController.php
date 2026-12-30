@@ -25,7 +25,7 @@ class BundleController extends Controller
         $this->syncProducts($bundle, $request);
 
         return redirect()->route('admin.bundles.index')
-            ->with('success', "Grouped offer \"{$bundle->name}\" created.");
+            ->with('success', __('flash.admin.bundle_created', ['name' => $bundle->name]));
     }
 
     public function edit(Bundle $bundle): View
@@ -42,14 +42,16 @@ class BundleController extends Controller
         $this->syncProducts($bundle, $request);
 
         return redirect()->route('admin.bundles.index')
-            ->with('success', "Grouped offer \"{$bundle->name}\" updated.");
+            ->with('success', __('flash.admin.bundle_updated', ['name' => $bundle->name]));
     }
 
     public function toggle(Bundle $bundle): RedirectResponse
     {
         $bundle->update(['is_active' => ! $bundle->is_active]);
 
-        return back()->with('success', "\"{$bundle->name}\" is now ".($bundle->is_active ? 'active' : 'hidden').'.');
+        return back()->with('success', $bundle->is_active
+            ? __('flash.admin.bundle_active', ['name' => $bundle->name])
+            : __('flash.admin.bundle_hidden', ['name' => $bundle->name]));
     }
 
     public function destroy(Bundle $bundle): RedirectResponse
@@ -57,7 +59,7 @@ class BundleController extends Controller
         $name = $bundle->name;
         $bundle->delete();
 
-        return back()->with('success', "Grouped offer \"{$name}\" deleted.");
+        return back()->with('success', __('flash.admin.bundle_deleted', ['name' => $name]));
     }
 
     /**

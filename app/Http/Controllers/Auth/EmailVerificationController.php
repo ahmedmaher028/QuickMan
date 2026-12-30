@@ -33,7 +33,7 @@ class EmailVerificationController extends Controller
         }
 
         return redirect()->route($this->homeRouteFor($user))
-            ->with('success', 'Your email address is verified. Welcome to QuickMan!');
+            ->with('success', __('flash.auth.email_verified'));
     }
 
     public function send(Request $request): RedirectResponse
@@ -44,7 +44,7 @@ class EmailVerificationController extends Controller
 
         $request->user()->sendEmailVerificationNotification();
 
-        return back()->with('success', 'A fresh verification link has been sent to your email address.');
+        return back()->with('success', __('flash.auth.verification_sent'));
     }
 
     private function homeRouteFor(User $user): string

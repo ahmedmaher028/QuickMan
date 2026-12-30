@@ -61,7 +61,7 @@ class OrderController extends Controller
 
         try {
             if ($next === OrderStatus::Cancelled) {
-                $orders->cancel($order, $request->user(), $validated['note'] ?? 'Cancelled by admin');
+                $orders->cancel($order, $request->user(), $validated['note'] ?? __('flash.order.cancelled_by_admin'));
             } else {
                 $orders->transition($order, $next, $request->user(), $validated['note'] ?? null);
             }
@@ -69,7 +69,7 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Order {$order->order_number} updated to {$next->label()}.");
+        return back()->with('success', __('flash.order.status_updated', ['number' => $order->order_number, 'status' => $next->label()]));
     }
 
     public function assignRider(Request $request, Order $order): RedirectResponse
@@ -86,7 +86,7 @@ class OrderController extends Controller
                     ->whereNull('deleted_at'),
             ],
         ], [
-            'rider_id.exists' => 'Select an active rider account for this store.',
+            'rider_id.exists' => __('flash.validation.active_rider'),
         ]);
 
         $rider = User::query()
@@ -95,9 +95,9 @@ class OrderController extends Controller
             ->where('is_active', true)
             ->findOrFail((int) $validated['rider_id']);
         $order->update(['rider_id' => $rider->id]);
-        $order->recordActivity('rider_assigned', "Assigned rider {$rider->name} to {$order->order_number}");
+        $order->recordActivity('rider_assigned', __('flash.order.rider_assigned_activity', ['rider' => $rider->name, 'order' => $order->order_number]));
 
-        return back()->with('success', "Assigned {$rider->name} to order {$order->order_number}.");
+        return back()->with('success', __('flash.order.rider_assigned', ['rider' => $rider->name, 'number' => $order->order_number]));
     }
 
     public function export(OrdersCsvExport $export): StreamedResponse

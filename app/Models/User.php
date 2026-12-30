@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Traits\Filterable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,7 +42,7 @@ use Illuminate\Notifications\Notifiable;
     'last_login_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use Filterable, HasFactory, Notifiable, SoftDeletes;
@@ -60,6 +61,11 @@ class User extends Authenticatable implements MustVerifyEmail
             'is_quickpass_member' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
     }
 
     public function ownedStores(): HasMany

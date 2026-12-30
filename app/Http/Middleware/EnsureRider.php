@@ -16,7 +16,7 @@ class EnsureRider
         $user = $request->user();
 
         if (! $user || ! $user->isApprovedRider()) {
-            abort(403, 'Approved QuickMan rider access is required.');
+            abort(403, __('flash.rider.access_required'));
         }
 
         if ($user->store_id) {

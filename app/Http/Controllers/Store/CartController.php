@@ -58,7 +58,7 @@ class CartController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Added {$product->name} to your QuickMan cart.");
+        return back()->with('success', __('flash.cart.product_added', ['name' => $product->name]));
     }
 
     public function addBundle(Bundle $bundle, CartService $cartService): RedirectResponse
@@ -68,13 +68,17 @@ class CartController extends Controller
         $result = $cartService->addBundle($bundle);
 
         if ($result['units'] === 0) {
-            return back()->with('error', "\"{$bundle->name}\" is currently out of stock.");
+            return back()->with('error', __('flash.cart.bundle_out_of_stock', ['name' => $bundle->name]));
         }
 
-        $message = "Added {$result['units']} unit(s) from \"{$bundle->name}\" to your cart.";
+        $message = __('flash.cart.bundle_added', ['units' => $result['units'], 'name' => $bundle->name]);
 
         if ($result['skipped'] !== []) {
-            $message .= ' Skipped unavailable: '.implode(', ', $result['skipped']).'.';
+            $message = __('flash.cart.bundle_added_skipped', [
+                'units' => $result['units'],
+                'name' => $bundle->name,
+                'skipped' => implode(', ', $result['skipped']),
+            ]);
         }
 
         return redirect()->route('cart.index')->with('success', $message);
@@ -94,7 +98,7 @@ class CartController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Cart updated.');
+        return back()->with('success', __('flash.cart.updated'));
     }
 
     public function remove(CartItem $item, CartService $cartService): RedirectResponse
@@ -103,7 +107,7 @@ class CartController extends Controller
 
         $cartService->removeItem($item);
 
-        return back()->with('success', 'Item removed from your cart.');
+        return back()->with('success', __('flash.cart.item_removed'));
     }
 
     public function applyCoupon(Request $request, CartService $cartService, CouponService $coupons): RedirectResponse
@@ -118,14 +122,14 @@ class CartController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Coupon {$coupon->code} applied!");
+        return back()->with('success', __('flash.cart.coupon_applied', ['code' => $coupon->code]));
     }
 
     public function removeCoupon(CartService $cartService): RedirectResponse
     {
         $cartService->applyCouponCode(null);
 
-        return back()->with('success', 'Coupon removed.');
+        return back()->with('success', __('flash.cart.coupon_removed'));
     }
 
     public function setZone(Request $request, CartService $cartService): RedirectResponse
@@ -136,7 +140,7 @@ class CartController extends Controller
         $zone = DeliveryZone::query()->findOrFail($request->integer('delivery_zone_id'));
         $cartService->setDeliveryZone($zone);
 
-        return back()->with('success', "Delivering from {$zone->hub_name} ({$zone->eta_label}).");
+        return back()->with('success', __('flash.cart.zone_set', ['hub' => $zone->hub_name, 'eta' => $zone->eta_label]));
     }
 
     private function ensureItemBelongsToCurrentCart(CartItem $item, CartService $cartService): void

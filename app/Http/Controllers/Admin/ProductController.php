@@ -55,7 +55,7 @@ class ProductController extends Controller
         $product = Product::query()->create($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', "Product \"{$product->name}\" created successfully.");
+            ->with('success', __('flash.admin.product_created', ['name' => $product->name]));
     }
 
     public function edit(Product $product): View
@@ -82,14 +82,14 @@ class ProductController extends Controller
         $product->update($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', "Product \"{$product->name}\" updated.");
+            ->with('success', __('flash.admin.product_updated', ['name' => $product->name]));
     }
 
     public function destroy(Product $product): RedirectResponse
     {
         $product->delete();
 
-        return back()->with('success', "Product \"{$product->name}\" moved to trash.");
+        return back()->with('success', __('flash.admin.product_trashed', ['name' => $product->name]));
     }
 
     public function adjustStock(Request $request, Product $product, InventoryService $inventory): RedirectResponse
@@ -101,14 +101,16 @@ class ProductController extends Controller
 
         $inventory->setExact($product, (int) $validated['stock_quantity'], $validated['note'] ?? null);
 
-        return back()->with('success', "Stock for {$product->name} updated to {$validated['stock_quantity']}.");
+        return back()->with('success', __('flash.admin.stock_updated', ['name' => $product->name, 'quantity' => $validated['stock_quantity']]));
     }
 
     public function toggleActive(Product $product): RedirectResponse
     {
         $product->update(['is_active' => ! $product->is_active]);
 
-        return back()->with('success', "{$product->name} is now ".($product->is_active ? 'active' : 'hidden').'.');
+        return back()->with('success', $product->is_active
+            ? __('flash.admin.product_active', ['name' => $product->name])
+            : __('flash.admin.product_hidden', ['name' => $product->name]));
     }
 
     public function export(ProductsCsvExport $export): StreamedResponse

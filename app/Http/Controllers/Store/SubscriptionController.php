@@ -49,7 +49,10 @@ class SubscriptionController extends Controller
         );
 
         return redirect()->to(route('account.index').'#subscription')
-            ->with('success', "{$plan->name} is active until {$subscription->ends_at->format('M j, Y')}.");
+            ->with('success', __('flash.subscription.activated', [
+                'plan' => $plan->name,
+                'date' => $subscription->ends_at->translatedFormat('M j, Y'),
+            ]));
     }
 
     public function cancel(Request $request, Subscription $subscription, SubscriptionService $subscriptions): RedirectResponse
@@ -57,14 +60,14 @@ class SubscriptionController extends Controller
         abort_unless($subscription->user_id === $request->user()->id, 403);
 
         if (! in_array($subscription->status, ['active', 'cancelled'], true)) {
-            return back()->with('error', 'This subscription is no longer active.');
+            return back()->with('error', __('flash.subscription.inactive'));
         }
 
         $subscriptions->cancel($subscription);
 
-        $until = $subscription->ends_at?->format('M j, Y');
+        $until = $subscription->ends_at?->translatedFormat('M j, Y');
 
         return redirect()->to(route('account.index').'#subscription')
-            ->with('success', "Subscription cancelled. Your benefits stay active until {$until}.");
+            ->with('success', __('flash.subscription.cancelled', ['date' => $until]));
     }
 }

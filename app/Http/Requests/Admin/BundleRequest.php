@@ -44,9 +44,9 @@ class BundleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'product_ids.required' => 'Choose at least two products for this grouped offer.',
-            'product_ids.min' => 'Choose at least two products for this grouped offer.',
-            'ends_at.after_or_equal' => 'The offer end date must be after or equal to the start date.',
+            'product_ids.required' => __('flash.validation.bundle_products'),
+            'product_ids.min' => __('flash.validation.bundle_products'),
+            'ends_at.after_or_equal' => __('flash.validation.bundle_end_after_start'),
         ];
     }
 }

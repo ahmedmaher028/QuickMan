@@ -7,10 +7,10 @@
         $isWishlisted = auth()->check() && auth()->user()->wishlistProducts()->whereKey($product->id)->exists();
     @endphp
 
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Home</a>
+    <nav class="breadcrumbs" aria-label="{{ __('store/product.breadcrumb_aria') }}">
+        <a href="{{ route('home') }}">{{ __('store/product.home') }}</a>
         <span class="sep">/</span>
-        <a href="{{ route('shop.index') }}">Shop</a>
+        <a href="{{ route('shop.index') }}">{{ __('store/product.shop') }}</a>
         @if($product->category)
             <span class="sep">/</span>
             <a href="{{ route('categories.show', $product->category) }}">{{ $product->category->name }}</a>
@@ -38,7 +38,7 @@
 
         <div class="panel product-info">
             <div class="product-brand">
-                <span>{{ $product->brand?->name ?? 'QuickMan Select' }}</span>
+                <span>{{ $product->brand?->name ?? __('store/product.brand_fallback') }}</span>
                 @if($product->origin)
                     <span>· {{ $product->origin }}</span>
                 @endif
@@ -48,13 +48,13 @@
 
             <div class="rating-inline">
                 <span class="stars">{{ str_repeat('★', (int) round((float) $product->rating_avg)) }}{{ str_repeat('☆', max(0, 5 - (int) round((float) $product->rating_avg))) }}</span>
-                <span>{{ number_format((float) $product->rating_avg, 1) }} · {{ $product->reviews_count }} {{ Str::plural('review', $product->reviews_count) }}</span>
+                <span>{{ number_format((float) $product->rating_avg, 1) }} · {{ $product->reviews_count }} {{ $product->reviews_count === 1 ? __('store/product.review_count_one') : __('store/product.review_count_many') }}</span>
                 @if($product->isInStock())
-                    <span class="badge {{ $product->isLowStock() ? 'badge-amber' : 'badge-teal' }}" style="margin-left: auto;">
-                        {{ $product->isLowStock() ? "Only {$product->stock_quantity} left" : 'In stock' }}
+                    <span class="badge {{ $product->isLowStock() ? 'badge-amber' : 'badge-teal' }}" style="margin-inline-start: auto;">
+                        {{ $product->isLowStock() ? __('store/product.low_stock', ['count' => $product->stock_quantity]) : __('store/product.in_stock') }}
                     </span>
                 @else
-                    <span class="badge badge-rose" style="margin-left: auto;">Out of stock</span>
+                    <span class="badge badge-rose" style="margin-inline-start: auto;">{{ __('store/product.out_of_stock') }}</span>
                 @endif
             </div>
 
@@ -62,9 +62,9 @@
                 <span class="price-lg">{{ format_egp($product->price) }}</span>
                 @if($product->isOnSale())
                     <span class="price-compare">{{ format_egp($product->compare_at_price) }}</span>
-                    <span class="badge badge-orange">Save {{ $product->discount_percentage }}%</span>
+                    <span class="badge badge-orange">{{ __('store/product.save_percent', ['percent' => $product->discount_percentage]) }}</span>
                 @endif
-                <span class="product-unit" style="margin-left: auto;">{{ $product->unit_label }}</span>
+                <span class="product-unit" style="margin-inline-start: auto;">{{ $product->unit_label }}</span>
             </div>
 
             @if($product->short_description)
@@ -75,23 +75,23 @@
                 <form method="POST" action="{{ route('cart.add', $product) }}" class="qty-form">
                     @csrf
                     <div class="qty-control" data-qty>
-                        <button type="button" class="qty-btn" data-qty-step="-1" aria-label="Decrease quantity"><x-icon name="minus" :size="16" /></button>
-                        <input type="number" name="quantity" value="{{ old('quantity', 1) }}" min="1" max="{{ min($product->stock_quantity, 25) }}" class="qty-input" aria-label="Quantity">
-                        <button type="button" class="qty-btn" data-qty-step="1" aria-label="Increase quantity"><x-icon name="plus" :size="16" /></button>
+                        <button type="button" class="qty-btn" data-qty-step="-1" aria-label="{{ __('store/product.decrease_quantity') }}"><x-icon name="minus" :size="16" /></button>
+                        <input type="number" name="quantity" value="{{ old('quantity', 1) }}" min="1" max="{{ min($product->stock_quantity, 25) }}" class="qty-input" aria-label="{{ __('store/product.quantity') }}">
+                        <button type="button" class="qty-btn" data-qty-step="1" aria-label="{{ __('store/product.increase_quantity') }}"><x-icon name="plus" :size="16" /></button>
                     </div>
                     <button type="submit" class="btn btn-primary btn-lg">
-                        <x-icon name="bag" :size="18" /> Add to cart
+                        <x-icon name="bag" :size="18" /> {{ __('store/product.add_to_cart') }}
                     </button>
                 </form>
             @else
-                <div class="alert alert-warning" style="margin-bottom: 14px;">This item is currently out of stock. Check back soon or browse a similar pick.</div>
+                <div class="alert alert-warning" style="margin-bottom: 14px;">{{ __('store/product.out_of_stock_notice') }}</div>
             @endif
 
             @auth
                 <form method="POST" action="{{ route('account.wishlist.toggle', $product) }}">
                     @csrf
                     <button type="submit" class="btn btn-outline btn-sm">
-                        <x-icon name="heart" :size="15" /> {{ $isWishlisted ? 'Remove from saved items' : 'Save for later' }}
+                        <x-icon name="heart" :size="15" /> {{ $isWishlisted ? __('store/product.remove_from_saved') : __('store/product.save_for_later') }}
                     </button>
                 </form>
             @endauth
@@ -101,19 +101,19 @@
             @endif
 
             <div class="product-meta-list">
-                <div class="meta-item">SKU<strong>{{ $product->sku }}</strong></div>
-                <div class="meta-item">Category<strong>{{ $product->category?->name ?? 'Uncategorized' }}</strong></div>
+                <div class="meta-item">{{ __('store/product.sku_label') }}<strong>{{ $product->sku }}</strong></div>
+                <div class="meta-item">{{ __('store/product.category_label') }}<strong>{{ $product->category?->name ?? __('store/product.uncategorized') }}</strong></div>
                 @if($product->weight_grams)
-                    <div class="meta-item">Weight<strong>{{ $product->weight_grams }} g</strong></div>
+                    <div class="meta-item">{{ __('store/product.weight_label') }}<strong>{{ __('store/product.weight_value', ['count' => $product->weight_grams]) }}</strong></div>
                 @endif
                 @if($product->origin)
-                    <div class="meta-item">Origin<strong>{{ $product->origin }}</strong></div>
+                    <div class="meta-item">{{ __('store/product.origin_label') }}<strong>{{ $product->origin }}</strong></div>
                 @endif
             </div>
 
             @if($product->nutrition_info)
                 <div class="product-extra">
-                    <h4>Nutrition & storage</h4>
+                    <h4>{{ __('store/product.nutrition_storage') }}</h4>
                     <div class="nutrition-grid">
                         @foreach($product->nutrition_info as $key => $value)
                             <div class="nutrition-item">
@@ -127,7 +127,7 @@
 
             @if($product->storage_instructions)
                 <div class="product-extra">
-                    <h4>Storage advice</h4>
+                    <h4>{{ __('store/product.storage_advice') }}</h4>
                     <p class="product-description" style="margin-bottom: 0;">{{ $product->storage_instructions }}</p>
                 </div>
             @endif
@@ -138,8 +138,8 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Add to your cart</span>
-                    <h2>Pairs well with this</h2>
+                    <span class="eyebrow">{{ __('store/product.add_to_cart_eyebrow') }}</span>
+                    <h2>{{ __('store/product.pairs_well') }}</h2>
                 </div>
             </div>
             <div class="product-grid">
@@ -153,8 +153,8 @@
     <section class="section">
         <div class="section-head">
             <div>
-                <span class="eyebrow">Reviews</span>
-                <h2>Customer reviews ({{ $product->approvedReviews->count() }})</h2>
+                <span class="eyebrow">{{ __('store/product.reviews_eyebrow') }}</span>
+                <h2>{{ __('store/product.customer_reviews_count', ['count' => $product->approvedReviews->count()]) }}</h2>
             </div>
         </div>
 
@@ -163,7 +163,7 @@
                 @forelse($product->approvedReviews as $review)
                     <article class="review-item">
                         <div class="review-head">
-                            <strong>{{ $review->user?->name ?? 'QuickMan shopper' }}</strong>
+                            <strong>{{ $review->user?->name ?? __('store/product.shopper_fallback') }}</strong>
                             <span class="stars">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
                         </div>
                         @if($review->title)
@@ -173,46 +173,46 @@
                         <div class="review-meta">
                             {{ $review->created_at?->diffForHumans() }}
                             @if($review->is_verified_purchase)
-                                · <span class="verified">Verified purchase</span>
+                                · <span class="verified">{{ __('store/product.verified_purchase') }}</span>
                             @endif
                         </div>
                     </article>
                 @empty
-                    <p style="color: var(--qm-muted); padding: 12px 0;">No reviews yet. Be the first to share your experience.</p>
+                    <p style="color: var(--qm-muted); padding: 12px 0;">{{ __('store/product.no_reviews') }}</p>
                 @endforelse
             </div>
 
             <div class="panel card">
-                <h2 class="card-title">Write a review</h2>
+                <h2 class="card-title">{{ __('store/product.write_review') }}</h2>
                 @auth
                     <form method="POST" action="{{ route('products.reviews.store', $product) }}">
                         @csrf
                         <div class="form-group">
-                            <label class="form-label" for="review-rating">Rating</label>
+                            <label class="form-label" for="review-rating">{{ __('store/product.rating_label') }}</label>
                             <select id="review-rating" name="rating" class="form-control" required>
-                                <option value="5" @selected(old('rating') == 5)>5 — Excellent</option>
-                                <option value="4" @selected(old('rating') == 4)>4 — Good</option>
-                                <option value="3" @selected(old('rating') == 3)>3 — Average</option>
-                                <option value="2" @selected(old('rating') == 2)>2 — Disappointing</option>
-                                <option value="1" @selected(old('rating') == 1)>1 — Poor</option>
+                                <option value="5" @selected(old('rating') == 5)>{{ __('store/product.rating_5') }}</option>
+                                <option value="4" @selected(old('rating') == 4)>{{ __('store/product.rating_4') }}</option>
+                                <option value="3" @selected(old('rating') == 3)>{{ __('store/product.rating_3') }}</option>
+                                <option value="2" @selected(old('rating') == 2)>{{ __('store/product.rating_2') }}</option>
+                                <option value="1" @selected(old('rating') == 1)>{{ __('store/product.rating_1') }}</option>
                             </select>
                             @error('rating')<span class="form-error">{{ $message }}</span>@enderror
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="review-title">Headline</label>
-                            <input id="review-title" type="text" name="title" value="{{ old('title') }}" class="form-control" placeholder="Fresh and well packed">
+                            <label class="form-label" for="review-title">{{ __('store/product.headline_label') }}</label>
+                            <input id="review-title" type="text" name="title" value="{{ old('title') }}" class="form-control" placeholder="{{ __('store/product.headline_placeholder') }}">
                             @error('title')<span class="form-error">{{ $message }}</span>@enderror
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="review-body">Your review</label>
-                            <textarea id="review-body" name="body" rows="3" class="form-control" required placeholder="Share freshness, packaging, and taste notes...">{{ old('body') }}</textarea>
+                            <label class="form-label" for="review-body">{{ __('store/product.review_body_label') }}</label>
+                            <textarea id="review-body" name="body" rows="3" class="form-control" required placeholder="{{ __('store/product.review_body_placeholder') }}">{{ old('body') }}</textarea>
                             @error('body')<span class="form-error">{{ $message }}</span>@enderror
                         </div>
-                        <button type="submit" class="btn btn-primary">Post review</button>
+                        <button type="submit" class="btn btn-primary">{{ __('store/product.post_review') }}</button>
                     </form>
                 @else
                     <p style="color: var(--qm-muted); font-size: 14px;">
-                        <a href="{{ route('login') }}" style="color: var(--qm-green-dark); font-weight: 700;">Sign in</a> to leave a review.
+                        <a href="{{ route('login') }}" style="color: var(--qm-green-dark); font-weight: 700;">{{ __('store/product.sign_in') }}</a> {{ __('store/product.leave_review_suffix') }}
                     </p>
                 @endauth
             </div>
@@ -223,8 +223,8 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">More to explore</span>
-                    <h2>More from {{ $product->category?->name ?? 'the market' }}</h2>
+                    <span class="eyebrow">{{ __('store/product.more_to_explore') }}</span>
+                    <h2>{{ __('store/product.more_from', ['category' => $product->category?->name ?? __('store/product.market_fallback')]) }}</h2>
                 </div>
             </div>
             <div class="product-grid">

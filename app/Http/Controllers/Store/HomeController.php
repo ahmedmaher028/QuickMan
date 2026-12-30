@@ -90,6 +90,6 @@ class HomeController extends Controller
             ]
         );
 
-        return back()->with('success', 'You are subscribed to QuickMan morning drops & flash coupons!');
+        return back()->with('success', __('flash.home.subscribed'));
     }
 }

@@ -1,23 +1,29 @@
 @extends('layouts.store')
-@section('title', 'Your Cart — QuickMan')
+@section('title', __('store/cart.title'))
 
 @section('content')
     <div class="page-head">
         <div>
-            <h1>Your cart</h1>
-            <p>{{ $cart->itemCount() }} {{ Str::plural('item', $cart->itemCount()) }} ready to check out</p>
+            <h1>{{ __('store/cart.heading') }}</h1>
+            <p>
+                @if($cart->itemCount() === 1)
+                    {{ __('store/cart.items_ready_one', ['count' => 1]) }}
+                @else
+                    {{ __('store/cart.items_ready_many', ['count' => $cart->itemCount()]) }}
+                @endif
+            </p>
         </div>
         <a href="{{ route('shop.index') }}" class="btn btn-outline btn-sm">
-            <x-icon name="arrow-right" :size="15" style="transform: rotate(180deg);" /> Continue shopping
+            <x-icon name="arrow-right" :size="15" class="icon-back" /> {{ __('store/cart.continue_shopping') }}
         </a>
     </div>
 
     @if($cart->isEmpty())
         <div class="panel empty-state">
             <div class="empty-icon"><x-icon name="bag" :size="28" /></div>
-            <h2>Your cart is empty</h2>
-            <p>Add fresh bakery, produce and pantry staples from your nearest hub to get started.</p>
-            <a href="{{ route('shop.index') }}" class="btn btn-primary btn-lg">Browse groceries</a>
+            <h2>{{ __('store/cart.empty_title') }}</h2>
+            <p>{{ __('store/cart.empty_body') }}</p>
+            <a href="{{ route('shop.index') }}" class="btn btn-primary btn-lg">{{ __('store/cart.browse_groceries') }}</a>
         </div>
     @else
         <div class="two-col">
@@ -38,23 +44,23 @@
                             </a>
 
                             <div class="cart-info">
-                                <h3><a href="{{ $product ? route('products.show', $product) : '#' }}">{{ $product?->name ?? 'Unavailable product' }}</a></h3>
-                                <p>{{ $product?->unit_label }} · {{ format_egp($item->effectivePrice()) }} each</p>
+                                <h3><a href="{{ $product ? route('products.show', $product) : '#' }}">{{ $product?->name ?? __('store/cart.unavailable_product') }}</a></h3>
+                                <p>{{ $product?->unit_label }} · {{ __('store/cart.price_each', ['price' => format_egp($item->effectivePrice())]) }}</p>
 
                                 <div class="cart-item-controls">
                                     <form method="POST" action="{{ route('cart.update', $item) }}" class="cart-qty-form">
                                         @csrf
                                         @method('PATCH')
-                                        <label class="visually-hidden" for="qty-{{ $item->id }}">Quantity for {{ $product?->name }}</label>
+                                        <label class="visually-hidden" for="qty-{{ $item->id }}">{{ __('store/cart.quantity_for', ['name' => $product?->name]) }}</label>
                                         <input id="qty-{{ $item->id }}" type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ min($product?->stock_quantity ?? 25, 25) }}" class="form-control">
-                                        <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                                        <button type="submit" class="btn btn-outline btn-sm">{{ __('store/cart.update') }}</button>
                                     </form>
 
                                     <form method="POST" action="{{ route('cart.remove', $item) }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--qm-rose);">
-                                            <x-icon name="trash" :size="14" /> Remove
+                                            <x-icon name="trash" :size="14" /> {{ __('store/cart.remove') }}
                                         </button>
                                     </form>
                                 </div>
@@ -63,7 +69,7 @@
                             <div class="cart-item-end">
                                 <span class="cart-line-total">{{ format_egp($item->lineTotal()) }}</span>
                                 @if($product && $product->isLowStock())
-                                    <span class="badge badge-amber">Only {{ $product->stock_quantity }} left</span>
+                                    <span class="badge badge-amber">{{ __('store/cart.only_left', ['count' => $product->stock_quantity]) }}</span>
                                 @endif
                             </div>
                         </article>
@@ -72,13 +78,13 @@
             </section>
 
             <aside class="panel summary-card">
-                <h2 class="summary-title">Order summary</h2>
+                <h2 class="summary-title">{{ __('store/cart.order_summary') }}</h2>
 
                 @include('store.partials.location-picker', ['compact' => true, 'showHeading' => false, 'prefix' => 'cart'])
                 @if(isset($activeZones) && $activeZones->isNotEmpty())
                     <form method="POST" action="{{ route('cart.zone.set') }}" class="zone-form">
                         @csrf
-                        <label class="form-label" for="cart-zone">Delivery area</label>
+                        <label class="form-label" for="cart-zone">{{ __('store/cart.delivery_area') }}</label>
                         <select id="cart-zone" name="delivery_zone_id" class="form-control" onchange="this.form.submit()">
                             @foreach($activeZones as $zone)
                                 <option value="{{ $zone->id }}" @selected($cart->delivery_zone_id === $zone->id)>
@@ -86,70 +92,70 @@
                                 </option>
                             @endforeach
                         </select>
-                        <span class="form-hint">Delivery fee depends on the hub covering your address.</span>
+                        <span class="form-hint">{{ __('store/cart.delivery_fee_hint') }}</span>
                     </form>
                 @endif
 
                 @if($coupon)
                     <div class="coupon-pill">
-                        <span><strong>{{ $coupon->code }}</strong> applied</span>
+                        <span><strong>{{ $coupon->code }}</strong> {{ __('store/cart.applied') }}</span>
                         <form method="POST" action="{{ route('cart.coupon.remove') }}">
                             @csrf
                             @method('DELETE')
-                            <button type="submit">Remove</button>
+                            <button type="submit">{{ __('store/cart.remove') }}</button>
                         </form>
                     </div>
                 @else
                     <form method="POST" action="{{ route('cart.coupon.apply') }}" class="coupon-form">
                         @csrf
-                        <label class="visually-hidden" for="coupon-code">Coupon code</label>
-                        <input id="coupon-code" type="text" name="coupon_code" value="{{ old('coupon_code') }}" class="form-control" placeholder="Promo code">
-                        <button type="submit" class="btn btn-outline btn-sm">Apply</button>
+                        <label class="visually-hidden" for="coupon-code">{{ __('store/cart.coupon_code') }}</label>
+                        <input id="coupon-code" type="text" name="coupon_code" value="{{ old('coupon_code') }}" class="form-control" placeholder="{{ __('store/cart.promo_code') }}">
+                        <button type="submit" class="btn btn-outline btn-sm">{{ __('store/cart.apply') }}</button>
                     </form>
                 @endif
 
                 <div class="summary-rows">
                     <div class="summary-row">
-                        <span>Subtotal</span>
+                        <span>{{ __('store/cart.subtotal') }}</span>
                         <strong>{{ format_egp($summary['subtotal']) }}</strong>
                     </div>
                     @if($summary['discount_amount'] > 0)
                         <div class="summary-row discount">
-                            <span>Discount</span>
+                            <span>{{ __('store/cart.discount') }}</span>
                             <strong>-{{ format_egp($summary['discount_amount']) }}</strong>
                         </div>
                     @endif
                     @if(($summary['subscription_discount_amount'] ?? 0) > 0)
                         <div class="summary-row discount">
-                            <span>Membership discount @if($summary['subscription_plan_name'] ?? false) ({{ $summary['subscription_plan_name'] }}) @endif</span>
+                            <span>{{ __('store/cart.membership_discount') }}@if($summary['subscription_plan_name'] ?? false) ({{ $summary['subscription_plan_name'] }})@endif</span>
                             <strong>-{{ format_egp($summary['subscription_discount_amount']) }}</strong>
                         </div>
                     @endif
                     <div class="summary-row">
-                        <span>Delivery</span>
-                        <strong>{{ $summary['free_delivery_applied'] ? 'Free' : format_egp($summary['delivery_fee']) }}</strong>
+                        <span>{{ __('store/cart.delivery') }}</span>
+                        <strong>{{ $summary['free_delivery_applied'] ? __('store/cart.free') : format_egp($summary['delivery_fee']) }}</strong>
                     </div>
                     @if($summary['tax_amount'] > 0)
                         <div class="summary-row">
-                            <span>VAT</span>
+                            <span>{{ __('store/cart.vat') }}</span>
                             <strong>{{ format_egp($summary['tax_amount']) }}</strong>
                         </div>
                     @endif
                     <div class="summary-total">
-                        <span>Total</span>
+                        <span>{{ __('store/cart.total') }}</span>
                         <strong>{{ format_egp($summary['total']) }}</strong>
                     </div>
                 </div>
 
                 <div class="cashback-note">
                     <x-icon name="sparkles" :size="15" />
-                    Estimated QuickWallet cashback: {{ format_egp($summary['estimated_cashback']) }}
+                    {{ __('store/cart.estimated_cashback', ['amount' => format_egp($summary['estimated_cashback'])]) }}
                 </div>
 
                 <a href="{{ route('checkout.index') }}" class="btn btn-primary btn-lg btn-block">
-                    Proceed to checkout <x-icon name="arrow-right" :size="17" />
+                    {{ __('store/cart.proceed_to_checkout') }} <x-icon name="arrow-right" :size="17" />
                 </a>
-                <p class="secure-note"><x-icon name="shield" :size="14" /> Delivery and payment options are confirmed at checkout.</p>
+                <p class="secure-note"><x-icon name="shield" :size="14" /> {{ __('store/cart.secure_note') }}</p>
             </aside>
         </div>
     @endif
@@ -158,8 +164,8 @@
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="eyebrow">Add before you go</span>
-                    <h2>Often bought together</h2>
+                    <span class="eyebrow">{{ __('store/cart.add_before_you_go') }}</span>
+                    <h2>{{ __('store/cart.often_bought_together') }}</h2>
                 </div>
             </div>
             <div class="product-grid">

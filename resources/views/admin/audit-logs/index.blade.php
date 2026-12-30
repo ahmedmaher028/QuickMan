@@ -1,13 +1,13 @@
 @extends('layouts.admin')
-@section('title', 'Audit Logs')
-@section('section', 'Operations')
-@section('heading', 'Audit logs')
+@section('title', __('admin/audit-logs/index.title'))
+@section('section', __('admin/audit-logs/index.section'))
+@section('heading', __('admin/audit-logs/index.heading'))
 
 @section('content')
     <div class="adm-page-head">
         <div>
-            <h2 style="font-size: 20px;">Activity trail</h2>
-            <p>{{ $logs->total() }} recorded actions across admin and system events.</p>
+            <h2 style="font-size: 20px;">{{ __('admin/audit-logs/index.page_heading') }}</h2>
+            <p>{{ __('admin/audit-logs/index.subtitle', ['count' => $logs->total()]) }}</p>
         </div>
     </div>
 
@@ -16,25 +16,25 @@
             <table class="adm-table">
                 <thead>
                     <tr>
-                        <th>When</th>
-                        <th>Actor</th>
-                        <th>Event</th>
-                        <th>Description</th>
-                        <th>IP</th>
+                        <th>{{ __('admin/audit-logs/index.when') }}</th>
+                        <th>{{ __('admin/audit-logs/index.actor') }}</th>
+                        <th>{{ __('admin/audit-logs/index.event') }}</th>
+                        <th>{{ __('admin/audit-logs/index.description') }}</th>
+                        <th>{{ __('admin/audit-logs/index.ip') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($logs as $log)
                         <tr>
-                            <td class="adm-muted adm-small adm-nowrap">{{ $log->created_at?->format('M j, Y · g:i A') }}</td>
-                            <td>{{ $log->user?->name ?? 'System' }}</td>
+                            <td class="adm-muted adm-small adm-nowrap">{{ $log->created_at?->translatedFormat('M j, Y · g:i A') }}</td>
+                            <td>{{ $log->user?->name ?? __('admin/audit-logs/index.system') }}</td>
                             <td><span class="badge badge-slate">{{ Str::headline($log->event) }}</span></td>
                             <td style="white-space: normal;">{{ $log->description }}</td>
-                            <td><span class="adm-code">{{ $log->ip_address ?? 'cli' }}</span></td>
+                            <td><span class="adm-code">{{ $log->ip_address ?? __('admin/audit-logs/index.cli') }}</span></td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="adm-empty">No audit logs recorded yet.</td>
+                            <td colspan="5" class="adm-empty">{{ __('admin/audit-logs/index.no_logs') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

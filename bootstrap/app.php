@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureStoreOwner;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ResolveStore;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
             EnsureAccountIsActive::class,
             ResolveStore::class,
+            SetLocale::class,
         ]);
 
         $middleware->api(append: [
@@ -37,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->appendToPriorityList(StartSession::class, ResolveStore::class);
+        $middleware->appendToPriorityList(StartSession::class, SetLocale::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureStoreOwner::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureRider::class);
 

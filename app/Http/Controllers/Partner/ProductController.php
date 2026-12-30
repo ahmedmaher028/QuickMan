@@ -48,7 +48,7 @@ class ProductController extends Controller
         $product = Product::query()->create($validated);
 
         return redirect()->route('partner.products.index')
-            ->with('success', "{$product->name} was added to your store catalog.");
+            ->with('success', __('flash.partner.product_added', ['name' => $product->name]));
     }
 
     public function edit(Product $product): View
@@ -71,7 +71,7 @@ class ProductController extends Controller
         $product->update($validated);
 
         return redirect()->route('partner.products.index')
-            ->with('success', "{$product->name} was updated.");
+            ->with('success', __('flash.partner.product_updated', ['name' => $product->name]));
     }
 
     public function toggle(Product $product): RedirectResponse
@@ -80,7 +80,9 @@ class ProductController extends Controller
 
         $product->update(['is_active' => ! $product->is_active]);
 
-        return back()->with('success', "{$product->name} is now ".($product->is_active ? 'available' : 'hidden').'.');
+        return back()->with('success', $product->is_active
+            ? __('flash.partner.product_available', ['name' => $product->name])
+            : __('flash.partner.product_hidden', ['name' => $product->name]));
     }
 
     public function storeCategory(Request $request): RedirectResponse
@@ -106,7 +108,7 @@ class ProductController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', "Category \"{$category->name}\" created.");
+        return back()->with('success', __('flash.partner.category_created', ['name' => $category->name]));
     }
 
     private function currentStore(): Store
@@ -119,7 +121,7 @@ class ProductController extends Controller
         abort_unless(
             $store->isApproved(),
             403,
-            'Your store must be approved before you can manage products.'
+            __('flash.partner.store_approved_products')
         );
     }
 

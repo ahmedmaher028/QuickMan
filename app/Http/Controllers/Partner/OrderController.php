@@ -50,7 +50,7 @@ class OrderController extends Controller
     public function updateStatus(Request $request, Order $order, OrderService $orders): RedirectResponse
     {
         $store = app(StoreContext::class)->store();
-        abort_unless($store->isApproved(), 403, 'Your store must be approved to update orders.');
+        abort_unless($store->isApproved(), 403, __('flash.partner.store_approved_orders'));
 
         $validated = $request->validate([
             'status' => ['required', Rule::enum(OrderStatus::class)],
@@ -68,12 +68,12 @@ class OrderController extends Controller
         ];
 
         if (! in_array($next, $partnerStatuses, true)) {
-            return back()->with('error', 'That status is handled by QuickMan operations or your rider.');
+            return back()->with('error', __('flash.partner.order_status_restricted'));
         }
 
         try {
             if ($next === OrderStatus::Cancelled) {
-                $orders->cancel($order, $request->user(), $validated['note'] ?? 'Cancelled by store partner');
+                $orders->cancel($order, $request->user(), $validated['note'] ?? __('flash.order.cancelled_by_store'));
             } else {
                 $orders->transition($order, $next, $request->user(), $validated['note'] ?? null);
             }
@@ -81,6 +81,6 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Order {$order->order_number} updated to {$next->label()}.");
+        return back()->with('success', __('flash.order.status_updated', ['number' => $order->order_number, 'status' => $next->label()]));
     }
 }

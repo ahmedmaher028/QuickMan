@@ -63,7 +63,7 @@ class DeliveryController extends Controller
             && in_array($order->status, self::CLAIMABLE_STATUSES, true)
             && in_array((int) $order->delivery_zone_id, array_map('intval', $zoneIds), true);
 
-        abort_unless($isAssigned || $isAvailable, 403, 'This delivery is not available in your assigned zones.');
+        abort_unless($isAssigned || $isAvailable, 403, __('flash.rider.delivery_not_available'));
 
         $order->load(['user', 'deliveryZone', 'deliverySlot', 'rider', 'items', 'statusHistories.changedBy']);
 
@@ -76,15 +76,15 @@ class DeliveryController extends Controller
         $zoneIds = $rider->riderZones()->pluck('delivery_zones.id')->all();
 
         if ($zoneIds === []) {
-            return back()->with('error', 'No delivery zones are assigned to your rider account yet. Contact QuickMan operations.');
+            return back()->with('error', __('flash.rider.no_zones'));
         }
 
         if (! in_array((int) $order->delivery_zone_id, array_map('intval', $zoneIds), true)) {
-            return back()->with('error', 'This order is outside your assigned delivery zones.');
+            return back()->with('error', __('flash.rider.outside_zones'));
         }
 
         if (! in_array($order->status, self::CLAIMABLE_STATUSES, true)) {
-            return back()->with('error', 'This order is not ready for rider pickup yet.');
+            return back()->with('error', __('flash.rider.not_ready'));
         }
 
         $updated = Order::query()
@@ -94,21 +94,21 @@ class DeliveryController extends Controller
             ->update(['rider_id' => $rider->id]);
 
         if (! $updated) {
-            return back()->with('error', 'That delivery was just claimed by another rider.');
+            return back()->with('error', __('flash.rider.already_claimed'));
         }
 
         $order->refresh();
-        $order->recordActivity('rider_claimed', "Rider {$rider->name} claimed delivery {$order->order_number}");
+        $order->recordActivity('rider_claimed', __('flash.order.rider_claimed_activity', ['rider' => $rider->name, 'order' => $order->order_number]));
 
         return redirect()->route('rider.deliveries.show', $order)
-            ->with('success', "Delivery {$order->order_number} is now yours.");
+            ->with('success', __('flash.rider.delivery_claimed', ['number' => $order->order_number]));
     }
 
     public function updateStatus(Request $request, Order $order, OrderService $orders): RedirectResponse
     {
         $rider = $request->user();
 
-        abort_unless((int) $order->rider_id === (int) $rider->id, 403, 'Only the assigned rider can update this delivery.');
+        abort_unless((int) $order->rider_id === (int) $rider->id, 403, __('flash.rider.only_assigned'));
 
         $validated = $request->validate([
             'status' => ['required', Rule::enum(OrderStatus::class)],
@@ -118,7 +118,7 @@ class DeliveryController extends Controller
         $next = OrderStatus::from($validated['status']);
 
         if (! in_array($next, [OrderStatus::OutForDelivery, OrderStatus::NearYou, OrderStatus::Delivered], true)) {
-            return back()->with('error', 'Riders can only mark orders out for delivery, near the customer, or delivered.');
+            return back()->with('error', __('flash.rider.invalid_status'));
         }
 
         try {
@@ -127,6 +127,6 @@ class DeliveryController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Order {$order->order_number} updated to {$next->label()}.");
+        return back()->with('success', __('flash.order.status_updated', ['number' => $order->order_number, 'status' => $next->label()]));
     }
 }

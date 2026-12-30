@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'headline' => 'Headline',
+    'subtitle' => 'Subtitle',
+    'badge_text' => 'Badge text',
+    'placement' => 'Placement',
+    'cta_label' => 'CTA label',
+    'cta_url' => 'CTA URL',
+    'default_cta' => 'Shop now',
+    'gradient' => 'Background gradient CSS',
+    'gradient_hint' => 'Used as the banner background behind text and any uploaded image.',
+    'image' => 'Banner image',
+    'remove_image' => 'Remove current image',
+    'image_hint' => 'JPG, PNG, GIF or WebP up to 4 MB. Uploading a new image replaces the current one.',
+    'schedule_order' => 'Schedule & order',
+    'starts_at' => 'Starts at',
+    'starts_hint' => 'Leave empty to publish immediately.',
+    'ends_at' => 'Ends at',
+    'ends_hint' => 'Leave empty to keep running.',
+    'sort_order' => 'Sort order',
+    'sort_hint' => 'Lower numbers appear first in their placement.',
+    'active' => 'Active',
+    'save_changes' => 'Save changes',
+    'publish_banner' => 'Publish banner',
+    'cancel' => 'Cancel',
+];

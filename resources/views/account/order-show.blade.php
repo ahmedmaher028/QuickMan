@@ -1,30 +1,30 @@
 @extends('layouts.store')
-@section('title', 'Order '.$order->order_number.' — QuickMan')
+@section('title', __('account/order-show.title', ['order' => $order->order_number]))
 
 @section('content')
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="{{ route('account.index') }}">Account</a>
+    <nav class="breadcrumbs" aria-label="{{ __('account/order-show.breadcrumb_aria') }}">
+        <a href="{{ route('account.index') }}">{{ __('account/order-show.account') }}</a>
         <span class="sep">/</span>
-        <a href="{{ route('orders.index') }}">Orders</a>
+        <a href="{{ route('orders.index') }}">{{ __('account/order-show.orders') }}</a>
         <span class="sep">/</span>
         <strong>{{ $order->order_number }}</strong>
     </nav>
 
     <div class="page-head">
         <div>
-            <h1>Order {{ $order->order_number }}</h1>
-            <p>Placed {{ $order->created_at?->format('F j, Y \a\t g:i A') }}</p>
+            <h1>{{ __('account/order-show.heading', ['order' => $order->order_number]) }}</h1>
+            <p>{{ __('account/order-show.placed', ['date' => $order->created_at?->translatedFormat('F j, Y \a\t g:i A')]) }}</p>
         </div>
         <div class="account-actions">
             <span class="badge badge-{{ $order->status->color() }}" style="padding: 7px 12px; font-size: 12.5px;">{{ $order->status->label() }}</span>
             <form method="POST" action="{{ route('orders.reorder', $order) }}">
                 @csrf
-                <button type="submit" class="btn btn-dark btn-sm">Reorder items</button>
+                <button type="submit" class="btn btn-dark btn-sm">{{ __('account/order-show.reorder_items') }}</button>
             </form>
             @if($order->canBeCancelledByCustomer())
-                <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Cancel order {{ $order->order_number }}?');">
+                <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('{{ __('account/order-show.cancel_confirm', ['order' => $order->order_number]) }}');">
                     @csrf
-                    <button type="submit" class="btn btn-danger btn-sm">Cancel order</button>
+                    <button type="submit" class="btn btn-danger btn-sm">{{ __('account/order-show.cancel_order') }}</button>
                 </form>
             @endif
         </div>
@@ -34,11 +34,11 @@
         <div class="alert alert-info" style="margin-bottom: 18px;">
             <span>
                 @if($order->status->value === 'delivered')
-                    This order was delivered {{ $order->delivered_at?->diffForHumans() ?? 'recently' }}.
+                    {{ __('account/order-show.delivered_notice', ['time' => $order->delivered_at?->diffForHumans() ?? __('account/order-show.recently')]) }}
                 @elseif($order->status->value === 'cancelled')
-                    This order was cancelled {{ $order->cancelled_at?->diffForHumans() ?? 'recently' }}@if($order->cancellation_reason) — {{ $order->cancellation_reason }}@endif.
+                    {{ __('account/order-show.cancelled_notice', ['time' => $order->cancelled_at?->diffForHumans() ?? __('account/order-show.recently')]) }}@if($order->cancellation_reason) — {{ $order->cancellation_reason }}@endif.
                 @else
-                    This order has been refunded.
+                    {{ __('account/order-show.refunded_notice') }}
                 @endif
             </span>
         </div>
@@ -51,15 +51,15 @@
         $isExceptionStatus = in_array($order->status, [\App\Enums\OrderStatus::Cancelled, \App\Enums\OrderStatus::Refunded], true);
     @endphp
 
-    <section class="panel order-stepper-panel" aria-label="Order progress">
+    <section class="panel order-stepper-panel" aria-label="{{ __('account/order-show.order_progress') }}">
         <div class="order-stepper-head">
             <div>
-                <h2 class="card-title" style="margin-bottom: 2px;">Order progress</h2>
+                <h2 class="card-title" style="margin-bottom: 2px;">{{ __('account/order-show.order_progress') }}</h2>
                 <p style="color: var(--qm-muted); font-size: 13px; margin: 0;">
                     @if($isExceptionStatus)
-                        This order was {{ $order->status === \App\Enums\OrderStatus::Refunded ? 'refunded' : 'cancelled' }} and is no longer in the delivery pipeline.
+                        {{ __('account/order-show.exception_status', ['status' => $order->status === \App\Enums\OrderStatus::Refunded ? __('account/order-show.status_refunded') : __('account/order-show.status_cancelled')]) }}
                     @else
-                        Step {{ $currentStep }} of {{ count($pipelineSteps) }} · {{ $order->status->label() }}
+                        {{ __('account/order-show.step_of', ['step' => $currentStep, 'total' => count($pipelineSteps), 'status' => $order->status->label()]) }}
                     @endif
                 </p>
             </div>
@@ -85,11 +85,11 @@
                     <div class="order-step-body">
                         <strong>{{ $step->label() }}</strong>
                         @if($stepTime)
-                            <span>{{ $stepTime->format('M j, g:i A') }}</span>
+                            <span>{{ $stepTime->translatedFormat('M j, g:i A') }}</span>
                         @elseif($isCurrent)
-                            <span>In progress</span>
+                            <span>{{ __('account/order-show.in_progress') }}</span>
                         @else
-                            <span>Pending</span>
+                            <span>{{ __('account/order-show.pending') }}</span>
                         @endif
                     </div>
                 </li>
@@ -100,10 +100,10 @@
     <div class="two-col">
         <div style="display: flex; flex-direction: column; gap: 18px;">
             <section class="panel order-items-card table-wrap">
-                <h2 class="card-title">Items</h2>
+                <h2 class="card-title">{{ __('account/order-show.items') }}</h2>
                 <table class="data-table">
                     <thead>
-                        <tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Total</th></tr>
+                        <tr><th>{{ __('account/order-show.product') }}</th><th>{{ __('account/order-show.qty') }}</th><th>{{ __('account/order-show.unit_price') }}</th><th>{{ __('account/order-show.total') }}</th></tr>
                     </thead>
                     <tbody>
                         @foreach($order->items as $item)
@@ -124,9 +124,9 @@
             </section>
 
             <section class="panel card timeline">
-                <h2 class="timeline-title">Order timeline</h2>
+                <h2 class="timeline-title">{{ __('account/order-show.timeline_title') }}</h2>
                 @if($order->statusHistories->isEmpty())
-                    <p style="color: var(--qm-muted); font-size: 13px;">No status updates recorded yet.</p>
+                    <p style="color: var(--qm-muted); font-size: 13px;">{{ __('account/order-show.no_timeline') }}</p>
                 @else
                     <div class="timeline-list">
                         @foreach($order->statusHistories as $entry)
@@ -136,7 +136,7 @@
                                     <p>{{ $entry->note }}</p>
                                 @endif
                                 <span class="timeline-time">
-                                    {{ $entry->created_at?->format('M j, g:i A') }}
+                                    {{ $entry->created_at?->translatedFormat('M j, g:i A') }}
                                     @if($entry->changedBy)
                                         · {{ $entry->changedBy->name }}
                                     @endif
@@ -150,92 +150,92 @@
 
         <aside style="display: flex; flex-direction: column; gap: 18px;">
             <section class="panel card">
-                <h2 class="card-title">Delivery details</h2>
+                <h2 class="card-title">{{ __('account/order-show.delivery_details') }}</h2>
                 <div class="order-info-list">
                     <div>
-                        <span style="color: var(--qm-muted); display: block; font-size: 12px;">Address</span>
-                        <strong>{{ $order->shipping_snapshot['formatted'] ?? $order->address?->formatted_address ?? 'Not available' }}</strong>
+                        <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.address') }}</span>
+                        <strong>{{ $order->shipping_snapshot['formatted'] ?? $order->address?->formatted_address ?? __('account/order-show.not_available') }}</strong>
                     </div>
                     <div>
-                        <span style="color: var(--qm-muted); display: block; font-size: 12px;">Hub</span>
+                        <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.hub') }}</span>
                         <strong>{{ $order->deliveryZone?->hub_name }} · {{ $order->deliveryZone?->name }}</strong>
                     </div>
                     <div>
-                        <span style="color: var(--qm-muted); display: block; font-size: 12px;">Delivery mode</span>
+                        <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.delivery_mode') }}</span>
                         <strong>{{ $order->delivery_type->label() }}</strong>
                     </div>
                     @if($order->deliverySlot)
                         <div>
-                            <span style="color: var(--qm-muted); display: block; font-size: 12px;">Scheduled window</span>
-                            <strong>{{ $order->deliverySlot->slot_date->format('D, M j') }} · {{ $order->deliverySlot->time_window }}</strong>
+                            <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.scheduled_window') }}</span>
+                            <strong>{{ $order->deliverySlot->slot_date->translatedFormat('D, M j') }} · {{ $order->deliverySlot->time_window }}</strong>
                         </div>
                     @endif
                     @if($order->rider)
                         <div>
-                            <span style="color: var(--qm-muted); display: block; font-size: 12px;">Rider</span>
+                            <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.rider') }}</span>
                             <strong>{{ $order->rider->name }}@if($order->rider->phone) · {{ $order->rider->phone }}@endif</strong>
                         </div>
                     @endif
                     @if($order->notes)
                         <div>
-                            <span style="color: var(--qm-muted); display: block; font-size: 12px;">Instructions</span>
+                            <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.instructions') }}</span>
                             <span>{{ $order->notes }}</span>
                         </div>
                     @endif
                     @if($order->leave_at_door)
-                        <span class="badge badge-teal" style="width: fit-content;">Leave at door</span>
+                        <span class="badge badge-teal" style="width: fit-content;">{{ __('account/order-show.leave_at_door') }}</span>
                     @endif
                 </div>
             </section>
 
             <section class="panel summary-card" style="position: static;">
-                <h2 class="summary-title">Payment summary</h2>
+                <h2 class="summary-title">{{ __('account/order-show.payment_summary') }}</h2>
                 <div class="order-info-list">
                     <div style="display: flex; justify-content: space-between;">
-                        <span>Payment method</span>
+                        <span>{{ __('account/order-show.payment_method') }}</span>
                         <strong>{{ $order->payment_method->label() }}</strong>
                     </div>
                     <div style="display: flex; justify-content: space-between;">
-                        <span>Payment status</span>
+                        <span>{{ __('account/order-show.payment_status') }}</span>
                         <span class="badge badge-{{ $order->payment_status->color() }}">{{ $order->payment_status->label() }}</span>
                     </div>
                 </div>
 
                 <div class="summary-rows">
                     <div class="summary-row">
-                        <span>Subtotal</span>
+                        <span>{{ __('account/order-show.subtotal') }}</span>
                         <span>{{ format_egp($order->subtotal) }}</span>
                     </div>
                     @if($order->discount_amount > 0)
                         <div class="summary-row discount">
-                            <span>Discount @if($order->coupon_code) ({{ $order->coupon_code }}) @endif</span>
+                            <span>{{ __('account/order-show.discount') }} @if($order->coupon_code) ({{ $order->coupon_code }}) @endif</span>
                             <span>-{{ format_egp($order->discount_amount) }}</span>
                         </div>
                     @endif
                     @if($order->subscription_discount_amount > 0)
                         <div class="summary-row discount">
-                            <span>Membership discount @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
+                            <span>{{ __('account/order-show.membership_discount') }} @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
                             <span>-{{ format_egp($order->subscription_discount_amount) }}</span>
                         </div>
                     @endif
                     <div class="summary-row">
-                        <span>Delivery fee</span>
-                        <span>{{ $order->delivery_fee > 0 ? format_egp($order->delivery_fee) : 'Free' }}</span>
+                        <span>{{ __('account/order-show.delivery_fee') }}</span>
+                        <span>{{ $order->delivery_fee > 0 ? format_egp($order->delivery_fee) : __('account/order-show.free') }}</span>
                     </div>
                     @if($order->tax_amount > 0)
                         <div class="summary-row">
-                            <span>VAT</span>
+                            <span>{{ __('account/order-show.vat') }}</span>
                             <span>{{ format_egp($order->tax_amount) }}</span>
                         </div>
                     @endif
                     @if($order->tip_amount > 0)
                         <div class="summary-row">
-                            <span>Rider tip</span>
+                            <span>{{ __('account/order-show.rider_tip') }}</span>
                             <span>{{ format_egp($order->tip_amount) }}</span>
                         </div>
                     @endif
                     <div class="summary-total">
-                        <span>Total</span>
+                        <span>{{ __('account/order-show.total') }}</span>
                         <strong>{{ format_egp($order->total) }}</strong>
                     </div>
                 </div>
@@ -243,7 +243,7 @@
                 @if($order->cashback_earned > 0)
                     <div class="cashback-note">
                         <x-icon name="sparkles" :size="15" />
-                        {{ format_egp($order->cashback_earned) }} added to your QuickWallet.
+                        {{ __('account/order-show.cashback_note', ['amount' => format_egp($order->cashback_earned)]) }}
                     </div>
                 @endif
             </section>

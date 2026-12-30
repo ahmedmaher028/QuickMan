@@ -91,10 +91,10 @@ class Bundle extends Model
     public function scheduleLabel(): string
     {
         return match ($this->scheduleStatus()) {
-            'live' => 'Live',
-            'scheduled' => 'Scheduled',
-            'expired' => 'Expired',
-            default => 'Hidden',
+            'live' => __('models.schedule.live'),
+            'scheduled' => __('models.schedule.scheduled'),
+            'expired' => __('models.schedule.expired'),
+            default => __('models.schedule.hidden'),
         };
     }
 

@@ -32,7 +32,7 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'Those credentials do not match our QuickMan records.',
+                'email' => __('flash.auth.login_failed'),
             ])->onlyInput('email');
         }
 
@@ -42,16 +42,16 @@ class AuthController extends Controller
         if (! $user->is_active) {
             Auth::logout();
 
-            return back()->withErrors(['email' => 'This account is currently suspended.']);
+            return back()->withErrors(['email' => __('flash.auth.account_suspended')]);
         }
 
         if ($user->isRider() && ! $user->isApprovedRider()) {
             Auth::logout();
 
             $message = match ($user->rider_status) {
-                'rejected' => 'Your rider application was not approved. Please contact the QuickMan operations team.',
-                'suspended' => 'Your rider account is currently suspended.',
-                default => 'Your rider application is still pending review. We will notify you once it is approved.',
+                'rejected' => __('flash.auth.rider_rejected'),
+                'suspended' => __('flash.auth.rider_suspended'),
+                default => __('flash.auth.rider_pending'),
             };
 
             return back()->withErrors(['email' => $message])->onlyInput('email');
@@ -101,7 +101,7 @@ class AuthController extends Controller
                 user: $user,
                 amount: $bonus,
                 type: WalletTransactionType::Bonus,
-                description: 'Welcome gift — enjoy your first QuickMan cart!',
+                description: __('flash.wallet.welcome_bonus'),
             );
         }
 
@@ -111,7 +111,7 @@ class AuthController extends Controller
         $user->sendEmailVerificationNotification();
 
         return redirect()->route('verification.notice')
-            ->with('success', "Welcome to QuickMan, {$user->name}! We added ".format_egp($bonus).' to your QuickWallet. Please verify your email to continue.');
+            ->with('success', __('flash.auth.register_welcome', ['name' => $user->name, 'amount' => format_egp($bonus)]));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -120,6 +120,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'You have been signed out safely.');
+        return redirect()->route('home')->with('success', __('flash.auth.logged_out'));
     }
 }

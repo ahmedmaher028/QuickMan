@@ -10,21 +10,21 @@ trait LogsActivity
     protected static function bootLogsActivity(): void
     {
         static::created(function ($model): void {
-            $model->recordActivity('created', "Created {$model->activitySubjectName()}");
+            $model->recordActivity('created', __('flash.activity.created', ['subject' => $model->activitySubjectName()]));
         });
 
         static::updated(function ($model): void {
             $dirty = array_diff_key($model->getChanges(), array_flip(['updated_at', 'remember_token', 'password']));
 
             if (! empty($dirty)) {
-                $model->recordActivity('updated', "Updated {$model->activitySubjectName()}", [
+                $model->recordActivity('updated', __('flash.activity.updated', ['subject' => $model->activitySubjectName()]), [
                     'changed' => array_keys($dirty),
                 ]);
             }
         });
 
         static::deleted(function ($model): void {
-            $model->recordActivity('deleted', "Deleted {$model->activitySubjectName()}");
+            $model->recordActivity('deleted', __('flash.activity.deleted', ['subject' => $model->activitySubjectName()]));
         });
     }
 

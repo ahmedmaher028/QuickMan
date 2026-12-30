@@ -44,7 +44,7 @@ class ResetPasswordController extends Controller
 
         if ($status === Password::PASSWORD_RESET) {
             return redirect()->route('login')
-                ->with('success', 'Your password has been reset. You can now sign in.');
+                ->with('success', __('flash.auth.password_reset'));
         }
 
         return back()

@@ -1,17 +1,17 @@
 @extends('layouts.rider')
-@section('title', 'Rider Dashboard')
-@section('section', 'Overview')
-@section('heading', 'Dashboard')
+@section('title', __('rider/dashboard.title'))
+@section('section', __('rider/dashboard.section'))
+@section('heading', __('rider/dashboard.heading'))
 
 @section('content')
     <div class="adm-page-head">
         <div>
-            <h2 style="font-size: 20px;">Hey {{ $rider->name }}, ready to ride?</h2>
-            <p>Your assigned zones and today's delivery workload at a glance.</p>
+            <h2 style="font-size: 20px;">{{ __('rider/dashboard.greeting', ['name' => $rider->name]) }}</h2>
+            <p>{{ __('rider/dashboard.intro') }}</p>
         </div>
         <div class="adm-toolbar">
             <a href="{{ route('rider.deliveries.index') }}" class="adm-btn adm-btn-primary">
-                <x-icon name="truck" :size="15" /> All deliveries
+                <x-icon name="truck" :size="15" /> {{ __('rider/dashboard.all_deliveries') }}
             </a>
         </div>
     </div>
@@ -19,32 +19,32 @@
     @if($zones->isEmpty())
         <div class="adm-alert adm-alert-warning" role="status">
             <span>
-                <strong>No delivery zones assigned yet.</strong>
-                QuickMan operations needs to assign your coverage areas before you can see available deliveries. Contact the dispatch team to get set up.
+                <strong>{{ __('rider/dashboard.no_zones_title') }}</strong>
+                {{ __('rider/dashboard.no_zones_body') }}
             </span>
         </div>
     @endif
 
     <div class="adm-grid-4">
         <div class="stat-card stat-card-dark">
-            <div class="stat-label">Active deliveries</div>
+            <div class="stat-label">{{ __('rider/dashboard.active_deliveries') }}</div>
             <div class="stat-value">{{ $activeDeliveries->count() }}</div>
-            <div class="stat-sub">Assigned to you right now</div>
+            <div class="stat-sub">{{ __('rider/dashboard.active_deliveries_note') }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Available nearby</div>
+            <div class="stat-label">{{ __('rider/dashboard.available_nearby') }}</div>
             <div class="stat-value">{{ $availableDeliveries->count() }}</div>
-            <div class="stat-sub">Waiting in your zones</div>
+            <div class="stat-sub">{{ __('rider/dashboard.available_nearby_note') }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Delivered today</div>
+            <div class="stat-label">{{ __('rider/dashboard.delivered_today') }}</div>
             <div class="stat-value">{{ $completedToday }}</div>
-            <div class="stat-sub">{{ number_format($completedTotal) }} completed all-time</div>
+            <div class="stat-sub">{{ __('rider/dashboard.completed_all_time', ['count' => number_format($completedTotal)]) }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Tips earned</div>
+            <div class="stat-label">{{ __('rider/dashboard.tips_earned') }}</div>
             <div class="stat-value">{{ format_egp($tipsEarned, false) }}</div>
-            <div class="stat-sub">Across completed deliveries</div>
+            <div class="stat-sub">{{ __('rider/dashboard.tips_earned_note') }}</div>
         </div>
     </div>
 
@@ -53,10 +53,10 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Active deliveries</h3>
-                        <p>Orders currently under your care.</p>
+                        <h3>{{ __('rider/dashboard.active_deliveries_heading') }}</h3>
+                        <p>{{ __('rider/dashboard.active_deliveries_heading_note') }}</p>
                     </div>
-                    <a href="{{ route('rider.deliveries.index') }}" class="adm-btn adm-btn-light adm-btn-sm">Manage all</a>
+                    <a href="{{ route('rider.deliveries.index') }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('rider/dashboard.manage_all') }}</a>
                 </div>
 
                 <div class="adm-delivery-list">
@@ -68,24 +68,24 @@
                                     <span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span>
                                 </div>
                                 <div class="adm-row-sub">
-                                    {{ $order->user?->name ?? 'Customer' }}
+                                    {{ $order->user?->name ?? __('rider/dashboard.customer') }}
                                     @if($order->user?->phone)
                                         · {{ $order->user->phone }}
                                     @endif
                                 </div>
                                 <div class="adm-row-sub" style="margin-top: 3px;">
                                     <x-icon name="map-pin" :size="12" />
-                                    {{ $order->deliveryZone?->name ?? 'Zone' }} · {{ $order->items->sum('quantity') }} {{ Str::plural('item', $order->items->sum('quantity')) }}
+                                    {{ $order->deliveryZone?->name ?? __('rider/dashboard.zone') }} · {{ $order->items->sum('quantity') === 1 ? __('rider/dashboard.item_count_one', ['count' => $order->items->sum('quantity')]) : __('rider/dashboard.item_count_many', ['count' => $order->items->sum('quantity')]) }}
                                     · {{ format_egp($order->total, false) }}
                                     @if($order->tip_amount > 0)
-                                        · tip {{ format_egp($order->tip_amount, false) }}
+                                        · {{ __('rider/dashboard.tip_inline', ['amount' => format_egp($order->tip_amount, false)]) }}
                                     @endif
                                 </div>
                             </div>
-                            <span class="adm-btn adm-btn-light adm-btn-sm">Open</span>
+                            <span class="adm-btn adm-btn-light adm-btn-sm">{{ __('rider/dashboard.open') }}</span>
                         </a>
                     @empty
-                        <p class="adm-empty" style="padding: 20px 0;">No active deliveries assigned. Claim one from the available list below.</p>
+                        <p class="adm-empty" style="padding: 20px 0;">{{ __('rider/dashboard.no_active_deliveries') }}</p>
                     @endforelse
                 </div>
             </section>
@@ -93,10 +93,10 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Available in your zones</h3>
-                        <p>Packed and ready for a rider to claim.</p>
+                        <h3>{{ __('rider/dashboard.available_zones_heading') }}</h3>
+                        <p>{{ __('rider/dashboard.available_zones_note') }}</p>
                     </div>
-                    <span class="badge badge-{{ $availableDeliveries->isNotEmpty() ? 'orange' : 'slate' }}">{{ $availableDeliveries->count() }} open</span>
+                    <span class="badge badge-{{ $availableDeliveries->isNotEmpty() ? 'orange' : 'slate' }}">{{ __('rider/dashboard.open_count', ['count' => $availableDeliveries->count()]) }}</span>
                 </div>
 
                 <div class="adm-delivery-list">
@@ -108,24 +108,24 @@
                                     <span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span>
                                 </div>
                                 <div class="adm-row-sub">
-                                    {{ $order->deliveryZone?->name ?? 'Zone' }}
+                                    {{ $order->deliveryZone?->name ?? __('rider/dashboard.zone') }}
                                     @if($order->deliveryZone?->hub_name)
                                         · {{ $order->deliveryZone->hub_name }}
                                     @endif
-                                    · {{ $order->items->sum('quantity') }} {{ Str::plural('item', $order->items->sum('quantity')) }}
+                                    · {{ $order->items->sum('quantity') === 1 ? __('rider/dashboard.item_count_one', ['count' => $order->items->sum('quantity')]) : __('rider/dashboard.item_count_many', ['count' => $order->items->sum('quantity')]) }}
                                     · {{ format_egp($order->total, false) }}
                                 </div>
                             </div>
                             <div class="adm-table-actions">
-                                <a href="{{ route('rider.deliveries.show', $order) }}" class="adm-btn adm-btn-light adm-btn-sm">Details</a>
+                                <a href="{{ route('rider.deliveries.show', $order) }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('rider/dashboard.details') }}</a>
                                 <form method="POST" action="{{ route('rider.deliveries.claim', $order) }}">
                                     @csrf
-                                    <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">Claim</button>
+                                    <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">{{ __('rider/dashboard.claim') }}</button>
                                 </form>
                             </div>
                         </div>
                     @empty
-                        <p class="adm-empty" style="padding: 20px 0;">Nothing waiting in your zones right now.</p>
+                        <p class="adm-empty" style="padding: 20px 0;">{{ __('rider/dashboard.nothing_waiting') }}</p>
                     @endforelse
                 </div>
             </section>
@@ -135,8 +135,8 @@
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>My delivery zones</h3>
-                        <p>Orders in these zones are routed to you.</p>
+                        <h3>{{ __('rider/dashboard.my_zones_heading') }}</h3>
+                        <p>{{ __('rider/dashboard.my_zones_note') }}</p>
                     </div>
                 </div>
                 @forelse($zones as $zone)
@@ -150,22 +150,22 @@
                         </div>
                     </div>
                 @empty
-                    <p class="adm-empty" style="padding: 12px 0;">Ask dispatch to assign your zones.</p>
+                    <p class="adm-empty" style="padding: 12px 0;">{{ __('rider/dashboard.ask_dispatch') }}</p>
                 @endforelse
             </section>
 
             <section class="adm-card">
                 <div class="adm-card-head">
                     <div>
-                        <h3>Recently delivered</h3>
-                        <p>Your latest completed orders.</p>
+                        <h3>{{ __('rider/dashboard.recently_delivered') }}</h3>
+                        <p>{{ __('rider/dashboard.recently_delivered_note') }}</p>
                     </div>
                 </div>
                 @forelse($recentCompleted as $order)
                     <div class="adm-list-row">
                         <div class="adm-list-row-main">
                             <div class="adm-row-title">{{ $order->order_number }}</div>
-                            <div class="adm-row-sub">{{ $order->user?->name ?? 'Customer' }} · {{ $order->deliveryZone?->name ?? 'Zone' }}</div>
+                            <div class="adm-row-sub">{{ $order->user?->name ?? __('rider/dashboard.customer') }} · {{ $order->deliveryZone?->name ?? __('rider/dashboard.zone') }}</div>
                         </div>
                         <div class="adm-list-row-end">
                             <div class="adm-row-title">{{ format_egp($order->total, false) }}</div>
@@ -173,7 +173,7 @@
                         </div>
                     </div>
                 @empty
-                    <p class="adm-empty" style="padding: 12px 0;">Completed deliveries will show up here.</p>
+                    <p class="adm-empty" style="padding: 12px 0;">{{ __('rider/dashboard.completed_empty') }}</p>
                 @endforelse
             </section>
         </div>

@@ -15,13 +15,13 @@ enum UserRole: string
     public function label(): string
     {
         return match ($this) {
-            self::SuperAdmin => 'Super Admin',
-            self::Admin => 'Admin',
-            self::OperationsManager => 'Operations Manager',
-            self::SupportAgent => 'Support Agent',
-            self::Rider => 'QuickMan Rider',
-            self::StoreOwner => 'Store Owner',
-            self::Customer => 'Customer',
+            self::SuperAdmin => __('enums.user_role.super_admin'),
+            self::Admin => __('enums.user_role.admin'),
+            self::OperationsManager => __('enums.user_role.operations_manager'),
+            self::SupportAgent => __('enums.user_role.support_agent'),
+            self::Rider => __('enums.user_role.rider'),
+            self::StoreOwner => __('enums.user_role.store_owner'),
+            self::Customer => __('enums.user_role.customer'),
         };
     }
 
