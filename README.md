@@ -795,11 +795,9 @@ Code style is handled by Laravel Pint:
 QuickMan uses normalized Eloquent relationships with foreign-key integrity and
 shared-database tenant scoping.
 
-### Entity-relationship diagrams
+### Entity-relationship diagram
 
 ![QuickMan ERD](erd.png)
-
-![QuickMan compact ERD](mini_erd.png)
 
 ### Relationship summary
 
@@ -981,8 +979,7 @@ QuickMan/
 ├── tests/                    # Feature and unit coverage
 ├── docs/ARCHITECTURE.md      # Deeper architecture and design decisions
 ├── CHANGELOG.md              # Notable changes and releases
-├── erd.png                   # Full database diagram
-├── mini_erd.png              # Compact relationship diagram
+├── erd.png                   # Database diagram
 └── composer.json
 ```
 
