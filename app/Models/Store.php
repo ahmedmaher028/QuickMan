@@ -212,4 +212,9 @@ class Store extends Model
     {
         return (bool) $this->is_default;
     }
+
+    public function displayCity(): ?string
+    {
+        return translate_location_name('governorates', $this->city);
+    }
 }

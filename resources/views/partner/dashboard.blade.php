@@ -124,7 +124,7 @@
                                         <div>{{ $order->user?->name ?? __('partner/dashboard.guest') }}</div>
                                         <div class="adm-row-sub">{{ $order->user?->phone }}</div>
                                     </td>
-                                    <td>{{ $order->deliveryZone?->name ?? '—' }}</td>
+                                    <td>{{ $order->deliveryZone?->displayName() ?? '—' }}</td>
                                     <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
                                     <td><strong>{{ format_egp($order->total, false) }}</strong></td>
                                     <td>
@@ -233,7 +233,7 @@
                     </div>
                     <div>
                         <span>{{ __('partner/dashboard.city') }}</span>
-                        <strong>{{ $store->city ?: '—' }}</strong>
+                        <strong>{{ $store->displayCity() ?: '—' }}</strong>
                     </div>
                     <div>
                         <span>{{ __('partner/dashboard.phone') }}</span>

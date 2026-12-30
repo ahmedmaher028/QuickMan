@@ -48,7 +48,7 @@
 
             <div class="rating-inline">
                 <span class="stars">{{ str_repeat('★', (int) round((float) $product->rating_avg)) }}{{ str_repeat('☆', max(0, 5 - (int) round((float) $product->rating_avg))) }}</span>
-                <span>{{ number_format((float) $product->rating_avg, 1) }} · {{ $product->reviews_count }} {{ $product->reviews_count === 1 ? __('store/product.review_count_one') : __('store/product.review_count_many') }}</span>
+                <span>{{ number_format((float) $product->rating_avg, 1) }} · {{ $product->reviews_count === 1 ? __('store/product.review_count_one', ['count' => $product->reviews_count]) : __('store/product.review_count_many', ['count' => $product->reviews_count]) }}</span>
                 @if($product->isInStock())
                     <span class="badge {{ $product->isLowStock() ? 'badge-amber' : 'badge-teal' }}" style="margin-inline-start: auto;">
                         {{ $product->isLowStock() ? __('store/product.low_stock', ['count' => $product->stock_quantity]) : __('store/product.in_stock') }}
@@ -115,10 +115,10 @@
                 <div class="product-extra">
                     <h4>{{ __('store/product.nutrition_storage') }}</h4>
                     <div class="nutrition-grid">
-                        @foreach($product->nutrition_info as $key => $value)
+                        @foreach($product->displayNutritionInfo() as $item)
                             <div class="nutrition-item">
-                                <span>{{ Str::headline($key) }}</span>
-                                <strong>{{ $value }}</strong>
+                                <span>{{ $item['label'] }}</span>
+                                <strong>{{ $item['value'] }}</strong>
                             </div>
                         @endforeach
                     </div>
@@ -128,7 +128,7 @@
             @if($product->storage_instructions)
                 <div class="product-extra">
                     <h4>{{ __('store/product.storage_advice') }}</h4>
-                    <p class="product-description" style="margin-bottom: 0;">{{ $product->storage_instructions }}</p>
+                    <p class="product-description" style="margin-bottom: 0;">{{ $product->displayStorageInstructions() }}</p>
                 </div>
             @endif
         </div>

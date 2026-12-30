@@ -82,7 +82,7 @@
                             <select name="delivery_zone_id" onchange="this.form.submit()" aria-label="{{ __('layouts/store.choose_delivery_area') }}">
                                 @foreach($activeZones as $zone)
                                     <option value="{{ $zone->id }}" @selected(($currentCart?->delivery_zone_id ?? session('quickman_delivery_zone_id')) === $zone->id)>
-                                        {{ $zone->name }} · {{ $zone->eta_label }}
+                                        {{ $zone->displayName() }} · {{ $zone->eta_label }}
                                     </option>
                                 @endforeach
                             </select>

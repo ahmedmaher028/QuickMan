@@ -88,7 +88,7 @@
                         <select id="cart-zone" name="delivery_zone_id" class="form-control" onchange="this.form.submit()">
                             @foreach($activeZones as $zone)
                                 <option value="{{ $zone->id }}" @selected($cart->delivery_zone_id === $zone->id)>
-                                    {{ $zone->name }} · {{ $zone->eta_label }} · {{ format_egp($zone->delivery_fee, false) }}
+                                    {{ $zone->displayName() }} · {{ $zone->eta_label }} · {{ format_egp($zone->delivery_fee, false) }}
                                 </option>
                             @endforeach
                         </select>

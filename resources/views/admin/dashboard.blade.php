@@ -108,7 +108,7 @@
                             <tr>
                                 <td><a href="{{ route('admin.orders.show', $order) }}" class="adm-row-title" style="color: var(--adm-accent-dark);">{{ $order->order_number }}</a></td>
                                 <td>{{ $order->user?->name }}</td>
-                                <td>{{ $order->deliveryZone?->name }}</td>
+                                <td>{{ $order->deliveryZone?->displayName() }}</td>
                                 <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
                                 <td><strong>{{ format_egp($order->total, false) }}</strong></td>
                             </tr>
@@ -175,7 +175,7 @@
             @forelse($recentActivity as $log)
                 <div class="adm-list-row">
                     <div class="adm-list-row-main">
-                        <div class="adm-row-title" style="font-weight: 600;">{{ $log->description }}</div>
+                        <div class="adm-row-title" style="font-weight: 600;">{{ $log->displayDescription() }}</div>
                         <div class="adm-list-row-sub">{{ $log->user?->name ?? __('admin/dashboard.system') }} · {{ $log->created_at?->diffForHumans() }}</div>
                     </div>
                 </div>

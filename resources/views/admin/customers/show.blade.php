@@ -85,7 +85,7 @@
                                         </a>
                                     </td>
                                     <td class="adm-muted adm-small">{{ $order->created_at?->translatedFormat('M j, Y · g:i A') }}</td>
-                                    <td>{{ $order->deliveryZone?->name ?? '—' }}</td>
+                                    <td>{{ $order->deliveryZone?->displayName() ?? '—' }}</td>
                                     <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
                                     <td><strong>{{ format_egp($order->total, false) }}</strong></td>
                                 </tr>
@@ -198,7 +198,7 @@
                 @forelse($customer->walletTransactions->take(10) as $transaction)
                     <div class="adm-list-row">
                         <div class="adm-list-row-main">
-                            <div class="adm-row-title" style="font-weight: 600;">{{ $transaction->description }}</div>
+                            <div class="adm-row-title" style="font-weight: 600;">{{ $transaction->displayDescription() }}</div>
                             <div class="adm-list-row-sub">{{ $transaction->type->label() }} · {{ $transaction->created_at?->translatedFormat('M j, Y · g:i A') }}</div>
                         </div>
                         <div class="adm-list-row-end {{ $transaction->type->isAddition() ? 'adm-text-success' : 'adm-text-danger' }}">

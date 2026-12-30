@@ -55,7 +55,7 @@
                     <select id="delivery_zone_id" name="delivery_zone_id" class="form-control" required>
                         @foreach($zones as $zone)
                             <option value="{{ $zone->id }}" @selected((int) old('delivery_zone_id', $addresses->first()?->delivery_zone_id ?? $cart->delivery_zone_id) === $zone->id)>
-                                {{ $zone->name }} ({{ $zone->city }}) · {{ __('store/checkout.eta_average', ['minutes' => $zone->eta_minutes]) }}
+                                {{ $zone->displayName() }} ({{ $zone->displayCity() }}) · {{ __('store/checkout.eta_average', ['minutes' => $zone->eta_minutes]) }}
                             </option>
                         @endforeach
                     </select>
@@ -86,7 +86,7 @@
                         <option value="">{{ __('store/checkout.choose_morning_window') }}</option>
                         @foreach($slots as $slot)
                             <option value="{{ $slot->id }}" @selected((int) old('delivery_slot_id') === $slot->id)>
-                                {{ $slot->slot_date->translatedFormat('D, M j') }} · {{ $slot->label }} ({{ $slot->time_window }}) · {{ $slot->deliveryZone?->name }} · {{ __('store/checkout.spots_left', ['count' => $slot->remaining_spots]) }}
+                                {{ $slot->slot_date->translatedFormat('D, M j') }} · {{ $slot->displayLabel() }} ({{ $slot->time_window }}) · {{ $slot->deliveryZone?->displayName() }} · {{ __('store/checkout.spots_left', ['count' => $slot->remaining_spots]) }}
                             </option>
                         @endforeach
                     </select>

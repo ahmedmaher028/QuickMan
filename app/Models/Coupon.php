@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Lang;
 
 #[Fillable([
     'store_id',
@@ -96,5 +97,38 @@ class Coupon extends Model
                 return min($subtotal, $discount);
             })(),
         };
+    }
+
+    public function displayTitle(): string
+    {
+        return (string) $this->translateCopy('title');
+    }
+
+    public function displayDescription(): ?string
+    {
+        return $this->translateCopy('description');
+    }
+
+    private function translateCopy(string $field): ?string
+    {
+        $value = $this->getAttribute($field);
+
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        $code = (string) $this->getAttribute('code');
+        $english = Lang::get('coupons.items', [], 'en');
+        $entry = is_array($english) ? ($english[$code] ?? null) : null;
+
+        if (! is_array($entry) || ($entry[$field] ?? null) !== $value) {
+            return $value;
+        }
+
+        $localized = Lang::get('coupons.items');
+
+        return is_array($localized) && isset($localized[$code][$field])
+            ? (string) $localized[$code][$field]
+            : $value;
     }
 }

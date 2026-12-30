@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'store_id',
@@ -92,5 +93,26 @@ class DeliveryZone extends Model
     protected function etaLabel(): Attribute
     {
         return Attribute::get(fn () => delivery_eta_label((int) $this->eta_minutes));
+    }
+
+    public function displayName(): string
+    {
+        return (string) translate_seeded_value('locations.zones.'.$this->slug, $this->name);
+    }
+
+    public function displayCity(): string
+    {
+        $city = (string) $this->city;
+
+        if ($city === '') {
+            return '';
+        }
+
+        return (string) translate_seeded_value('locations.cities.'.Str::slug($city), $city);
+    }
+
+    public function displayHubName(): string
+    {
+        return (string) translate_seeded_value('locations.hubs.'.$this->hub_code, $this->hub_name);
     }
 }

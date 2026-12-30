@@ -28,14 +28,14 @@
         @endif
         <div class="hero-content">
             @if($heroBanner?->badge_text)
-                <span class="hero-eyebrow"><x-icon name="truck" :size="14" /> {{ $heroBanner->badge_text }}</span>
+                <span class="hero-eyebrow"><x-icon name="truck" :size="14" /> {{ $heroBanner->displayBadgeText() }}</span>
             @endif
-            <h1 class="hero-title">{{ $heroBanner?->title ?? __('store/home.hero_title_fallback') }}</h1>
-            <p class="hero-text">{{ $heroBanner?->subtitle ?? __('store/home.hero_subtitle_fallback') }}</p>
+            <h1 class="hero-title">{{ $heroBanner?->displayTitle() ?? __('store/home.hero_title_fallback') }}</h1>
+            <p class="hero-text">{{ $heroBanner?->displaySubtitle() ?? __('store/home.hero_subtitle_fallback') }}</p>
 
             <div class="hero-actions">
                 <a href="{{ url($heroBanner?->cta_url ?? '/shop') }}" class="btn btn-primary btn-lg">
-                    {{ $heroBanner?->cta_label ?? __('store/home.hero_cta_fallback') }}
+                    {{ $heroBanner?->displayCtaLabel() ?? __('store/home.hero_cta_fallback') }}
                     <x-icon name="arrow-right" :size="17" />
                 </a>
                 <a href="{{ route('deals.index') }}" class="btn btn-outline btn-lg">{{ __('store/home.hero_deals_link') }}</a>
@@ -174,7 +174,7 @@
             <div class="category-grid">
                 @foreach($featuredCategories as $category)
                     <a href="{{ route('categories.show', $category) }}" class="category-tile">
-                        <span class="cat-icon" style="background: {{ $category->color_hex ? $category->color_hex.'1a' : '#eaf4ee' }}; color: {{ $category->color_hex ?: '#1f6f50' }};">
+                        <span class="cat-icon" style="--cat-color: {{ $category->color_hex ?: '#1f6f50' }};">
                             <x-icon :name="$categoryIcons[$category->slug] ?? 'bag'" :size="23" />
                         </span>
                         <h3>{{ $category->name }}</h3>
@@ -214,15 +214,15 @@
                         @endif
                         <div>
                             @if($banner->badge_text)
-                                <span class="badge badge-solid">{{ $banner->badge_text }}</span>
+                                <span class="badge badge-solid">{{ $banner->displayBadgeText() }}</span>
                             @endif
-                            <h3 style="margin-top: 10px;">{{ $banner->title }}</h3>
-                            <p>{{ $banner->subtitle }}</p>
+                            <h3 style="margin-top: 10px;">{{ $banner->displayTitle() }}</h3>
+                            <p>{{ $banner->displaySubtitle() }}</p>
                         </div>
                         @if($banner->cta_label)
                             <div>
                                 <a href="{{ url($banner->cta_url ?? '/shop') }}" class="btn btn-light btn-sm">
-                                    {{ $banner->cta_label }}
+                                    {{ $banner->displayCtaLabel() }}
                                     <x-icon name="arrow-right" :size="15" />
                                 </a>
                             </div>
@@ -284,10 +284,10 @@
             @foreach($zones as $zone)
                 <div class="zone-card">
                     <div class="zone-card-top">
-                        <h3>{{ $zone->name }}</h3>
+                        <h3>{{ $zone->displayName() }}</h3>
                         <span class="badge badge-teal">{{ __('store/home.eta_minutes', ['count' => $zone->eta_minutes]) }}</span>
                     </div>
-                    <p>{{ $zone->city }} · {{ $zone->hub_name }}</p>
+                    <p>{{ $zone->displayCity() }} · {{ $zone->displayHubName() }}</p>
                     <span class="zone-note">{{ __('store/home.zone_free_delivery_note', ['threshold' => format_egp($zone->free_delivery_threshold, false), 'fee' => format_egp($zone->delivery_fee, false)]) }}</span>
                 </div>
             @endforeach

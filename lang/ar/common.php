@@ -11,4 +11,5 @@ return [
     'seconds_short' => 'ث',
     'free' => 'مجاني',
     'eta_label' => ':min-:max دقيقة',
+    'datetime_format' => ':date الساعة :time',
 ];

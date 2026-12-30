@@ -72,4 +72,18 @@ class DeliverySlot extends Model
     {
         return Attribute::get(fn () => substr((string) $this->starts_at, 0, 5).' – '.substr((string) $this->ends_at, 0, 5));
     }
+
+    public function displayLabel(): string
+    {
+        $label = (string) $this->label;
+        $isSeededLabel = collect(config('quickman.delivery.dawn_slot_windows', []))
+            ->pluck('label')
+            ->contains($label);
+
+        if ($this->period && ($label === '' || $isSeededLabel)) {
+            return $this->period->label();
+        }
+
+        return $label;
+    }
 }

@@ -23,7 +23,7 @@
         <div>
             <h1>{{ $activeCategory?->name ?? __('store/shop.all_groceries') }}</h1>
             <p>
-                {{ $products->total() }} {{ $products->total() === 1 ? __('store/shop.product_count_one') : __('store/shop.product_count_many') }}
+                {{ $products->total() === 1 ? __('store/shop.product_count_one', ['count' => $products->total()]) : __('store/shop.product_count_many', ['count' => $products->total()]) }}
                 @if($filters['search'])
                     {{ __('store/shop.matching_search', ['term' => $filters['search']]) }}
                 @endif

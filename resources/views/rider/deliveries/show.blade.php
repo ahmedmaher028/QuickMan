@@ -16,7 +16,7 @@
             <p>
                 {{ $order->user?->name ?? __('rider/deliveries/show.customer') }}
                 @if($order->deliveryZone)
-                    · {{ $order->deliveryZone->name }} ({{ $order->deliveryZone->hub_name }})
+                    · {{ $order->deliveryZone->displayName() }} ({{ $order->deliveryZone->displayHubName() }})
                 @endif
                 · {{ format_egp($order->total, false) }}
             </p>
@@ -57,11 +57,11 @@
                 <div class="adm-dl">
                     <div>
                         <span>{{ __('rider/deliveries/show.pickup_hub') }}</span>
-                        <strong>{{ $order->deliveryZone?->hub_name ?? __('rider/deliveries/show.quickhub') }}</strong>
+                        <strong>{{ $order->deliveryZone?->displayHubName() ?? __('rider/deliveries/show.quickhub') }}</strong>
                     </div>
                     <div>
                         <span>{{ __('rider/deliveries/show.delivery_zone') }}</span>
-                        <strong>{{ $order->deliveryZone?->name ?? '—' }}</strong>
+                        <strong>{{ $order->deliveryZone?->displayName() ?? '—' }}</strong>
                     </div>
                     <div>
                         <span>{{ __('rider/deliveries/show.customer') }}</span>
@@ -95,7 +95,7 @@
 
                 <div class="adm-section-label">{{ __('rider/deliveries/show.dropoff_address') }}</div>
                 <p style="font-size: 13px; color: var(--adm-ink-soft);">
-                    {{ $order->shipping_snapshot['formatted'] ?? __('rider/deliveries/show.address_unavailable') }}
+                    {{ $order->displayShippingAddress() ?? __('rider/deliveries/show.address_unavailable') }}
                 </p>
 
                 @if($order->leave_at_door)
@@ -152,7 +152,7 @@
                         <div class="adm-list-row-main">
                             <span class="badge badge-{{ $history->to_status->color() }}">{{ $history->to_status->label() }}</span>
                             @if($history->note)
-                                <div class="adm-list-row-sub" style="margin-top: 4px;">{{ $history->note }}</div>
+                                <div class="adm-list-row-sub" style="margin-top: 4px;">{{ $history->displayNote() }}</div>
                             @endif
                         </div>
                         <div class="adm-list-row-end adm-muted adm-small">

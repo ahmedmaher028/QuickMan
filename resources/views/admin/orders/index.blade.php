@@ -27,7 +27,7 @@
         <select name="zone" class="adm-select" aria-label="{{ __('admin/orders/index.filter_hub_aria') }}">
             <option value="">{{ __('admin/orders/index.all_hubs') }}</option>
             @foreach($zones as $zone)
-                <option value="{{ $zone->id }}" @selected((string) request('zone') === (string) $zone->id)>{{ $zone->name }}</option>
+                <option value="{{ $zone->id }}" @selected((string) request('zone') === (string) $zone->id)>{{ $zone->displayName() }}</option>
             @endforeach
         </select>
         <select name="delivery_type" class="adm-select" aria-label="{{ __('admin/orders/index.filter_delivery_aria') }}">
@@ -75,7 +75,7 @@
                                 <div>{{ $order->user?->name ?? __('admin/orders/index.guest') }}</div>
                                 <div class="adm-row-sub">{{ $order->user?->phone }}</div>
                             </td>
-                            <td>{{ $order->deliveryZone?->name ?? '—' }}</td>
+                            <td>{{ $order->deliveryZone?->displayName() ?? '—' }}</td>
                             <td>
                                 <span class="badge badge-{{ $order->delivery_type->value === 'quick_now' ? 'orange' : 'sky' }}">
                                     {{ $order->delivery_type->value === 'quick_now' ? __('admin/orders/index.quick_now') : __('admin/orders/index.quick_dawn') }}

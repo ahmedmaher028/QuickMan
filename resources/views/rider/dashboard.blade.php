@@ -75,7 +75,7 @@
                                 </div>
                                 <div class="adm-row-sub" style="margin-top: 3px;">
                                     <x-icon name="map-pin" :size="12" />
-                                    {{ $order->deliveryZone?->name ?? __('rider/dashboard.zone') }} · {{ $order->items->sum('quantity') === 1 ? __('rider/dashboard.item_count_one', ['count' => $order->items->sum('quantity')]) : __('rider/dashboard.item_count_many', ['count' => $order->items->sum('quantity')]) }}
+                                    {{ $order->deliveryZone?->displayName() ?? __('rider/dashboard.zone') }} · {{ $order->items->sum('quantity') === 1 ? __('rider/dashboard.item_count_one', ['count' => $order->items->sum('quantity')]) : __('rider/dashboard.item_count_many', ['count' => $order->items->sum('quantity')]) }}
                                     · {{ format_egp($order->total, false) }}
                                     @if($order->tip_amount > 0)
                                         · {{ __('rider/dashboard.tip_inline', ['amount' => format_egp($order->tip_amount, false)]) }}
@@ -108,9 +108,9 @@
                                     <span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span>
                                 </div>
                                 <div class="adm-row-sub">
-                                    {{ $order->deliveryZone?->name ?? __('rider/dashboard.zone') }}
+                                    {{ $order->deliveryZone?->displayName() ?? __('rider/dashboard.zone') }}
                                     @if($order->deliveryZone?->hub_name)
-                                        · {{ $order->deliveryZone->hub_name }}
+                                        · {{ $order->deliveryZone->displayHubName() }}
                                     @endif
                                     · {{ $order->items->sum('quantity') === 1 ? __('rider/dashboard.item_count_one', ['count' => $order->items->sum('quantity')]) : __('rider/dashboard.item_count_many', ['count' => $order->items->sum('quantity')]) }}
                                     · {{ format_egp($order->total, false) }}
@@ -142,8 +142,8 @@
                 @forelse($zones as $zone)
                     <div class="adm-list-row">
                         <div class="adm-list-row-main">
-                            <div class="adm-row-title">{{ $zone->name }}</div>
-                            <div class="adm-row-sub">{{ $zone->city }} · {{ $zone->hub_name }} · {{ $zone->eta_label }}</div>
+                            <div class="adm-row-title">{{ $zone->displayName() }}</div>
+                            <div class="adm-row-sub">{{ $zone->displayCity() }} · {{ $zone->displayHubName() }} · {{ $zone->eta_label }}</div>
                         </div>
                         <div class="adm-list-row-end">
                             <span class="badge badge-teal">{{ format_egp($zone->delivery_fee, false) }}</span>
@@ -165,7 +165,7 @@
                     <div class="adm-list-row">
                         <div class="adm-list-row-main">
                             <div class="adm-row-title">{{ $order->order_number }}</div>
-                            <div class="adm-row-sub">{{ $order->user?->name ?? __('rider/dashboard.customer') }} · {{ $order->deliveryZone?->name ?? __('rider/dashboard.zone') }}</div>
+                            <div class="adm-row-sub">{{ $order->user?->name ?? __('rider/dashboard.customer') }} · {{ $order->deliveryZone?->displayName() ?? __('rider/dashboard.zone') }}</div>
                         </div>
                         <div class="adm-list-row-end">
                             <div class="adm-row-title">{{ format_egp($order->total, false) }}</div>

@@ -32,8 +32,8 @@
                                 <span class="badge badge-{{ $banner->scheduleBadgeClass() }}">{{ $banner->scheduleLabel() }}</span>
                                 <span class="adm-banner-sort">{{ __('admin/banners/index.sort', ['order' => $banner->sort_order]) }}</span>
                             </div>
-                            <h3>{{ $banner->title }}</h3>
-                            <p>{{ $banner->subtitle ?: $banner->cta_label.' → '.$banner->cta_url }}</p>
+                            <h3>{{ $banner->displayTitle() }}</h3>
+                            <p>{{ $banner->displaySubtitle() ?: $banner->displayCtaLabel().' → '.$banner->cta_url }}</p>
                             @if($banner->starts_at || $banner->ends_at)
                                 <p class="adm-banner-schedule">
                                     {{ $banner->starts_at?->translatedFormat('M j, Y H:i') ?? __('admin/banners/index.now') }} → {{ $banner->ends_at?->translatedFormat('M j, Y H:i') ?? __('admin/banners/index.open') }}
@@ -47,7 +47,7 @@
                             @csrf
                             <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">{{ $banner->is_active ? __('admin/banners/index.hide') : __('admin/banners/index.show') }}</button>
                         </form>
-                        <form method="POST" action="{{ route('admin.banners.destroy', $banner) }}" data-confirm="{{ __('admin/banners/index.delete_confirm', ['title' => $banner->title]) }}">
+                        <form method="POST" action="{{ route('admin.banners.destroy', $banner) }}" data-confirm="{{ __('admin/banners/index.delete_confirm', ['title' => $banner->displayTitle()]) }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">{{ __('admin/banners/index.delete') }}</button>

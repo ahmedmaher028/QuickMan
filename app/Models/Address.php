@@ -51,7 +51,7 @@ class Address extends Model
                 __('models.address.building', ['value' => $this->building]),
                 $this->floor ? __('models.address.floor', ['value' => $this->floor]) : null,
                 $this->apartment ? __('models.address.apartment', ['value' => $this->apartment]) : null,
-                $this->deliveryZone?->name,
+                $this->deliveryZone?->displayName(),
             ];
 
             return implode(', ', array_filter($parts));

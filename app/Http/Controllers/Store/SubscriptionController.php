@@ -50,7 +50,7 @@ class SubscriptionController extends Controller
 
         return redirect()->to(route('account.index').'#subscription')
             ->with('success', __('flash.subscription.activated', [
-                'plan' => $plan->name,
+                'plan' => $plan->displayName(),
                 'date' => $subscription->ends_at->translatedFormat('M j, Y'),
             ]));
     }

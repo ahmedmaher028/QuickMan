@@ -13,7 +13,7 @@
     <div class="page-head">
         <div>
             <h1>{{ __('account/order-show.heading', ['order' => $order->order_number]) }}</h1>
-            <p>{{ __('account/order-show.placed', ['date' => $order->created_at?->translatedFormat('F j, Y \a\t g:i A')]) }}</p>
+            <p>{{ __('account/order-show.placed', ['date' => format_local_datetime($order->created_at, true)]) }}</p>
         </div>
         <div class="account-actions">
             <span class="badge badge-{{ $order->status->color() }}" style="padding: 7px 12px; font-size: 12.5px;">{{ $order->status->label() }}</span>
@@ -36,7 +36,7 @@
                 @if($order->status->value === 'delivered')
                     {{ __('account/order-show.delivered_notice', ['time' => $order->delivered_at?->diffForHumans() ?? __('account/order-show.recently')]) }}
                 @elseif($order->status->value === 'cancelled')
-                    {{ __('account/order-show.cancelled_notice', ['time' => $order->cancelled_at?->diffForHumans() ?? __('account/order-show.recently')]) }}@if($order->cancellation_reason) — {{ $order->cancellation_reason }}@endif.
+                    {{ __('account/order-show.cancelled_notice', ['time' => $order->cancelled_at?->diffForHumans() ?? __('account/order-show.recently')]) }}@if($order->cancellation_reason) — {{ $order->displayCancellationReason() }}@endif.
                 @else
                     {{ __('account/order-show.refunded_notice') }}
                 @endif
@@ -133,7 +133,7 @@
                             <div class="timeline-item">
                                 <span class="badge badge-{{ $entry->to_status->color() }}">{{ $entry->to_status->label() }}</span>
                                 @if($entry->note)
-                                    <p>{{ $entry->note }}</p>
+                                    <p>{{ $entry->displayNote() }}</p>
                                 @endif
                                 <span class="timeline-time">
                                     {{ $entry->created_at?->translatedFormat('M j, g:i A') }}
@@ -154,11 +154,11 @@
                 <div class="order-info-list">
                     <div>
                         <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.address') }}</span>
-                        <strong>{{ $order->shipping_snapshot['formatted'] ?? $order->address?->formatted_address ?? __('account/order-show.not_available') }}</strong>
+                        <strong>{{ $order->displayShippingAddress() ?? __('account/order-show.not_available') }}</strong>
                     </div>
                     <div>
                         <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.hub') }}</span>
-                        <strong>{{ $order->deliveryZone?->hub_name }} · {{ $order->deliveryZone?->name }}</strong>
+                        <strong>{{ $order->deliveryZone?->displayHubName() }} · {{ $order->deliveryZone?->displayName() }}</strong>
                     </div>
                     <div>
                         <span style="color: var(--qm-muted); display: block; font-size: 12px;">{{ __('account/order-show.delivery_mode') }}</span>
@@ -214,7 +214,7 @@
                     @endif
                     @if($order->subscription_discount_amount > 0)
                         <div class="summary-row discount">
-                            <span>{{ __('account/order-show.membership_discount') }} @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
+                            <span>{{ __('account/order-show.membership_discount') }} @if($order->subscription?->plan) ({{ $order->subscription->plan->displayName() }}) @endif</span>
                             <span>-{{ format_egp($order->subscription_discount_amount) }}</span>
                         </div>
                     @endif

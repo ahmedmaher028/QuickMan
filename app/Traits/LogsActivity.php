@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Lang;
 
 trait LogsActivity
 {
@@ -36,7 +37,14 @@ trait LogsActivity
             ?? $this->getAttribute('code')
             ?? '#'.$this->getKey();
 
-        return class_basename($this)." {$label}";
+        $subject = class_basename($this);
+        $subjectKey = 'audit.subjects.'.$subject;
+
+        if (Lang::has($subjectKey, 'en')) {
+            $subject = __($subjectKey);
+        }
+
+        return "{$subject} {$label}";
     }
 
     public function recordActivity(string $event, string $description, array $properties = []): void

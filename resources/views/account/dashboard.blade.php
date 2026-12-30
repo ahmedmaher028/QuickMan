@@ -55,7 +55,7 @@
             <div class="stat-label">{{ __('account/dashboard.membership') }}</div>
             <div class="stat-value" style="font-size: 20px; margin-top: 10px;">
                 @if($currentSubscription?->plan)
-                    <span class="badge badge-teal">{{ $currentSubscription->plan->name }}@if($currentSubscription->isCancelled()) {{ __('account/dashboard.cancelling_suffix') }} @endif</span>
+                    <span class="badge badge-teal">{{ $currentSubscription->plan->displayName() }}@if($currentSubscription->isCancelled()) {{ __('account/dashboard.cancelling_suffix') }} @endif</span>
                 @elseif($user->isActiveQuickPass())
                     <span class="badge badge-teal">{{ __('account/dashboard.quickpass_active', ['percent' => (int) round($user->cashbackRate() * 100)]) }}</span>
                 @else
@@ -84,7 +84,7 @@
                 <div class="list-row">
                     <div>
                         <a href="{{ route('orders.show', $order) }}" class="list-row-title">{{ $order->order_number }}</a>
-                        <div class="list-row-sub">{{ $order->created_at?->translatedFormat('M j, g:i A') }} · {{ $order->deliveryZone?->name }}</div>
+                        <div class="list-row-sub">{{ $order->created_at?->translatedFormat('M j, g:i A') }} · {{ $order->deliveryZone?->displayName() }}</div>
                     </div>
                     <div class="list-row-end">
                         <strong>{{ format_egp($order->total, false) }}</strong>
@@ -138,7 +138,7 @@
                             <label class="form-label" for="address-zone">{{ __('account/dashboard.delivery_area') }}</label>
                             <select id="address-zone" name="delivery_zone_id" required class="form-control">
                                 @foreach($zones as $zone)
-                                    <option value="{{ $zone->id }}" @selected((int) old('delivery_zone_id') === $zone->id)>{{ $zone->name }} ({{ $zone->city }})</option>
+                                    <option value="{{ $zone->id }}" @selected((int) old('delivery_zone_id') === $zone->id)>{{ $zone->displayName() }} ({{ $zone->displayCity() }})</option>
                                 @endforeach
                             </select>
                             @error('delivery_zone_id')<span class="form-error">{{ $message }}</span>@enderror
@@ -205,7 +205,7 @@
         @if($currentSubscription)
             <div class="subscription-active-panel" style="margin-bottom: 14px;">
                 <div>
-                    <strong style="font-size: 16px;">{{ $currentSubscription->plan?->name ?? __('account/dashboard.quickpass_membership') }}</strong>
+                    <strong style="font-size: 16px;">{{ $currentSubscription->plan?->displayName() ?? __('account/dashboard.quickpass_membership') }}</strong>
                     <p style="margin: 4px 0 0; font-size: 13px; color: var(--qm-muted);">
                         <span class="badge badge-{{ $currentSubscription->isCancelled() ? 'amber' : 'teal' }}">{{ $currentSubscription->isCancelled() ? __('account/dashboard.status_cancelled_active') : __('account/dashboard.status_active') }}</span>
                         {{ $currentSubscription->starts_at?->translatedFormat('M j, Y') }} → {{ $currentSubscription->ends_at?->translatedFormat('M j, Y') }}
@@ -242,7 +242,7 @@
                     <tbody>
                         @foreach($subscriptionHistory as $subscription)
                             <tr>
-                                <td><strong>{{ $subscription->plan?->name ?? __('account/dashboard.plan_fallback') }}</strong></td>
+                                <td><strong>{{ $subscription->plan?->displayName() ?? __('account/dashboard.plan_fallback') }}</strong></td>
                                 <td><span class="badge badge-{{ $subscription->status === 'active' ? 'teal' : ($subscription->status === 'cancelled' ? 'amber' : 'slate') }}">{{ __('account/dashboard.subscription_status_'.$subscription->status) }}</span></td>
                                 <td>{{ $subscription->starts_at?->translatedFormat('M j, Y') }}</td>
                                 <td>{{ $subscription->ends_at?->translatedFormat('M j, Y') }}</td>
@@ -261,7 +261,7 @@
             @forelse($walletTransactions as $transaction)
                 <div class="list-row">
                     <div>
-                        <div class="list-row-title">{{ $transaction->description }}</div>
+                        <div class="list-row-title">{{ $transaction->displayDescription() }}</div>
                         <div class="list-row-sub">{{ $transaction->type->label() }} · {{ $transaction->created_at?->translatedFormat('M j, Y') }}</div>
                     </div>
                     <span class="ledger-amount {{ $transaction->type->isAddition() ? 'credit' : 'debit' }}">

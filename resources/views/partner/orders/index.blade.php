@@ -51,7 +51,7 @@
                                 <div class="adm-row-sub">{{ $order->user?->phone }}</div>
                             </td>
                             <td>{{ $order->items_count }}</td>
-                            <td>{{ $order->deliveryZone?->name ?? '—' }}</td>
+                            <td>{{ $order->deliveryZone?->displayName() ?? '—' }}</td>
                             <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
                             <td><strong>{{ format_egp($order->total, false) }}</strong></td>
                             <td>

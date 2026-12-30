@@ -112,7 +112,7 @@
                                     @foreach($zones as $zone)
                                         <label class="adm-check">
                                             <input type="checkbox" name="zone_ids[]" value="{{ $zone->id }}" @checked(in_array($zone->id, $assignedZoneIds, true))>
-                                            {{ $zone->name }} <span class="adm-muted adm-small">{{ $zone->city }}</span>
+                                            {{ $zone->displayName() }} <span class="adm-muted adm-small">{{ $zone->displayCity() }}</span>
                                         </label>
                                     @endforeach
                                 </div>

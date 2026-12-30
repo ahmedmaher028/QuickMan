@@ -13,7 +13,7 @@
     <div class="adm-detail-head">
         <div>
             <h2>{{ $ticket->subject }}</h2>
-            <p>{{ __('admin/tickets/show.opened', ['date' => $ticket->created_at?->translatedFormat('M j, Y \a\t g:i A'), 'name' => $ticket->user?->name ?? __('admin/tickets/show.guest')]) }}</p>
+            <p>{{ __('admin/tickets/show.opened', ['date' => format_local_datetime($ticket->created_at), 'name' => $ticket->user?->name ?? __('admin/tickets/show.guest')]) }}</p>
         </div>
         <div class="adm-toolbar">
             <span class="badge badge-{{ $ticket->priority === 'high' ? 'rose' : ($ticket->priority === 'low' ? 'slate' : 'sky') }}">

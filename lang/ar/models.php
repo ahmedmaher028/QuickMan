@@ -30,4 +30,22 @@ return [
     'address.apartment' => 'شقة :value',
 
     'product.default_unit' => 'قطعة واحدة',
+
+    'product.nutrition_calories' => 'السعرات الحرارية',
+    'product.nutrition_protein' => 'البروتين',
+    'product.nutrition_carbs' => 'الكربوهيدرات',
+    'product.nutrition_storage' => 'التخزين',
+    'product.storage_chilled' => 'يُحفظ مبردًا عند 2–4°م',
+    'product.storage_chilled_ascii' => 'يُحفظ مبردًا عند 2-4°م',
+    'product.storage_cool_dry' => 'مكان بارد وجاف',
+    'product.instructions_chilled' => 'يُحفظ مبردًا عند 2–4°م ويُستهلك خلال 72 ساعة من الفتح.',
+    'product.instructions_chilled_ascii' => 'يُحفظ مبردًا عند 2-4°م ويُستهلك خلال 72 ساعة.',
+    'product.instructions_cool_dry' => 'يُحفظ في مكان بارد وجاف بعيدًا عن أشعة الشمس المباشرة.',
+
+    'order_history.order_placed' => 'تم تقديم الطلب عبر متجر QuickMan.',
+    'order_history.status_updated' => 'تم تحديث الحالة بواسطة عمليات QuickHub.',
+
+    'order.cancel_reason_customer_schedule' => 'قام العميل بتحديث جدول التوصيل',
+
+    'wallet_transaction.welcome_bonus' => 'مكافأة QuickWallet الترحيبية',
 ];

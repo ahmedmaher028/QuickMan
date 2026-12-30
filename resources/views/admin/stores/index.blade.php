@@ -37,7 +37,7 @@
                             <span class="badge badge-slate">{{ $store->typeLabel() }}</span>
                         </h3>
                         <p>
-                            {{ $store->city ?: __('admin/stores/index.no_city') }} · <span class="adm-code">{{ $store->slug }}</span>
+                            {{ $store->displayCity() ?: __('admin/stores/index.no_city') }} · <span class="adm-code">{{ $store->slug }}</span>
                             @if($store->domain)
                                 · {{ $store->domain }}
                             @endif
@@ -97,7 +97,7 @@
                                 </div>
                             </div>
                             @if($store->rejection_reason)
-                                <p class="adm-small" style="margin-top: 8px; color: #b32626;"><strong>{{ __('admin/stores/index.rejection_reason') }}</strong> {{ $store->rejection_reason }}</p>
+                                <p class="adm-small adm-text-danger" style="margin-top: 8px;"><strong>{{ __('admin/stores/index.rejection_reason') }}</strong> {{ $store->rejection_reason }}</p>
                             @endif
                         </div>
                         <div>

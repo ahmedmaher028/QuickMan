@@ -11,4 +11,5 @@ return [
     'seconds_short' => 's',
     'free' => 'Free',
     'eta_label' => ':min-:max min',
+    'datetime_format' => ':date at :time',
 ];

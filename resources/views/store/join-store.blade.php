@@ -73,7 +73,7 @@
                         <select id="governorate_id" name="governorate_id" class="form-control">
                             <option value="">{{ __('store/join-store.choose_governorate') }}</option>
                             @foreach($governorates as $governorate)
-                                <option value="{{ $governorate->id }}" @selected((int) old('governorate_id') === $governorate->id)>{{ $governorate->name }}</option>
+                                <option value="{{ $governorate->id }}" @selected((int) old('governorate_id') === $governorate->id)>{{ $governorate->displayName() }}</option>
                             @endforeach
                         </select>
                         @error('governorate_id')<span class="form-error">{{ $message }}</span>@enderror

@@ -39,12 +39,12 @@ class LocationService
 
                 return [
                     'id' => $city->id,
-                    'name' => $city->name,
+                    'name' => $city->displayName(),
                     'slug' => $city->slug,
                     'zones' => $cityZones->map(fn (DeliveryZone $zone): array => [
                         'id' => $zone->id,
-                        'name' => $zone->name,
-                        'hub' => $zone->hub_name,
+                        'name' => $zone->displayName(),
+                        'hub' => $zone->displayHubName(),
                         'fee' => (float) $zone->delivery_fee,
                         'eta' => $zone->eta_label,
                         'free_over' => (float) $zone->free_delivery_threshold,
@@ -54,7 +54,7 @@ class LocationService
 
             return [
                 'id' => $governorate->id,
-                'name' => $governorate->name,
+                'name' => $governorate->displayName(),
                 'slug' => $governorate->slug,
                 'cities' => $cities,
             ];

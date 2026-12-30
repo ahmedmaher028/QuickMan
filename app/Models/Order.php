@@ -59,6 +59,14 @@ class Order extends Model
 {
     use BelongsToStore, Filterable, HasFactory, LogsActivity, SoftDeletes;
 
+    private const KNOWN_CANCELLATION_REASONS = [
+        'Customer updated schedule' => 'models.order.cancel_reason_customer_schedule',
+        'Cancelled by admin' => 'flash.order.cancelled_by_admin',
+        'Cancelled by store partner' => 'flash.order.cancelled_by_store',
+        'Cancelled by customer' => 'flash.order.cancelled_by_customer',
+        'Order cancelled' => 'flash.order.cancelled_default',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -151,6 +159,37 @@ class Order extends Model
     public function canBeCancelledByCustomer(): bool
     {
         return $this->status instanceof OrderStatus && $this->status->isCancellable();
+    }
+
+    public function displayCancellationReason(): ?string
+    {
+        return translate_known_copy($this->cancellation_reason, self::KNOWN_CANCELLATION_REASONS);
+    }
+
+    public function displayShippingAddress(): ?string
+    {
+        $snapshot = $this->shipping_snapshot;
+
+        if (! is_array($snapshot) || $snapshot === []) {
+            return $this->address?->formatted_address;
+        }
+
+        if (! isset($snapshot['street']) && ! isset($snapshot['building'])) {
+            return $snapshot['formatted'] ?? $this->address?->formatted_address;
+        }
+
+        $zone = $this->deliveryZone?->displayName()
+            ?? translate_location_name('zones', $snapshot['zone_name'] ?? null);
+
+        $parts = [
+            $snapshot['street'] ?? null,
+            ! empty($snapshot['building']) ? __('models.address.building', ['value' => $snapshot['building']]) : null,
+            ! empty($snapshot['floor']) ? __('models.address.floor', ['value' => $snapshot['floor']]) : null,
+            ! empty($snapshot['apartment']) ? __('models.address.apartment', ['value' => $snapshot['apartment']]) : null,
+            $zone,
+        ];
+
+        return implode(', ', array_filter($parts)) ?: ($snapshot['formatted'] ?? null);
     }
 
     public function scopeDelivered(Builder $query): Builder

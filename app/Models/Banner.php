@@ -8,6 +8,7 @@ use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Lang;
 
 #[Fillable([
     'store_id',
@@ -113,5 +114,48 @@ class Banner extends Model
             'expired' => 'rose',
             default => 'slate',
         };
+    }
+
+    public function displayTitle(): string
+    {
+        return (string) $this->translateCopy('title');
+    }
+
+    public function displaySubtitle(): ?string
+    {
+        return $this->translateCopy('subtitle');
+    }
+
+    public function displayBadgeText(): ?string
+    {
+        return $this->translateCopy('badge_text');
+    }
+
+    public function displayCtaLabel(): ?string
+    {
+        return $this->translateCopy('cta_label');
+    }
+
+    private function translateCopy(string $field): ?string
+    {
+        $value = $this->getAttribute($field);
+
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        $title = (string) $this->getAttribute('title');
+        $english = Lang::get('banners.items', [], 'en');
+        $entry = is_array($english) ? ($english[$title] ?? null) : null;
+
+        if (! is_array($entry) || ($entry[$field] ?? null) !== $value) {
+            return $value;
+        }
+
+        $localized = Lang::get('banners.items');
+
+        return is_array($localized) && isset($localized[$title][$field])
+            ? (string) $localized[$title][$field]
+            : $value;
     }
 }

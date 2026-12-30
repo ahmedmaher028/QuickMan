@@ -6,7 +6,7 @@
 @section('content')
     <div class="adm-page-head">
         <div>
-            <h2 style="font-size: 20px;">{{ $banner->title }}</h2>
+            <h2 style="font-size: 20px;">{{ $banner->displayTitle() }}</h2>
             <p>{{ __('admin/banners/edit.subtitle') }}</p>
         </div>
         <div class="adm-toolbar">

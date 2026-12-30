@@ -1,6 +1,8 @@
 <?php
 
 use App\Services\SettingService;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Route;
 
 if (! function_exists('format_egp')) {
@@ -110,5 +112,87 @@ if (! function_exists('delivery_eta_label')) {
         $max = $minutes + 10;
 
         return __('common.eta_label', ['min' => $minutes, 'max' => $max]);
+    }
+}
+
+if (! function_exists('format_local_datetime')) {
+    /**
+     * Format a date and time with a localized connector word.
+     */
+    function format_local_datetime(?CarbonInterface $date, bool $longMonth = false): string
+    {
+        if (! $date) {
+            return '';
+        }
+
+        return __('common.datetime_format', [
+            'date' => $date->translatedFormat($longMonth ? 'F j, Y' : 'M j, Y'),
+            'time' => $date->translatedFormat('g:i A'),
+        ]);
+    }
+}
+
+if (! function_exists('translate_seeded_value')) {
+    /**
+     * Translate a stored seeded value only while it still matches the English default.
+     */
+    function translate_seeded_value(string $key, ?string $value): ?string
+    {
+        if ($value === null || $value === '' || ! Lang::has($key, 'en')) {
+            return $value;
+        }
+
+        if ($value !== Lang::get($key, [], 'en')) {
+            return $value;
+        }
+
+        return __($key);
+    }
+}
+
+if (! function_exists('translate_known_copy')) {
+    /**
+     * Translate a stored value that matches one of the known English defaults.
+     *
+     * @param  array<string, string>  $keys
+     */
+    function translate_known_copy(?string $value, array $keys): ?string
+    {
+        if ($value === null || $value === '') {
+            return $value;
+        }
+
+        $key = $keys[$value] ?? null;
+
+        if (! $key || ! Lang::has($key, 'en') || $value !== Lang::get($key, [], 'en')) {
+            return $value;
+        }
+
+        return __($key);
+    }
+}
+
+if (! function_exists('translate_location_name')) {
+    /**
+     * Translate a seeded Egyptian location name in the given group
+     * (governorates, cities, zones, hubs), preserving custom names.
+     */
+    function translate_location_name(string $group, ?string $value): ?string
+    {
+        if ($value === null || $value === '' || app()->getLocale() === 'en') {
+            return $value;
+        }
+
+        $english = Lang::get('locations.'.$group, [], 'en');
+
+        if (is_array($english)) {
+            $slug = array_search($value, $english, true);
+
+            if ($slug !== false) {
+                return __('locations.'.$group.'.'.$slug);
+            }
+        }
+
+        return $value;
     }
 }

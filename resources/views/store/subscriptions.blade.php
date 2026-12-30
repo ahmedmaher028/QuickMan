@@ -21,7 +21,7 @@
         <section class="panel subscription-active-panel">
             <div>
                 <span class="eyebrow">{{ __('store/subscriptions.active_eyebrow') }}</span>
-                <h2>{{ $current->plan?->name ?? __('store/subscriptions.default_plan_name') }}</h2>
+                <h2>{{ $current->plan?->displayName() ?? __('store/subscriptions.default_plan_name') }}</h2>
                 <p>
                     <span class="badge badge-{{ $current->isCancelled() ? 'amber' : 'teal' }}">{{ $current->isCancelled() ? __('store/subscriptions.status_cancelled_active') : __('store/subscriptions.status_active') }}</span>
                     <span style="margin-inline-start: 8px;">{{ $current->starts_at?->translatedFormat('M j, Y') }} → {{ $current->ends_at?->translatedFormat('M j, Y') }}</span>
@@ -65,7 +65,7 @@
                             @if($plan->is_popular)
                                 <span class="subscription-popular-badge">{{ __('store/subscriptions.most_popular') }}</span>
                             @endif
-                            <h3>{{ $plan->name }}</h3>
+                            <h3>{{ $plan->displayName() }}</h3>
                             <div class="subscription-price">
                                 <strong>{{ format_egp($plan->price, false) }}</strong>
                                 <span>/ {{ $cycle === 'yearly' ? __('store/subscriptions.per_year') : __('store/subscriptions.per_month') }}</span>
@@ -80,7 +80,7 @@
                                 @if((float) $plan->discount_percent > 0)
                                     <li><x-icon name="check" :size="15" /> {{ __('store/subscriptions.percent_off_subtotal', ['percent' => rtrim(rtrim(number_format((float) $plan->discount_percent, 2), '0'), '.')]) }}</li>
                                 @endif
-                                @foreach(($plan->perks ?? []) as $perk)
+                                @foreach($plan->displayPerks() as $perk)
                                     <li><x-icon name="check" :size="15" /> {{ $perk }}</li>
                                 @endforeach
                                 <li><x-icon name="check" :size="15" /> {{ __('store/subscriptions.active_for_days', ['days' => $plan->duration_days]) }}</li>
@@ -94,7 +94,7 @@
                                             <input type="checkbox" name="auto_renew" value="1" checked> {{ __('store/subscriptions.auto_renew') }}
                                         </label>
                                         <button type="submit" class="btn {{ $plan->is_popular ? 'btn-primary' : 'btn-outline' }} btn-block">
-                                            {{ $current && (int) $current->subscription_plan_id === $plan->id && $current->isActive() ? __('store/subscriptions.renew_plan') : __('store/subscriptions.choose_plan', ['plan' => $plan->name]) }}
+                                            {{ $current && (int) $current->subscription_plan_id === $plan->id && $current->isActive() ? __('store/subscriptions.renew_plan') : __('store/subscriptions.choose_plan', ['plan' => $plan->displayName()]) }}
                                         </button>
                                     </form>
                                     <p class="secure-note"><x-icon name="credit-card" :size="14" /> {{ __('store/subscriptions.simulated_payment_note') }}</p>
@@ -140,7 +140,7 @@
                         <tbody>
                             @foreach($history as $subscription)
                                 <tr>
-                                    <td><strong>{{ $subscription->plan?->name ?? __('store/subscriptions.plan_fallback') }}</strong></td>
+                                    <td><strong>{{ $subscription->plan?->displayName() ?? __('store/subscriptions.plan_fallback') }}</strong></td>
                                     <td><span class="badge badge-{{ $subscription->status === 'active' ? 'teal' : ($subscription->status === 'cancelled' ? 'amber' : 'slate') }}">{{ $subscriptionStatusLabels[$subscription->status] ?? __('store/subscriptions.status_'.$subscription->status) }}</span></td>
                                     <td>{{ $subscription->starts_at?->translatedFormat('M j, Y') }}</td>
                                     <td>{{ $subscription->ends_at?->translatedFormat('M j, Y') }}</td>

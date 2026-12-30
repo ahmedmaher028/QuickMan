@@ -25,7 +25,7 @@
         <div class="stat-card">
             <div class="stat-label">{{ __('rider/deliveries/index.available') }}</div>
             <div class="stat-value">{{ $available->count() }}</div>
-            <div class="stat-sub">{{ __('rider/deliveries/index.in_zones', ['zones' => $zones->pluck('name')->implode(', ') ?: __('rider/deliveries/index.no_zones')]) }}</div>
+            <div class="stat-sub">{{ __('rider/deliveries/index.in_zones', ['zones' => $zones->map->displayName()->implode(', ') ?: __('rider/deliveries/index.no_zones')]) }}</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">{{ __('rider/deliveries/index.completed') }}</div>
@@ -67,7 +67,7 @@
                                     <div>{{ $order->user?->name ?? __('rider/deliveries/index.customer') }}</div>
                                     <div class="adm-row-sub">{{ $order->user?->phone }}</div>
                                 </td>
-                                <td>{{ $order->deliveryZone?->name ?? '—' }}</td>
+                                <td>{{ $order->deliveryZone?->displayName() ?? '—' }}</td>
                                 <td>{{ $order->items->sum('quantity') }}</td>
                                 <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
                                 <td><strong>{{ format_egp($order->total, false) }}</strong></td>
@@ -107,7 +107,7 @@
                                     <a href="{{ route('rider.deliveries.show', $order) }}" class="adm-row-title" style="color: var(--adm-accent-dark);">{{ $order->order_number }}</a>
                                     <div class="adm-row-sub">{{ $order->created_at?->diffForHumans() }}</div>
                                 </td>
-                                <td>{{ $order->deliveryZone?->name ?? '—' }}</td>
+                                <td>{{ $order->deliveryZone?->displayName() ?? '—' }}</td>
                                 <td>{{ $order->items->sum('quantity') }}</td>
                                 <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
                                 <td><strong>{{ format_egp($order->total, false) }}</strong></td>
@@ -154,8 +154,8 @@
                                 <td>
                                     <a href="{{ route('rider.deliveries.show', $order) }}" class="adm-row-title" style="color: var(--adm-accent-dark);">{{ $order->order_number }}</a>
                                 </td>
-                                <td>{{ $order->user?->name ?? 'Customer' }}</td>
-                                <td>{{ $order->deliveryZone?->name ?? '—' }}</td>
+                                <td>{{ $order->user?->name ?? __('rider/deliveries/index.customer') }}</td>
+                                <td>{{ $order->deliveryZone?->displayName() ?? '—' }}</td>
                                 <td>{{ $order->delivered_at?->translatedFormat('M j, g:i A') ?? '—' }}</td>
                                 <td>{{ format_egp($order->tip_amount, false) }}</td>
                                 <td><strong>{{ format_egp($order->total, false) }}</strong></td>

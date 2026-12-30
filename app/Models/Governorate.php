@@ -30,4 +30,9 @@ class Governorate extends Model
     {
         return $this->hasMany(DeliveryZone::class);
     }
+
+    public function displayName(): string
+    {
+        return (string) translate_seeded_value('locations.governorates.'.$this->slug, $this->name);
+    }
 }

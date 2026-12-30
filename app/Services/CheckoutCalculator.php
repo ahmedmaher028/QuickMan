@@ -68,7 +68,7 @@ class CheckoutCalculator
             'discount_amount' => round($discountAmount, 2),
             'subscription_discount_amount' => round($subscriptionDiscount, 2),
             'subscription_id' => $subscription?->id,
-            'subscription_plan_name' => $subscriptionPlan?->name,
+            'subscription_plan_name' => $subscriptionPlan?->displayName(),
             'delivery_fee' => round($deliveryFee, 2),
             'tax_amount' => round($taxAmount, 2),
             'tip_amount' => round(max(0.0, $tipAmount), 2),

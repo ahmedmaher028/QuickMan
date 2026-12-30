@@ -140,7 +140,7 @@ class CartController extends Controller
         $zone = DeliveryZone::query()->findOrFail($request->integer('delivery_zone_id'));
         $cartService->setDeliveryZone($zone);
 
-        return back()->with('success', __('flash.cart.zone_set', ['hub' => $zone->hub_name, 'eta' => $zone->eta_label]));
+        return back()->with('success', __('flash.cart.zone_set', ['hub' => $zone->displayHubName(), 'eta' => $zone->eta_label]));
     }
 
     private function ensureItemBelongsToCurrentCart(CartItem $item, CartService $cartService): void

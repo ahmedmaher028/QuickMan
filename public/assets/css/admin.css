@@ -11,7 +11,10 @@
     --adm-border-strong: #d3cdbf;
     --adm-ink: #18231d;
     --adm-ink-soft: #435249;
-    --adm-muted: #6c7a71;
+    --adm-muted: #5f6d64;
+    --adm-btn-bg: #18231d;
+    --adm-btn-ink: #ffffff;
+    --adm-btn-hover: #2a3a30;
     --adm-radius: 14px;
     --adm-font: "Inter", "Avenir Next", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -276,16 +279,16 @@ ul { margin: 0; }
     line-height: 1.2;
     border: 1px solid transparent;
     cursor: pointer;
-    background: var(--adm-ink);
-    color: #fff;
+    background: var(--adm-btn-bg);
+    color: var(--adm-btn-ink);
     white-space: nowrap;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.adm-btn:hover { background: #2a3a30; }
+.adm-btn:hover { background: var(--adm-btn-hover); }
 .adm-btn-primary { background: var(--adm-accent); color: #fff; }
 .adm-btn-primary:hover { background: var(--adm-accent-dark); }
-.adm-btn-orange { background: var(--adm-orange); color: #fff; }
-.adm-btn-orange:hover { background: #c94a1c; }
+.adm-btn-orange { background: #c94a1c; color: #fff; }
+.adm-btn-orange:hover { background: #a83c10; }
 .adm-btn-light { background: #fff; border-color: var(--adm-border-strong); color: var(--adm-ink); }
 .adm-btn-light:hover { border-color: var(--adm-accent); color: var(--adm-accent-dark); background: #fff; }
 .adm-btn-ghost { background: transparent; color: var(--adm-ink-soft); }
@@ -312,6 +315,7 @@ ul { margin: 0; }
     border-color: var(--adm-accent);
     box-shadow: 0 0 0 3px rgba(31, 111, 80, 0.1);
 }
+.adm-input::placeholder, .adm-select::placeholder, .adm-textarea::placeholder { color: var(--adm-muted); opacity: 1; }
 .adm-textarea { resize: vertical; min-height: 80px; }
 .adm-label { display: block; font-size: 12px; font-weight: 700; color: var(--adm-ink-soft); margin-bottom: 5px; }
 .adm-field { margin-bottom: 12px; }
@@ -670,6 +674,9 @@ a.adm-delivery-card:hover { border-color: var(--adm-accent); box-shadow: 0 8px 2
     --adm-ink: #e8f0eb;
     --adm-ink-soft: #b6c8bc;
     --adm-muted: #8ba093;
+    --adm-btn-bg: #e8f0eb;
+    --adm-btn-ink: #0d1712;
+    --adm-btn-hover: #cdded4;
     color-scheme: dark;
 }
 [data-theme="dark"] .adm-topbar { background: rgba(14, 22, 18, 0.94); }
@@ -718,8 +725,22 @@ a.adm-delivery-card:hover { border-color: var(--adm-accent); box-shadow: 0 8px 2
 [data-theme="dark"] .adm-text-danger { color: #f4a4a4; }
 [data-theme="dark"] .adm-empty { color: var(--adm-muted); }
 [data-theme="dark"] .adm-auth-body { background: #0b120e; }
-[data-theme="dark"] .adm-btn-primary { color: #fff; }
+[data-theme="dark"] .adm-auth-shell { background: var(--adm-card); }
+[data-theme="dark"] .adm-auth-demo,
+[data-theme="dark"] .adm-offer-products { background: var(--adm-bg); color: var(--adm-ink); border-color: var(--adm-border); }
+[data-theme="dark"] .adm-message { background: var(--adm-bg); border-inline-start-color: var(--adm-border-strong); }
+[data-theme="dark"] .adm-message.is-staff { background: rgba(47, 155, 112, 0.12); border-inline-start-color: var(--adm-accent); }
+[data-theme="dark"] .adm-link.is-active { background: #1f6f50; color: #fff; }
+[data-theme="dark"] .adm-btn-primary { background: var(--adm-accent); color: #06150f; }
 [data-theme="dark"] .adm-btn-primary:hover { background: var(--adm-accent-dark); color: #0e1612; }
+[data-theme="dark"] .adm-btn-orange { background: var(--adm-orange); color: #06150f; }
+[data-theme="dark"] .adm-btn-orange:hover { background: #ff9768; color: #06150f; }
+[data-theme="dark"] .adm-btn:disabled { opacity: 0.55; }
+[data-theme="dark"] .adm-error,
+[data-theme="dark"] .stat-danger .stat-value { color: #f4a4a4; }
+[data-theme="dark"] .adm-stars { color: #f0c574; }
+[data-theme="dark"] .pagination li.active span { background: var(--adm-accent); color: #06150f; border-color: var(--adm-accent); }
+[data-theme="dark"] .language-switcher .locale-option.is-active { background: var(--adm-accent); color: #06150f; }
 
 @media (max-width: 720px) {
     .adm-delivery-card { flex-direction: column; align-items: flex-start; }

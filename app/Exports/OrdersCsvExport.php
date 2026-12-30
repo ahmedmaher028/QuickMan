@@ -31,7 +31,7 @@ class OrdersCsvExport
                         $order->order_number,
                         $order->user?->name,
                         $order->user?->email,
-                        $order->deliveryZone?->name,
+                        $order->deliveryZone?->displayName(),
                         $order->delivery_type?->label(),
                         $order->status?->label(),
                         $order->payment_status?->label(),

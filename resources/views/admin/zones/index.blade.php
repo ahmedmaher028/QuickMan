@@ -41,10 +41,10 @@
                             <tr>
                                 <td><span class="adm-code">{{ $zone->hub_code }}</span></td>
                                 <td>
-                                    <div class="adm-row-title">{{ $zone->name }}</div>
-                                    <div class="adm-row-sub">{{ $zone->hub_name }}</div>
+                                    <div class="adm-row-title">{{ $zone->displayName() }}</div>
+                                    <div class="adm-row-sub">{{ $zone->displayHubName() }}</div>
                                 </td>
-                                <td>{{ $zone->city }}</td>
+                                <td>{{ $zone->displayCity() }}</td>
                                 <td>{{ __('admin/zones/index.eta_value', ['count' => $zone->eta_minutes]) }}</td>
                                 <td>{{ format_egp($zone->delivery_fee, false) }}</td>
                                 <td>{{ format_egp($zone->free_delivery_threshold, false) }}</td>

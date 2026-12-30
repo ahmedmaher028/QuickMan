@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'store_id',
@@ -52,6 +53,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Product extends Model
 {
     use BelongsToStore, Filterable, HasActiveScope, HasFactory, HasSlug, LogsActivity, SoftDeletes;
+
+    private const NUTRITION_LABELS = [
+        'Calories' => 'models.product.nutrition_calories',
+        'Protein' => 'models.product.nutrition_protein',
+        'Carbs' => 'models.product.nutrition_carbs',
+        'Storage' => 'models.product.nutrition_storage',
+    ];
+
+    private const STORAGE_VALUES = [
+        'Keep chilled 2–4°C' => 'models.product.storage_chilled',
+        'Keep chilled 2-4C' => 'models.product.storage_chilled_ascii',
+        'Cool dry place' => 'models.product.storage_cool_dry',
+    ];
+
+    private const STORAGE_INSTRUCTIONS = [
+        'Store refrigerated at 2–4°C and enjoy within 72 hours of opening.' => 'models.product.instructions_chilled',
+        'Store refrigerated at 2-4C and enjoy within 72 hours.' => 'models.product.instructions_chilled_ascii',
+        'Store in a cool, dry place away from direct sunlight.' => 'models.product.instructions_cool_dry',
+    ];
 
     protected function casts(): array
     {
@@ -139,6 +159,35 @@ class Product extends Model
 
             return round((((float) $this->price - (float) $this->cost_price) / (float) $this->price) * 100, 1);
         });
+    }
+
+    /**
+     * @return list<array{label: string, value: mixed}>
+     */
+    public function displayNutritionInfo(): array
+    {
+        $items = [];
+
+        foreach (($this->nutrition_info ?? []) as $key => $value) {
+            $key = (string) $key;
+            $labelKey = self::NUTRITION_LABELS[$key] ?? null;
+            $label = $labelKey
+                ? (string) translate_seeded_value($labelKey, $key)
+                : Str::headline($key);
+
+            if ($key === 'Storage' && is_string($value)) {
+                $value = translate_known_copy($value, self::STORAGE_VALUES) ?? $value;
+            }
+
+            $items[] = ['label' => $label, 'value' => $value];
+        }
+
+        return $items;
+    }
+
+    public function displayStorageInstructions(): ?string
+    {
+        return translate_known_copy($this->storage_instructions, self::STORAGE_INSTRUCTIONS);
     }
 
     public static function normalizeFilters(array $input): array

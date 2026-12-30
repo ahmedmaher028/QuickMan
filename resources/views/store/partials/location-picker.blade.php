@@ -4,26 +4,26 @@
 
     if ($isFallbackTree) {
         $locationTree = [
-            ['id' => null, 'name' => 'Cairo', 'slug' => 'cairo', 'cities' => [
-                ['id' => null, 'name' => 'Maadi', 'slug' => 'maadi', 'zones' => []],
-                ['id' => null, 'name' => 'Zamalek', 'slug' => 'zamalek', 'zones' => []],
-                ['id' => null, 'name' => 'New Cairo', 'slug' => 'new-cairo', 'zones' => []],
-                ['id' => null, 'name' => 'Heliopolis', 'slug' => 'heliopolis', 'zones' => []],
-                ['id' => null, 'name' => 'Nasr City', 'slug' => 'nasr-city', 'zones' => []],
+            ['id' => null, 'name' => __('locations.governorates.cairo'), 'slug' => 'cairo', 'cities' => [
+                ['id' => null, 'name' => __('locations.cities.maadi'), 'slug' => 'maadi', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.zamalek'), 'slug' => 'zamalek', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.new-cairo'), 'slug' => 'new-cairo', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.heliopolis'), 'slug' => 'heliopolis', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.nasr-city'), 'slug' => 'nasr-city', 'zones' => []],
             ]],
-            ['id' => null, 'name' => 'Alexandria', 'slug' => 'alexandria', 'cities' => [
-                ['id' => null, 'name' => 'Smouha', 'slug' => 'smouha', 'zones' => []],
-                ['id' => null, 'name' => 'Sidi Gaber', 'slug' => 'sidi-gaber', 'zones' => []],
-                ['id' => null, 'name' => 'Stanley', 'slug' => 'stanley', 'zones' => []],
+            ['id' => null, 'name' => __('locations.governorates.alexandria'), 'slug' => 'alexandria', 'cities' => [
+                ['id' => null, 'name' => __('locations.cities.smouha'), 'slug' => 'smouha', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.sidi-gaber'), 'slug' => 'sidi-gaber', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.stanley'), 'slug' => 'stanley', 'zones' => []],
             ]],
-            ['id' => null, 'name' => 'Giza', 'slug' => 'giza', 'cities' => [
-                ['id' => null, 'name' => 'Dokki & Mohandessin', 'slug' => 'dokki-mohandessin', 'zones' => []],
-                ['id' => null, 'name' => 'Sheikh Zayed', 'slug' => 'sheikh-zayed', 'zones' => []],
+            ['id' => null, 'name' => __('locations.governorates.giza'), 'slug' => 'giza', 'cities' => [
+                ['id' => null, 'name' => __('locations.cities.dokki-mohandessin'), 'slug' => 'dokki-mohandessin', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.sheikh-zayed'), 'slug' => 'sheikh-zayed', 'zones' => []],
             ]],
-            ['id' => null, 'name' => 'Menofia', 'slug' => 'menofia', 'cities' => [
-                ['id' => null, 'name' => 'Shibin El Kom', 'slug' => 'shibin-el-kom', 'zones' => []],
-                ['id' => null, 'name' => 'Menouf', 'slug' => 'menouf', 'zones' => []],
-                ['id' => null, 'name' => 'Tala', 'slug' => 'tala', 'zones' => []],
+            ['id' => null, 'name' => __('locations.governorates.menofia'), 'slug' => 'menofia', 'cities' => [
+                ['id' => null, 'name' => __('locations.cities.shibin-el-kom'), 'slug' => 'shibin-el-kom', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.menouf'), 'slug' => 'menouf', 'zones' => []],
+                ['id' => null, 'name' => __('locations.cities.tala'), 'slug' => 'tala', 'zones' => []],
             ]],
         ];
     }

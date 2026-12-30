@@ -65,7 +65,7 @@
                         @forelse($plans as $plan)
                             <tr>
                                 <td>
-                                    <div class="adm-row-title">{{ $plan->name }}</div>
+                                    <div class="adm-row-title">{{ $plan->displayName() }}</div>
                                     <div class="adm-row-sub">{{ $plan->slug }}</div>
                                 </td>
                                 <td>{{ $plan->cycleLabel() }}</td>
@@ -136,7 +136,7 @@
                                     <div class="adm-row-title">{{ $subscription->user?->name ?? __('admin/subscriptions/index.deleted_customer') }}</div>
                                     <div class="adm-row-sub">{{ $subscription->user?->email }}</div>
                                 </td>
-                                <td>{{ $subscription->plan?->name ?? __('admin/subscriptions/index.plan_removed') }}</td>
+                                <td>{{ $subscription->plan?->displayName() ?? __('admin/subscriptions/index.plan_removed') }}</td>
                                 <td>
                                     <span class="badge badge-{{ $subBadge }}">{{ __('admin/subscriptions/index.status_'.$subStatus) }}</span>
                                     @if($subscription->ends_at && $subscription->ends_at->isPast() && $subStatus === 'active')

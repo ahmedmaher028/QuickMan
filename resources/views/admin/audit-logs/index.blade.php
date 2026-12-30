@@ -28,8 +28,8 @@
                         <tr>
                             <td class="adm-muted adm-small adm-nowrap">{{ $log->created_at?->translatedFormat('M j, Y · g:i A') }}</td>
                             <td>{{ $log->user?->name ?? __('admin/audit-logs/index.system') }}</td>
-                            <td><span class="badge badge-slate">{{ Str::headline($log->event) }}</span></td>
-                            <td style="white-space: normal;">{{ $log->description }}</td>
+                            <td><span class="badge badge-slate">{{ $log->displayEvent() }}</span></td>
+                            <td style="white-space: normal;">{{ $log->displayDescription() }}</td>
                             <td><span class="adm-code">{{ $log->ip_address ?? __('admin/audit-logs/index.cli') }}</span></td>
                         </tr>
                     @empty

@@ -7,16 +7,16 @@
         @endif
         <div class="ad-banner-body">
             @if($banner->badge_text)
-                <span class="badge badge-solid">{{ $banner->badge_text }}</span>
+                <span class="badge badge-solid">{{ $banner->displayBadgeText() }}</span>
             @endif
-            <h2>{{ $banner->title }}</h2>
+            <h2>{{ $banner->displayTitle() }}</h2>
             @if($banner->subtitle)
-                <p>{{ $banner->subtitle }}</p>
+                <p>{{ $banner->displaySubtitle() }}</p>
             @endif
         </div>
         @if($banner->cta_label)
             <a href="{{ url($banner->cta_url ?? '/shop') }}" class="btn btn-light btn-sm">
-                {{ $banner->cta_label }}
+                {{ $banner->displayCtaLabel() }}
                 <x-icon name="arrow-right" :size="15" />
             </a>
         @endif

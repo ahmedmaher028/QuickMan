@@ -27,7 +27,7 @@ class ZoneController extends Controller
         DeliveryZone::query()->create($data);
         $this->forgetZoneCache();
 
-        return back()->with('success', __('flash.admin.zone_added', ['name' => $data['name']]));
+        return back()->with('success', __('flash.admin.zone_added', ['name' => translate_seeded_value('locations.zones.'.($data['slug'] ?? ''), $data['name'])]));
     }
 
     public function toggle(DeliveryZone $zone): RedirectResponse
@@ -36,8 +36,8 @@ class ZoneController extends Controller
         $this->forgetZoneCache();
 
         return back()->with('success', $zone->is_active
-            ? __('flash.admin.zone_live', ['name' => $zone->name])
-            : __('flash.admin.zone_paused', ['name' => $zone->name]));
+            ? __('flash.admin.zone_live', ['name' => $zone->displayName()])
+            : __('flash.admin.zone_paused', ['name' => $zone->displayName()]));
     }
 
     public function generateSlots(): RedirectResponse

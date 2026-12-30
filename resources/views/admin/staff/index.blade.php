@@ -33,7 +33,7 @@
                                 <td>
                                     <span class="badge badge-{{ $member->role->color() }}">{{ $member->role->label() }}</span>
                                     @if($member->roles->isNotEmpty())
-                                        <div class="adm-row-sub">{{ $member->roles->pluck('name')->join(', ') }}</div>
+                                        <div class="adm-row-sub">{{ $member->roles->map->displayName()->join(', ') }}</div>
                                     @endif
                                 </td>
                                 <td>{{ $member->assigned_deliveries_count }}</td>
@@ -71,9 +71,9 @@
             @forelse($roles as $role)
                 <div class="adm-list-row">
                     <div class="adm-list-row-main">
-                        <div class="adm-row-title">{{ \Illuminate\Support\Facades\Lang::has('admin/staff/index.role_'.$role->slug) ? __('admin/staff/index.role_'.$role->slug) : $role->name }}</div>
+                        <div class="adm-row-title">{{ $role->displayName() }}</div>
                         @if($role->description)
-                            <div class="adm-list-row-sub">{{ \Illuminate\Support\Facades\Lang::has('admin/staff/index.role_desc_'.$role->slug) ? __('admin/staff/index.role_desc_'.$role->slug) : $role->description }}</div>
+                            <div class="adm-list-row-sub">{{ $role->displayDescription() }}</div>
                         @endif
                     </div>
                     <div class="adm-list-row-end">

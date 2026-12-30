@@ -23,7 +23,7 @@
                             <tr>
                                 <td>
                                     <span class="adm-code">{{ $coupon->code }}</span>
-                                    <div class="adm-row-sub">{{ $coupon->title }}</div>
+                                    <div class="adm-row-sub">{{ $coupon->displayTitle() }}</div>
                                 </td>
                                 <td>{{ $coupon->type->label() }}</td>
                                 <td>

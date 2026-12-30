@@ -60,7 +60,7 @@ class OrderService
 
         $zone = DeliveryZone::query()->findOrFail($zoneId);
         if (! $zone->is_active) {
-            throw new ZoneUnavailableException($zone->name);
+            throw new ZoneUnavailableException($zone->displayName());
         }
 
         $address = Address::query()->with('deliveryZone')->where('user_id', $user->id)->findOrFail($addressId);

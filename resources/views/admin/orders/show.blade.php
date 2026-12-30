@@ -14,10 +14,10 @@
         <div>
             <h2>{{ __('admin/orders/show.order_heading', ['order' => $order->order_number]) }}</h2>
             <p>
-                {{ __('admin/orders/show.placed', ['date' => $order->created_at?->translatedFormat('F j, Y \a\t g:i A')]) }}
+                {{ __('admin/orders/show.placed', ['date' => format_local_datetime($order->created_at, true)]) }}
                 · {{ $order->user?->name }}
                 @if($order->deliveryZone)
-                    · {{ $order->deliveryZone->name }}
+                    · {{ $order->deliveryZone->displayName() }}
                 @endif
             </p>
         </div>
@@ -76,7 +76,7 @@
                     @endif
                     @if($order->subscription_discount_amount > 0)
                         <div style="display: flex; justify-content: space-between;">
-                            <span class="adm-muted">{{ __('admin/orders/show.membership_discount') }} @if($order->subscription?->plan) ({{ $order->subscription->plan->name }}) @endif</span>
+                            <span class="adm-muted">{{ __('admin/orders/show.membership_discount') }} @if($order->subscription?->plan) ({{ $order->subscription->plan->displayName() }}) @endif</span>
                             <span class="adm-text-success">−{{ format_egp($order->subscription_discount_amount) }}</span>
                         </div>
                     @endif
@@ -116,7 +116,7 @@
                         <div class="adm-list-row-main">
                             <span class="badge badge-{{ $history->to_status->color() }}">{{ $history->to_status->label() }}</span>
                             @if($history->note)
-                                <div class="adm-list-row-sub" style="margin-top: 4px;">{{ $history->note }}</div>
+                                <div class="adm-list-row-sub" style="margin-top: 4px;">{{ $history->displayNote() }}</div>
                             @endif
                         </div>
                         <div class="adm-list-row-end adm-muted adm-small">
@@ -225,7 +225,7 @@
                     </div>
                     <div>
                         <span>{{ __('admin/orders/show.hub') }}</span>
-                        <strong>{{ $order->deliveryZone?->hub_name }} · {{ $order->deliveryZone?->name }}</strong>
+                        <strong>{{ $order->deliveryZone?->displayHubName() }} · {{ $order->deliveryZone?->displayName() }}</strong>
                     </div>
                     @if($order->deliverySlot)
                         <div>
@@ -241,7 +241,7 @@
 
                 <div class="adm-section-label">{{ __('admin/orders/show.delivery_address') }}</div>
                 <p style="font-size: 13px; color: var(--adm-ink-soft);">
-                    {{ $order->shipping_snapshot['formatted'] ?? __('admin/orders/show.address_unavailable') }}
+                    {{ $order->displayShippingAddress() ?? __('admin/orders/show.address_unavailable') }}
                 </p>
 
                 @if($order->leave_at_door)
@@ -257,7 +257,7 @@
 
                 @if($order->cancellation_reason)
                     <div class="adm-section-label">{{ __('admin/orders/show.cancellation_reason') }}</div>
-                    <p style="font-size: 13px; color: var(--adm-text-danger);">{{ $order->cancellation_reason }}</p>
+                    <p class="adm-text-danger" style="font-size: 13px;">{{ $order->displayCancellationReason() }}</p>
                 @endif
             </section>
         </div>

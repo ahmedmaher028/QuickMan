@@ -31,4 +31,9 @@ class City extends Model
     {
         return $this->hasMany(DeliveryZone::class);
     }
+
+    public function displayName(): string
+    {
+        return (string) translate_seeded_value('locations.cities.'.$this->slug, $this->name);
+    }
 }

@@ -41,7 +41,7 @@
                         <tr>
                             <td><a href="{{ route('orders.show', $order) }}" style="font-weight: 750; color: var(--qm-green-dark);">{{ $order->order_number }}</a></td>
                             <td>{{ $order->created_at?->translatedFormat('M j, Y · g:i A') }}</td>
-                            <td>{{ $order->deliveryZone?->name }}</td>
+                            <td>{{ $order->deliveryZone?->displayName() }}</td>
                             <td><span class="badge badge-{{ $order->status->color() }}">{{ $order->status->label() }}</span></td>
                             <td><strong>{{ format_egp($order->total) }}</strong></td>
                             <td>

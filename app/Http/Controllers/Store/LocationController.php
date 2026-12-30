@@ -71,8 +71,8 @@ class LocationController extends Controller
             $cartService->setDeliveryZone($zone);
 
             return back()->with('success', __('flash.location.zone_set', [
-                'hub' => $zone->hub_name,
-                'area' => $zone->name,
+                'hub' => $zone->displayHubName(),
+                'area' => $zone->displayName(),
                 'eta' => $zone->eta_label,
             ]));
         }

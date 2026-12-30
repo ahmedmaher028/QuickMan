@@ -73,7 +73,7 @@
                     <datalist id="rider-city-options">
                         @foreach($governorates ?? [] as $governorate)
                             @foreach($governorate->cities as $city)
-                                <option value="{{ $city->name }}, {{ $governorate->name }}"></option>
+                                <option value="{{ $city->displayName() }}, {{ $governorate->displayName() }}"></option>
                             @endforeach
                         @endforeach
                     </datalist>
@@ -110,8 +110,8 @@
                     <div class="join-zone-list">
                         @foreach($zones as $zone)
                             <div class="join-zone-row">
-                                <strong>{{ $zone->name }}</strong>
-                                <span>{{ $zone->city }} · {{ $zone->hub_name }}</span>
+                                <strong>{{ $zone->displayName() }}</strong>
+                                <span>{{ $zone->displayCity() }} · {{ $zone->displayHubName() }}</span>
                             </div>
                         @endforeach
                     </div>
