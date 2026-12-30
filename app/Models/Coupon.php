@@ -113,22 +113,27 @@ class Coupon extends Model
     {
         $value = $this->getAttribute($field);
 
-        if (! is_string($value) || $value === '') {
+        if (! is_string($value) || $value === '' || app()->getLocale() === 'en') {
             return $value;
         }
 
         $code = (string) $this->getAttribute('code');
-        $english = Lang::get('coupons.items', [], 'en');
-        $entry = is_array($english) ? ($english[$code] ?? null) : null;
 
-        if (! is_array($entry) || ($entry[$field] ?? null) !== $value) {
-            return $value;
+        foreach (['items', 'legacy'] as $section) {
+            $english = Lang::get('coupons.'.$section, [], 'en');
+            $entry = is_array($english) ? ($english[$code] ?? null) : null;
+
+            if (! is_array($entry) || ($entry[$field] ?? null) !== $value) {
+                continue;
+            }
+
+            $localized = Lang::get('coupons.'.$section);
+
+            if (is_array($localized) && isset($localized[$code][$field])) {
+                return (string) $localized[$code][$field];
+            }
         }
 
-        $localized = Lang::get('coupons.items');
-
-        return is_array($localized) && isset($localized[$code][$field])
-            ? (string) $localized[$code][$field]
-            : $value;
+        return $value;
     }
 }

@@ -2,6 +2,7 @@
 
 return [
     'default_title' => 'Rider',
+    'title_suffix' => 'QuickMan Rider',
     'brand_tag' => 'Rider',
     'deliveries' => 'Deliveries',
     'dashboard' => 'Dashboard',

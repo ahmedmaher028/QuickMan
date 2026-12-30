@@ -127,7 +127,7 @@
                                 <tr>
                                     <td>
                                         <div class="adm-row-title">{{ $item->product_name }}</div>
-                                        <div class="adm-row-sub">{{ $item->product_sku }}@if($item->unit_label) · {{ $item->unit_label }}@endif</div>
+                                        <div class="adm-row-sub">{{ $item->product_sku }}@if($item->unit_label) · {{ $item->displayUnitLabel() }}@endif</div>
                                     </td>
                                     <td>{{ $item->quantity }}</td>
                                     <td><strong>{{ format_egp($item->line_total) }}</strong></td>

@@ -140,22 +140,27 @@ class Banner extends Model
     {
         $value = $this->getAttribute($field);
 
-        if (! is_string($value) || $value === '') {
+        if (! is_string($value) || $value === '' || app()->getLocale() === 'en') {
             return $value;
         }
 
         $title = (string) $this->getAttribute('title');
-        $english = Lang::get('banners.items', [], 'en');
-        $entry = is_array($english) ? ($english[$title] ?? null) : null;
 
-        if (! is_array($entry) || ($entry[$field] ?? null) !== $value) {
-            return $value;
+        foreach (['items', 'legacy'] as $section) {
+            $english = Lang::get('banners.'.$section, [], 'en');
+            $entry = is_array($english) ? ($english[$title] ?? null) : null;
+
+            if (! is_array($entry) || ($entry[$field] ?? null) !== $value) {
+                continue;
+            }
+
+            $localized = Lang::get('banners.'.$section);
+
+            if (is_array($localized) && isset($localized[$title][$field])) {
+                return (string) $localized[$title][$field];
+            }
         }
 
-        $localized = Lang::get('banners.items');
-
-        return is_array($localized) && isset($localized[$title][$field])
-            ? (string) $localized[$title][$field]
-            : $value;
+        return $value;
     }
 }

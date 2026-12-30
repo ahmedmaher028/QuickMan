@@ -23,4 +23,15 @@ return [
             'description' => 'Great for Friday Grill Night bundles.',
         ],
     ],
+
+    'legacy' => [
+        'QUICK50' => [
+            'title' => 'EGP 50 Off Your First Basket',
+            'description' => 'Welcome gift for orders above EGP 200.',
+        ],
+        'FREEDROP' => [
+            'title' => 'Free QuickNow Delivery',
+            'description' => 'Zero delivery fee on any basket above EGP 150.',
+        ],
+    ],
 ];

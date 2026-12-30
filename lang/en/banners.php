@@ -39,4 +39,31 @@ return [
             'cta_label' => 'View offers',
         ],
     ],
+
+    'legacy' => [
+        'Warm bakery & farm groceries at your door in 25 minutes.' => [
+            'title' => 'Warm bakery & farm groceries at your door in 25 minutes.',
+            'subtitle' => 'Order instantly with QuickNow or reserve your exact morning window with QuickDawn starting at 5:00 AM.',
+            'badge_text' => 'QUICKNOW · 25 MIN AVG',
+            'cta_label' => 'Explore Fresh Market',
+        ],
+        'QuickDrops: up to 25% off artisan pastries & coffee.' => [
+            'title' => 'QuickDrops: up to 25% off artisan pastries & coffee.',
+            'subtitle' => 'Freshly pulled flash deals refreshed daily from our micro-bakery and Cairo roasteries.',
+            'badge_text' => 'LIVE FLASH DROPS',
+            'cta_label' => 'Grab Flash Deals',
+        ],
+        'Unlock 4% cashback on every order with QuickPass.' => [
+            'title' => 'Unlock 4% cashback on every order with QuickPass.',
+            'subtitle' => 'Free QuickDawn slots, priority rider dispatch, and instant QuickWallet rewards.',
+            'badge_text' => 'QUICKPASS MEMBERSHIP',
+            'cta_label' => 'See Bundles & Perks',
+        ],
+        'Bundle your week and save up to 18%.' => [
+            'title' => 'Bundle your week and save up to 18%.',
+            'subtitle' => 'Curated boxes for breakfast, meal prep and family dinners, ready in one tap.',
+            'badge_text' => 'Curated boxes',
+            'cta_label' => 'Browse bundles',
+        ],
+    ],
 ];

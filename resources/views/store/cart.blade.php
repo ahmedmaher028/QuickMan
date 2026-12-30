@@ -45,7 +45,7 @@
 
                             <div class="cart-info">
                                 <h3><a href="{{ $product ? route('products.show', $product) : '#' }}">{{ $product?->name ?? __('store/cart.unavailable_product') }}</a></h3>
-                                <p>{{ $product?->unit_label }} · {{ __('store/cart.price_each', ['price' => format_egp($item->effectivePrice())]) }}</p>
+                                <p>{{ $product?->displayUnitLabel() }} · {{ __('store/cart.price_each', ['price' => format_egp($item->effectivePrice())]) }}</p>
 
                                 <div class="cart-item-controls">
                                     <form method="POST" action="{{ route('cart.update', $item) }}" class="cart-qty-form">

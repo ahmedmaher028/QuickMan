@@ -2,6 +2,7 @@
 
 return [
     'default_title' => 'Partner',
+    'title_suffix' => 'QuickMan Partner',
     'brand_tag' => 'Partner',
     'your_store' => 'Your store',
     'store_fallback' => 'Store',

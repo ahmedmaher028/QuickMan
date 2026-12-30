@@ -39,6 +39,7 @@ return [
         'tala' => 'Tala',
         'bagour' => 'Bagour',
         'sadat-city' => 'Sadat City',
+        'mansoura' => 'Mansoura',
     ],
 
     'zones' => [
@@ -50,6 +51,7 @@ return [
         'sheikh-zayed' => 'Sheikh Zayed',
         'smouha' => 'Smouha',
         'shibin-el-kom' => 'Shibin El Kom',
+        'mansoura-central' => 'Mansoura Central',
     ],
 
     'hubs' => [
@@ -61,5 +63,6 @@ return [
         'QH-GIZ-02' => 'QuickHub Zayed Park',
         'QH-ALX-01' => 'QuickHub Smouha',
         'QH-MNF-01' => 'QuickHub Menofia',
+        'QH-MNS-01' => 'QuickHub University',
     ],
 ];

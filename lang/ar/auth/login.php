@@ -15,7 +15,7 @@ return [
     'remember' => 'أبقني مسجل الدخول',
     'sign_in' => 'تسجيل الدخول',
     'demo_accounts' => 'حسابات تجريبية',
-    'demo_password' => 'password',
+    'demo_password' => 'كلمة المرور',
     'customer' => 'العميل:',
     'store_partner' => 'شريك المتجر:',
     'rider' => 'الطيار:',

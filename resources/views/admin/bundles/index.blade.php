@@ -33,7 +33,7 @@
                                         @if($bundle->products->isNotEmpty())
                                             {{ $bundle->products->map(fn ($product) => max(1, (int) $product->pivot->quantity).'× '.$product->name)->implode(', ') }}
                                         @else
-                                            {{ $bundle->tagline ?: __('admin/bundles/index.no_products_attached') }}
+                                            {{ $bundle->displayTagline() ?: __('admin/bundles/index.no_products_attached') }}
                                         @endif
                                     </div>
                                 </td>

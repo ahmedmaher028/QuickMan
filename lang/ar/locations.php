@@ -39,6 +39,7 @@ return [
         'tala' => 'تلا',
         'bagour' => 'الباجور',
         'sadat-city' => 'مدينة السادات',
+        'mansoura' => 'المنصورة',
     ],
 
     'zones' => [
@@ -50,6 +51,7 @@ return [
         'sheikh-zayed' => 'الشيخ زايد',
         'smouha' => 'سموحة',
         'shibin-el-kom' => 'شبين الكوم',
+        'mansoura-central' => 'وسط المنصورة',
     ],
 
     'hubs' => [
@@ -61,5 +63,6 @@ return [
         'QH-GIZ-02' => 'QuickHub حديقة زايد',
         'QH-ALX-01' => 'QuickHub سموحة',
         'QH-MNF-01' => 'QuickHub المنوفية',
+        'QH-MNS-01' => 'QuickHub الجامعة',
     ],
 ];

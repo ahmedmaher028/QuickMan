@@ -2,6 +2,7 @@
 
 return [
     'default_title' => 'الشريك',
+    'title_suffix' => 'شريك QuickMan',
     'brand_tag' => 'الشريك',
     'your_store' => 'متجرك',
     'store_fallback' => 'المتجر',

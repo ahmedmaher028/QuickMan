@@ -2,6 +2,7 @@
 
 return [
     'default_title' => 'الطيار',
+    'title_suffix' => 'طيار QuickMan',
     'brand_tag' => 'الطيار',
     'deliveries' => 'التوصيلات',
     'dashboard' => 'لوحة التحكم',

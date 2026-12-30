@@ -111,7 +111,7 @@
                                 <td>
                                     <strong>{{ $item->product_name }}</strong>
                                     @if($item->unit_label)
-                                        <div class="list-row-sub">{{ $item->unit_label }}</div>
+                                        <div class="list-row-sub">{{ $item->displayUnitLabel() }}</div>
                                     @endif
                                 </td>
                                 <td>{{ $item->quantity }}</td>

@@ -2,6 +2,7 @@
 
 return [
     'default_title' => 'الإدارة',
+    'title_suffix' => 'إدارة QuickMan',
     'brand_tag' => 'الإدارة',
     'overview' => 'نظرة عامة',
     'catalog' => 'الكتالوج',

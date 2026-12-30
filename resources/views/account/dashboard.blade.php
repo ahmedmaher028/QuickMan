@@ -105,19 +105,19 @@
             @forelse($addresses as $address)
                 <div class="address-card">
                     <div>
-                        <strong>{{ $address->label }}</strong>
+                        <strong>{{ $address->displayLabel() }}</strong>
                         @if($address->is_default)
                             <span class="badge badge-teal" style="margin-inline-start: 6px;">{{ __('account/dashboard.default') }}</span>
                         @endif
                         <p>{{ $address->formatted_address }}</p>
                         @if($address->landmark)
-                            <p>{{ __('account/dashboard.landmark_value', ['landmark' => $address->landmark]) }}</p>
+                            <p>{{ __('account/dashboard.landmark_value', ['landmark' => $address->displayLandmark()]) }}</p>
                         @endif
                     </div>
                     <form method="POST" action="{{ route('account.addresses.destroy', $address) }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm" aria-label="{{ __('account/dashboard.remove_aria', ['label' => $address->label]) }}">{{ __('account/dashboard.remove') }}</button>
+                        <button type="submit" class="btn btn-danger btn-sm" aria-label="{{ __('account/dashboard.remove_aria', ['label' => $address->displayLabel()]) }}">{{ __('account/dashboard.remove') }}</button>
                     </form>
                 </div>
             @empty

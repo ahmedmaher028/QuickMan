@@ -28,6 +28,9 @@ return [
     'address.building' => 'مبنى :value',
     'address.floor' => 'دور :value',
     'address.apartment' => 'شقة :value',
+    'address.label.home' => 'المنزل',
+    'address.label.work' => 'العمل',
+    'address.near_landmark' => 'بالقرب من :place',
 
     'product.default_unit' => 'قطعة واحدة',
 

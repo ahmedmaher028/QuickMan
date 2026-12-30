@@ -61,7 +61,7 @@
                                             @endif
                                             <div>
                                                 <div class="adm-row-title">{{ $product->name }}</div>
-                                                <div class="adm-row-sub">{{ $product->sku }} · {{ $product->unit_label }}</div>
+                                                <div class="adm-row-sub">{{ $product->sku }} · {{ $product->displayUnitLabel() }}</div>
                                             </div>
                                         </div>
                                     </td>

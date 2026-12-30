@@ -28,17 +28,17 @@
         </div>
 
         <h3>{{ $bundle->name }}</h3>
-        <p>{{ $bundle->tagline }}</p>
+        <p>{{ $bundle->displayTagline() }}</p>
 
         @if($showAll && $bundle->description)
-            <p>{{ $bundle->description }}</p>
+            <p>{{ $bundle->displayDescription() }}</p>
         @endif
 
         <ul class="bundle-items">
             @foreach($items as $item)
                 <li>
                     <span>{{ $item->pivot->quantity }}× {{ $item->name }}</span>
-                    <span>{{ $item->unit_label }}</span>
+                    <span>{{ $item->displayUnitLabel() }}</span>
                 </li>
             @endforeach
             @if(! $showAll && $bundle->products->count() > 4)

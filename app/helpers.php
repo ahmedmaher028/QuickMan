@@ -172,6 +172,23 @@ if (! function_exists('translate_known_copy')) {
     }
 }
 
+if (! function_exists('translate_exact_map')) {
+    /**
+     * Translate a value using an exact English-to-localized lookup map,
+     * returning custom values and English values unchanged.
+     *
+     * @param  array<string, string>  $map
+     */
+    function translate_exact_map(array $map, ?string $value): ?string
+    {
+        if ($value === null || $value === '' || app()->getLocale() === 'en') {
+            return $value;
+        }
+
+        return isset($map[$value]) ? (string) $map[$value] : $value;
+    }
+}
+
 if (! function_exists('translate_location_name')) {
     /**
      * Translate a seeded Egyptian location name in the given group

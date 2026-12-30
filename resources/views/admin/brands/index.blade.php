@@ -24,10 +24,10 @@
                                 <td>
                                     <div class="adm-row-title">{{ $brand->name }}</div>
                                     @if($brand->description)
-                                        <div class="adm-row-sub">{{ \Illuminate\Support\Str::limit($brand->description, 70) }}</div>
+                                        <div class="adm-row-sub">{{ \Illuminate\Support\Str::limit($brand->displayDescription(), 70) }}</div>
                                     @endif
                                 </td>
-                                <td>{{ $brand->origin_country }}</td>
+                                <td>{{ $brand->displayOriginCountry() }}</td>
                                 <td>{{ $brand->products_count }}</td>
                                 <td>
                                     <span class="badge badge-{{ $brand->is_local_artisan ? 'orange' : 'slate' }}">

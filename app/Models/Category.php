@@ -64,4 +64,9 @@ class Category extends Model
     {
         return $query->where('is_featured', true)->orderBy('sort_order');
     }
+
+    public function displayDescription(): ?string
+    {
+        return translate_seeded_value('categories.descriptions.'.$this->slug, $this->description);
+    }
 }

@@ -7,7 +7,11 @@
     @php
         $defaultTagline = __('layouts/store.meta_description');
         $storedTagline = setting('store_tagline', $defaultTagline);
-        $tagline = app()->getLocale() !== 'en' && $storedTagline === 'Fresh groceries and everyday essentials from your neighborhood.'
+        $seededTaglines = [
+            'Fresh groceries and everyday essentials from your neighborhood.',
+            'Your neighborhood, delivered at lightning speed.',
+        ];
+        $tagline = app()->getLocale() !== 'en' && in_array($storedTagline, $seededTaglines, true)
             ? $defaultTagline
             : $storedTagline;
     @endphp
@@ -38,7 +42,11 @@
         @php
             $defaultAnnouncement = __('layouts/store.default_announcement');
             $storedAnnouncement = setting('announcement_bar_text', $defaultAnnouncement);
-            $announcement = app()->getLocale() !== 'en' && $storedAnnouncement === 'Free delivery on orders over EGP 450 · Use QUICK50 for EGP 50 off your first order'
+            $seededAnnouncements = [
+                'Free delivery on orders over EGP 450 · Use QUICK50 for EGP 50 off your first order',
+                'Use code QUICK50 for EGP 50 off your first basket · Free delivery over EGP 450!',
+            ];
+            $announcement = app()->getLocale() !== 'en' && in_array($storedAnnouncement, $seededAnnouncements, true)
                 ? $defaultAnnouncement
                 : $storedAnnouncement;
         @endphp

@@ -43,7 +43,7 @@
                     <select id="address_id" name="address_id" class="form-control" required @disabled($addresses->isEmpty())>
                         @foreach($addresses as $address)
                             <option value="{{ $address->id }}" @selected((int) old('address_id') === $address->id)>
-                                {{ $address->label }} · {{ $address->formatted_address }}
+                                {{ $address->displayLabel() }} · {{ $address->formatted_address }}
                             </option>
                         @endforeach
                     </select>

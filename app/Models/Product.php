@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -188,6 +189,70 @@ class Product extends Model
     public function displayStorageInstructions(): ?string
     {
         return translate_known_copy($this->storage_instructions, self::STORAGE_INSTRUCTIONS);
+    }
+
+    public static function translateUnitLabel(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return $value;
+        }
+
+        $localized = Lang::get('products.units');
+
+        return is_array($localized) ? translate_exact_map($localized, $value) : $value;
+    }
+
+    public function displayUnitLabel(): ?string
+    {
+        return self::translateUnitLabel($this->unit_label);
+    }
+
+    public function displayShortDescription(): ?string
+    {
+        $value = $this->short_description;
+
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        return translate_seeded_value('products.short_descriptions.'.$this->slug, $value);
+    }
+
+    public function displayDescription(): ?string
+    {
+        $value = $this->description;
+
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        $key = 'products.short_descriptions.'.$this->slug;
+
+        if (! Lang::has($key, 'en')) {
+            return $value;
+        }
+
+        $englishShort = (string) Lang::get($key, [], 'en');
+        $englishSuffix = (string) Lang::get('products.description_suffix', [], 'en');
+
+        if ($value !== $englishShort.' '.$englishSuffix) {
+            return $value;
+        }
+
+        return $this->displayShortDescription().' '.__('products.description_suffix');
+    }
+
+    public function displayOrigin(): ?string
+    {
+        $value = $this->origin;
+
+        if ($value === null || $value === '') {
+            return $value;
+        }
+
+        $localized = Lang::get('countries.items');
+
+        return is_array($localized) ? translate_exact_map($localized, (string) $value) : $value;
     }
 
     public static function normalizeFilters(array $input): array

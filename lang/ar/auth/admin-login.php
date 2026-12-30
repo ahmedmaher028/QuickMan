@@ -10,7 +10,7 @@ return [
     'remember' => 'أبقني مسجل الدخول',
     'submit' => 'تسجيل الدخول إلى الإدارة',
     'demo_accounts' => 'حسابات الموظفين التجريبية',
-    'demo_password' => 'password',
+    'demo_password' => 'كلمة المرور',
     'super_admin' => 'المدير الأعلى:',
     'alexandria_admin' => 'مدير الإسكندرية:',
     'looking_for_customer' => 'تبحث عن حساب العميل؟',

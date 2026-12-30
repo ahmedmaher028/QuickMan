@@ -39,4 +39,31 @@ return [
             'cta_label' => 'عرض العروض',
         ],
     ],
+
+    'legacy' => [
+        'Warm bakery & farm groceries at your door in 25 minutes.' => [
+            'title' => 'مخبوزات دافئة وبقالة المزارع عند بابك خلال 25 دقيقة.',
+            'subtitle' => 'اطلب فورًا عبر QuickNow أو احجز نافذتك الصباحية بدقة مع QuickDawn بدءًا من 5:00 صباحًا.',
+            'badge_text' => 'QUICKNOW · متوسط 25 دقيقة',
+            'cta_label' => 'استكشف السوق الطازج',
+        ],
+        'QuickDrops: up to 25% off artisan pastries & coffee.' => [
+            'title' => 'QuickDrops: خصم يصل إلى 25% على المخبوزات الحرفية والقهوة.',
+            'subtitle' => 'عروض سريعة طازجة تتجدد يوميًا من مخبزنا الصغير ومحمصات القاهرة.',
+            'badge_text' => 'عروض سريعة مباشرة',
+            'cta_label' => 'اغتنم العروض السريعة',
+        ],
+        'Unlock 4% cashback on every order with QuickPass.' => [
+            'title' => 'احصل على استرداد 4% على كل طلب مع QuickPass.',
+            'subtitle' => 'فترات QuickDawn مجانية، وأولوية في إرسال المندوب، ومكافآت فورية في QuickWallet.',
+            'badge_text' => 'عضوية QuickPass',
+            'cta_label' => 'تصفح الباقات والمزايا',
+        ],
+        'Bundle your week and save up to 18%.' => [
+            'title' => 'اجهز أسبوعك بتوفير يصل إلى 18%.',
+            'subtitle' => 'صناديق مختارة بعناية للفطور وتحضير الوجبات وعشاء العائلة، جاهزة بلمسة واحدة.',
+            'badge_text' => 'صناديق مختارة',
+            'cta_label' => 'تصفح الباقات',
+        ],
+    ],
 ];

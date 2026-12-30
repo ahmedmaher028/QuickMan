@@ -137,7 +137,7 @@
                     <div class="adm-thumb-fallback" style="width: 100%; height: 150px; margin-bottom: 12px;"><x-icon name="bag" :size="28" /></div>
                 @endif
                 <div class="adm-row-title" style="font-size: 15px;">{{ $product->name }}</div>
-                <div class="adm-row-sub">{{ $product->unit_label }} @if($product->short_description) · {{ $product->short_description }} @endif</div>
+                <div class="adm-row-sub">{{ $product->displayUnitLabel() }} @if($product->short_description) · {{ $product->displayShortDescription() }} @endif</div>
                 <div class="adm-detail-head" style="margin: 12px 0 0;">
                     <strong>{{ format_egp($product->price) }}</strong>
                     @if($product->compare_at_price)

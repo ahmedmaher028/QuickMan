@@ -39,7 +39,7 @@
         </div>
 
         <a href="{{ route('products.show', $product) }}" class="product-title">{{ $product->name }}</a>
-        <span class="product-unit">{{ $product->unit_label }}</span>
+        <span class="product-unit">{{ $product->displayUnitLabel() }}</span>
 
         <div class="product-footer">
             <div>

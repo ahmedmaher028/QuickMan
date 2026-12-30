@@ -2,6 +2,7 @@
 
 return [
     'default_title' => 'Admin',
+    'title_suffix' => 'QuickMan Admin',
     'brand_tag' => 'Admin',
     'overview' => 'Overview',
     'catalog' => 'Catalog',

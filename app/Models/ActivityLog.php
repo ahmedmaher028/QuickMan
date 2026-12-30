@@ -69,6 +69,16 @@ class ActivityLog extends Model
             return __($verb, ['subject' => $this->translateSubject($matches[2])]);
         }
 
+        if (preg_match('/^(تم الإنشاء|تم التحديث|تم الحذف): (.+)$/u', $description, $matches) === 1) {
+            $verb = match ($matches[1]) {
+                'تم الإنشاء' => 'flash.activity.created',
+                'تم التحديث' => 'flash.activity.updated',
+                'تم الحذف' => 'flash.activity.deleted',
+            };
+
+            return __($verb, ['subject' => $this->translateSubject($matches[2])]);
+        }
+
         if (preg_match('/^Restocked (.+) \(\+(\d+)\)$/u', $description, $matches) === 1) {
             return __('flash.activity.restocked', ['product' => $matches[1], 'quantity' => $matches[2]]);
         }
@@ -96,31 +106,25 @@ class ActivityLog extends Model
     {
         if (str_starts_with($subject, 'Banner ')) {
             $title = substr($subject, strlen('Banner '));
-            $english = Lang::get('banners.items', [], 'en');
-            $localized = Lang::get('banners.items');
-            $translated = is_array($english) && isset($english[$title]) && is_array($localized)
-                ? ($localized[$title]['title'] ?? null)
-                : null;
+            $translated = $this->translateBannerTitle($title);
 
             return __('audit.subjects.Banner').' '.($translated ?: $title);
         }
 
         if (str_starts_with($subject, 'Coupon ')) {
             $title = substr($subject, strlen('Coupon '));
-            $english = Lang::get('coupons.items', [], 'en');
-            $localized = Lang::get('coupons.items');
-            $translated = null;
-
-            if (is_array($english) && is_array($localized)) {
-                foreach ($english as $code => $entry) {
-                    if (($entry['title'] ?? null) === $title) {
-                        $translated = $localized[$code]['title'] ?? null;
-                        break;
-                    }
-                }
-            }
+            $translated = $this->translateCouponTitle($title);
 
             return __('audit.subjects.Coupon').' '.($translated ?: $title);
+        }
+
+        foreach (['DeliveryZone ', 'Delivery zone '] as $prefix) {
+            if (str_starts_with($subject, $prefix)) {
+                $name = substr($subject, strlen($prefix));
+                $translated = translate_location_name('zones', $name);
+
+                return __('audit.subjects.DeliveryZone').' '.($translated ?: $name);
+            }
         }
 
         return preg_replace_callback('/^([A-Za-z]+) /', function (array $matches): string {
@@ -128,5 +132,45 @@ class ActivityLog extends Model
 
             return Lang::has($key, 'en') ? __($key).' ' : $matches[0];
         }, $subject, 1) ?? $subject;
+    }
+
+    private function translateBannerTitle(string $title): ?string
+    {
+        foreach (['items', 'legacy'] as $section) {
+            $english = Lang::get('banners.'.$section, [], 'en');
+            $localized = Lang::get('banners.'.$section);
+
+            if (! is_array($english) || ! is_array($localized) || ! isset($english[$title])) {
+                continue;
+            }
+
+            if (isset($localized[$title]['title'])) {
+                return (string) $localized[$title]['title'];
+            }
+        }
+
+        return null;
+    }
+
+    private function translateCouponTitle(string $title): ?string
+    {
+        foreach (['items', 'legacy'] as $section) {
+            $english = Lang::get('coupons.'.$section, [], 'en');
+            $localized = Lang::get('coupons.'.$section);
+
+            if (! is_array($english) || ! is_array($localized)) {
+                continue;
+            }
+
+            foreach ($english as $code => $entry) {
+                if (($entry['title'] ?? null) === $title) {
+                    return isset($localized[$code]['title'])
+                        ? (string) $localized[$code]['title']
+                        : null;
+                }
+            }
+        }
+
+        return null;
     }
 }

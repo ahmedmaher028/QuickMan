@@ -40,7 +40,7 @@
             <div class="product-brand">
                 <span>{{ $product->brand?->name ?? __('store/product.brand_fallback') }}</span>
                 @if($product->origin)
-                    <span>· {{ $product->origin }}</span>
+                    <span>· {{ $product->displayOrigin() }}</span>
                 @endif
             </div>
 
@@ -64,11 +64,11 @@
                     <span class="price-compare">{{ format_egp($product->compare_at_price) }}</span>
                     <span class="badge badge-orange">{{ __('store/product.save_percent', ['percent' => $product->discount_percentage]) }}</span>
                 @endif
-                <span class="product-unit" style="margin-inline-start: auto;">{{ $product->unit_label }}</span>
+                <span class="product-unit" style="margin-inline-start: auto;">{{ $product->displayUnitLabel() }}</span>
             </div>
 
             @if($product->short_description)
-                <p class="product-description">{{ $product->short_description }}</p>
+                <p class="product-description">{{ $product->displayShortDescription() }}</p>
             @endif
 
             @if($product->isInStock())
@@ -97,7 +97,7 @@
             @endauth
 
             @if($product->description)
-                <p class="product-description" style="margin-top: 18px;">{{ $product->description }}</p>
+                <p class="product-description" style="margin-top: 18px;">{{ $product->displayDescription() }}</p>
             @endif
 
             <div class="product-meta-list">
@@ -107,7 +107,7 @@
                     <div class="meta-item">{{ __('store/product.weight_label') }}<strong>{{ __('store/product.weight_value', ['count' => $product->weight_grams]) }}</strong></div>
                 @endif
                 @if($product->origin)
-                    <div class="meta-item">{{ __('store/product.origin_label') }}<strong>{{ $product->origin }}</strong></div>
+                    <div class="meta-item">{{ __('store/product.origin_label') }}<strong>{{ $product->displayOrigin() }}</strong></div>
                 @endif
             </div>
 

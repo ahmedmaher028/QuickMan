@@ -2,6 +2,7 @@
 
 return [
     'default_title' => 'Staff sign in',
+    'title_suffix' => 'QuickMan Admin',
     'eyebrow' => 'Operations console',
     'headline' => 'Run every storefront from one clear command center.',
     'description' => 'Track orders, manage catalog and stock, coordinate riders and tune storefront campaigns for each store independently.',

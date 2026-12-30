@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', __('layouts/admin.default_title')) — QuickMan Admin</title>
+    <title>@yield('title', __('layouts/admin.default_title')) — {{ __('layouts/admin.title_suffix') }}</title>
     <meta name="theme-color" content="#17231c">
     <script>
         (function () {

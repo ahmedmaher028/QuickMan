@@ -6,7 +6,10 @@ use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Enums\WalletTransactionType;
 use App\Models\ActivityLog;
+use App\Models\Address;
 use App\Models\Banner;
+use App\Models\Brand;
+use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Coupon;
@@ -14,6 +17,7 @@ use App\Models\DeliverySlot;
 use App\Models\DeliveryZone;
 use App\Models\Governorate;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\Role;
@@ -21,6 +25,7 @@ use App\Models\Store;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\SettingService;
 use Carbon\Carbon;
 use Database\Seeders\DeliveryZoneSeeder;
 use Database\Seeders\LocationSeeder;
@@ -133,12 +138,15 @@ class LocalizationTest extends TestCase
             ->assertOk()
             ->assertSee('<html lang="ar" dir="rtl"', false)
             ->assertSee('مرحبًا بعودتك')
+            ->assertSee('(كلمة المرور: <code>password</code>)', false)
             ->assertSee('فتح تسجيل دخول الإدارة');
 
         $this->get(route('admin.login'))
             ->assertOk()
             ->assertSee('<html lang="ar" dir="rtl"', false)
+            ->assertSee('— إدارة QuickMan', false)
             ->assertSee('تسجيل الدخول إلى إدارة QuickMan')
+            ->assertSee('(كلمة المرور: <code class="adm-code">password</code>)', false)
             ->assertSee('admin@quickman.eg')
             ->assertSee('alex.admin@quickman.eg')
             ->assertDontSee('Sign in to QuickMan Admin');
@@ -174,6 +182,7 @@ class LocalizationTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('<html lang="ar" dir="rtl"', false)
+            ->assertSee('— إدارة QuickMan', false)
             ->assertSee('نظرة عامة على المتجر')
             ->assertSee('language-switcher', false)
             ->assertSee('data-theme-toggle', false);
@@ -182,6 +191,7 @@ class LocalizationTest extends TestCase
             ->get(route('partner.dashboard'))
             ->assertOk()
             ->assertSee('<html lang="ar" dir="rtl"', false)
+            ->assertSee('— شريك QuickMan', false)
             ->assertSee('مرحبًا بعودتك، '.$owner->name)
             ->assertSee('language-switcher', false)
             ->assertSee('data-theme-toggle', false);
@@ -190,6 +200,7 @@ class LocalizationTest extends TestCase
             ->get(route('rider.dashboard'))
             ->assertOk()
             ->assertSee('<html lang="ar" dir="rtl"', false)
+            ->assertSee('— طيار QuickMan', false)
             ->assertSee('أهلًا '.$rider->name)
             ->assertSee('language-switcher', false)
             ->assertSee('data-theme-toggle', false);
@@ -486,5 +497,341 @@ class LocalizationTest extends TestCase
             ->assertOk()
             ->assertSee('إنشاء')
             ->assertSee('تم الإنشاء: منتج Espresso');
+    }
+
+    public function test_legacy_marketing_copy_translates_and_preserves_custom_edits(): void
+    {
+        App::setLocale('ar');
+
+        $legacyBanner = Banner::query()->create([
+            'title' => 'Warm bakery & farm groceries at your door in 25 minutes.',
+            'subtitle' => 'Order instantly with QuickNow or reserve your exact morning window with QuickDawn starting at 5:00 AM.',
+            'badge_text' => 'QUICKNOW · 25 MIN AVG',
+            'cta_label' => 'Explore Fresh Market',
+        ]);
+
+        $this->assertSame('مخبوزات دافئة وبقالة المزارع عند بابك خلال 25 دقيقة.', $legacyBanner->displayTitle());
+        $this->assertSame(
+            'اطلب فورًا عبر QuickNow أو احجز نافذتك الصباحية بدقة مع QuickDawn بدءًا من 5:00 صباحًا.',
+            $legacyBanner->displaySubtitle()
+        );
+        $this->assertSame('QUICKNOW · متوسط 25 دقيقة', $legacyBanner->displayBadgeText());
+        $this->assertSame('استكشف السوق الطازج', $legacyBanner->displayCtaLabel());
+
+        $legacyCoupon = Coupon::query()->create([
+            'code' => 'QUICK50',
+            'title' => 'EGP 50 Off Your First Basket',
+            'description' => 'Welcome gift for orders above EGP 200.',
+            'type' => 'fixed',
+            'value' => 50,
+        ]);
+
+        $this->assertSame('خصم 50 ج.م على أول سلة لك', $legacyCoupon->displayTitle());
+        $this->assertSame('هدية ترحيبية للطلبات فوق 200 ج.م.', $legacyCoupon->displayDescription());
+
+        $legacyBundle = Bundle::query()->create([
+            'name' => 'Fresh Farm Harvest Box',
+            'slug' => 'fresh-farm-harvest-box',
+            'tagline' => 'Six daily-picked organic essentials.',
+            'description' => 'Direct from Fayoum & Ismailia growers to your kitchen counter inside one chilled eco crate.',
+            'price' => 420,
+        ]);
+
+        $this->assertSame('ستة أساسيات عضوية تُقطف يوميًا.', $legacyBundle->displayTagline());
+        $this->assertSame(
+            'مباشرة من مزارعي الفيوم والإسماعيلية إلى مطبخك داخل صندوق بيئي مبرد.',
+            $legacyBundle->displayDescription()
+        );
+
+        $currentBundle = Bundle::query()->create([
+            'name' => 'Cairo Morning Ritual',
+            'slug' => 'cairo-morning-ritual',
+            'tagline' => 'Croissants, sourdough, eggs & Ethiopian beans.',
+            'description' => 'Everything for a slow weekend breakfast: two boxes of butter croissants, a country sourdough boule, free-range eggs and freshly roasted beans.',
+            'price' => 495,
+        ]);
+
+        $this->assertSame('كرواسون وخبز ساوردو وبيض وحبوب قهوة إثيوبية.', $currentBundle->displayTagline());
+        $this->assertSame(
+            'كل ما يلزم لفطور عطلة هادئ: علبتان من الكرواسون بالزبدة، ورغيف ساوردو ريفي، وبيض حر، وحبوب قهوة محمصة طازجة.',
+            $currentBundle->displayDescription()
+        );
+
+        $legacyBanner->update(['subtitle' => 'Custom legacy subtitle']);
+        $legacyCoupon->update(['description' => 'Custom coupon detail']);
+        $legacyBundle->update(['description' => 'Custom bundle detail']);
+
+        $this->assertSame('Custom legacy subtitle', $legacyBanner->displaySubtitle());
+        $this->assertSame('مخبوزات دافئة وبقالة المزارع عند بابك خلال 25 دقيقة.', $legacyBanner->displayTitle());
+        $this->assertSame('Custom coupon detail', $legacyCoupon->displayDescription());
+        $this->assertSame('Custom bundle detail', $legacyBundle->displayDescription());
+
+        App::setLocale('en');
+
+        $this->assertSame('Warm bakery & farm groceries at your door in 25 minutes.', $legacyBanner->displayTitle());
+        $this->assertSame('Six daily-picked organic essentials.', $legacyBundle->displayTagline());
+        $this->assertSame('EGP 50 Off Your First Basket', $legacyCoupon->displayTitle());
+    }
+
+    public function test_catalog_seeded_copy_units_and_snapshotted_order_items_translate(): void
+    {
+        App::setLocale('ar');
+
+        $category = Category::query()->create([
+            'name' => 'QuickBakery',
+            'slug' => 'quick-bakery',
+            'description' => 'Warm sourdough, flaky croissants, and traditional baladi baked before sunrise.',
+            'is_active' => true,
+        ]);
+
+        $brand = Brand::query()->create([
+            'name' => 'Qahwa Lab',
+            'slug' => 'qahwa-lab',
+            'description' => 'Single-origin specialty beans roasted weekly in Cairo.',
+            'origin_country' => 'Ethiopia / Egypt',
+            'is_active' => true,
+        ]);
+
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'brand_id' => $brand->id,
+            'name' => 'Country Sourdough Boule',
+            'slug' => 'country-sourdough-boule',
+            'short_description' => 'Naturally leavened 36-hour sourdough with crackling crust.',
+            'description' => 'Naturally leavened 36-hour sourdough with crackling crust. Carefully chilled, quality-checked, and dispatched from your nearest QuickHub in insulated bags so every bite lands fresh at your doorstep.',
+            'unit_label' => '650g loaf',
+            'origin' => 'Egypt',
+            'is_active' => true,
+        ]);
+
+        $this->assertSame('رغيف 650 جم', $product->displayUnitLabel());
+        $this->assertSame(
+            'خبز ساوردو مخمّر طبيعيًا لمدة 36 ساعة بقشرة مقرمشة.',
+            $product->displayShortDescription()
+        );
+        $this->assertSame(
+            'خبز ساوردو مخمّر طبيعيًا لمدة 36 ساعة بقشرة مقرمشة. تبقى مبردة ومفحوصة الجودة وتُرسل من أقرب مركز QuickHub إليك في أكياس معزولة لتصل كل لقمة طازجة إلى باب منزلك.',
+            $product->displayDescription()
+        );
+        $this->assertSame('مصر', $product->displayOrigin());
+        $this->assertSame(
+            'حبوب قهوة مختصة من مصدر واحد تُحمّص أسبوعيًا في القاهرة.',
+            $brand->displayDescription()
+        );
+        $this->assertSame('إثيوبيا / مصر', $brand->displayOriginCountry());
+        $this->assertSame(
+            'خبز ساوردو دافئ وكرواسون هش وخبز بلدي تقليدي يُخبز قبل شروق الشمس.',
+            $category->displayDescription()
+        );
+        $this->assertSame('500 جم', Product::translateUnitLabel('500g'));
+        $this->assertSame('1 pc', Product::translateUnitLabel('1 pc'));
+        $this->assertNull(Product::translateUnitLabel(null));
+
+        $user = User::factory()->create();
+        $order = Order::factory()->create(['user_id' => $user->id]);
+        $item = OrderItem::query()->create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'product_sku' => $product->sku,
+            'unit_label' => '650g loaf',
+            'unit_price' => 80,
+            'quantity' => 1,
+            'line_total' => 80,
+        ]);
+
+        $this->assertSame('650g loaf', $item->unit_label);
+        $this->assertSame('رغيف 650 جم', $item->displayUnitLabel());
+
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('رغيف 650 جم')
+            ->assertSee('خبز ساوردو مخمّر طبيعيًا لمدة 36 ساعة بقشرة مقرمشة.')
+            ->assertSee('مصر')
+            ->assertDontSee('Naturally leavened 36-hour sourdough with crackling crust.');
+
+        $this->actingAs($user)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('رغيف 650 جم');
+
+        App::setLocale('en');
+
+        $this->assertSame('650g loaf', $product->displayUnitLabel());
+        $this->assertSame('Egypt', $product->displayOrigin());
+        $this->assertSame('Ethiopia / Egypt', $brand->displayOriginCountry());
+        $this->assertSame($product->description, $product->displayDescription());
+
+        App::setLocale('ar');
+
+        $product->update([
+            'short_description' => 'Hand-written product summary',
+            'description' => 'Hand-written product story',
+            'unit_label' => '1 pc',
+            'origin' => 'Fayoum',
+        ]);
+        $brand->update(['description' => 'Hand-written brand story', 'origin_country' => 'Customland']);
+        $category->update(['description' => 'Hand-written category story']);
+        $product->refresh();
+        $brand->refresh();
+        $category->refresh();
+
+        $this->assertSame('Hand-written product summary', $product->displayShortDescription());
+        $this->assertSame('Hand-written product story', $product->displayDescription());
+        $this->assertSame('1 pc', $product->displayUnitLabel());
+        $this->assertSame('Fayoum', $product->displayOrigin());
+        $this->assertSame('Hand-written brand story', $brand->displayDescription());
+        $this->assertSame('Customland', $brand->displayOriginCountry());
+        $this->assertSame('Hand-written category story', $category->displayDescription());
+    }
+
+    public function test_address_labels_landmarks_and_mansoura_zone_translate(): void
+    {
+        App::setLocale('ar');
+
+        $this->assertSame('المنصورة', translate_location_name('cities', 'Mansoura'));
+        $this->assertSame('وسط المنصورة', translate_location_name('zones', 'Mansoura Central'));
+        $this->assertSame('QuickHub الجامعة', translate_location_name('hubs', 'QuickHub University'));
+        $this->assertSame('New Borg', translate_location_name('cities', 'New Borg'));
+
+        $user = User::factory()->create();
+        $zone = DeliveryZone::query()->create([
+            'name' => 'Mansoura Central',
+            'slug' => 'mansoura-central',
+            'city' => 'Mansoura',
+            'hub_name' => 'QuickHub University',
+            'hub_code' => 'QH-MNS-01',
+            'delivery_fee' => 20,
+            'min_order_amount' => 100,
+            'free_delivery_threshold' => 400,
+            'eta_minutes' => 25,
+            'is_active' => true,
+        ]);
+
+        $this->assertSame('وسط المنصورة', $zone->displayName());
+        $this->assertSame('المنصورة', $zone->displayCity());
+        $this->assertSame('QuickHub الجامعة', $zone->displayHubName());
+
+        $home = Address::query()->create([
+            'user_id' => $user->id,
+            'delivery_zone_id' => $zone->id,
+            'label' => 'Home',
+            'street' => '12 El Gomhoria St',
+            'building' => '4',
+            'landmark' => 'Near QuickHub University',
+            'is_default' => true,
+        ]);
+
+        $this->assertSame('المنزل', $home->displayLabel());
+        $this->assertSame('بالقرب من QuickHub الجامعة', $home->displayLandmark());
+        $this->assertSame('12 El Gomhoria St, مبنى 4, وسط المنصورة', $home->formatted_address);
+
+        $work = Address::query()->create([
+            'user_id' => $user->id,
+            'delivery_zone_id' => $zone->id,
+            'label' => 'Work',
+            'street' => '5 Port Said St',
+            'building' => '8',
+            'landmark' => 'Near QuickHub Degla',
+        ]);
+
+        $this->assertSame('العمل', $work->displayLabel());
+        $this->assertSame('بالقرب من QuickHub الدقلة', $work->displayLandmark());
+
+        $custom = Address::query()->create([
+            'user_id' => $user->id,
+            'delivery_zone_id' => $zone->id,
+            'label' => 'Parents',
+            'street' => '9 Corniche Rd',
+            'building' => '2',
+            'landmark' => 'Near Corner Bakery',
+        ]);
+
+        $this->assertSame('Parents', $custom->displayLabel());
+        $this->assertSame('Near Corner Bakery', $custom->displayLandmark());
+
+        $custom->update(['landmark' => 'Opposite the park']);
+        $this->assertSame('Opposite the park', $custom->displayLandmark());
+
+        App::setLocale('en');
+
+        $this->assertSame('Home', $home->displayLabel());
+        $this->assertSame('Near QuickHub University', $home->displayLandmark());
+    }
+
+    public function test_activity_log_translates_delivery_zone_and_legacy_subject_copy(): void
+    {
+        App::setLocale('ar');
+
+        $cases = [
+            'Created DeliveryZone Mansoura Central' => 'تم الإنشاء: منطقة توصيل وسط المنصورة',
+            'Created Delivery zone Shibin El Kom' => 'تم الإنشاء: منطقة توصيل شبين الكوم',
+            'Updated DeliveryZone Custom Zone' => 'تم التحديث: منطقة توصيل Custom Zone',
+            'تم التحديث: Delivery zone Maadi' => 'تم التحديث: منطقة توصيل المعادي',
+            'Created Banner Warm bakery & farm groceries at your door in 25 minutes.' => 'تم الإنشاء: بانر مخبوزات دافئة وبقالة المزارع عند بابك خلال 25 دقيقة.',
+            'Updated Coupon EGP 50 Off Your First Basket' => 'تم التحديث: كوبون خصم 50 ج.م على أول سلة لك',
+            'Created Coupon EGP 50 Off Your First Cart' => 'تم الإنشاء: كوبون خصم 50 ج.م على أول سلة لك',
+        ];
+
+        foreach ($cases as $description => $expected) {
+            $log = ActivityLog::query()->create([
+                'event' => 'created',
+                'description' => $description,
+            ]);
+
+            $this->assertSame($expected, $log->displayDescription(), $description);
+        }
+
+        App::setLocale('en');
+
+        $legacyLog = ActivityLog::query()
+            ->where('description', 'Created DeliveryZone Mansoura Central')
+            ->firstOrFail();
+
+        $this->assertSame('Created Delivery zone Mansoura Central', $legacyLog->displayDescription());
+    }
+
+    public function test_store_layout_translates_legacy_seeded_settings_and_preserves_custom_settings(): void
+    {
+        $settings = app(SettingService::class);
+        $settings->set('announcement_bar_enabled', true);
+
+        $settings->set('store_tagline', 'Fresh groceries and everyday essentials from your neighborhood.');
+        $settings->set('announcement_bar_text', 'Free delivery on orders over EGP 450 · Use QUICK50 for EGP 50 off your first order');
+
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('content="بقالة طازجة ومستلزمات يومية من الحي الذي تسكن فيه."', false)
+            ->assertSee('توصيل مجاني للطلبات فوق 450 ج.م · استخدم كود QUICK50 لخصم 50 ج.م على أول طلب')
+            ->assertDontSee('Free delivery on orders over EGP 450');
+
+        $settings->set('store_tagline', 'Your neighborhood, delivered at lightning speed.');
+        $settings->set('announcement_bar_text', 'Use code QUICK50 for EGP 50 off your first basket · Free delivery over EGP 450!');
+
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('content="بقالة طازجة ومستلزمات يومية من الحي الذي تسكن فيه."', false)
+            ->assertSee('توصيل مجاني للطلبات فوق 450 ج.م · استخدم كود QUICK50 لخصم 50 ج.م على أول طلب')
+            ->assertDontSee('Use code QUICK50 for EGP 50 off your first basket');
+
+        $settings->set('store_tagline', 'Custom neighborhood promise');
+        $settings->set('announcement_bar_text', 'Custom announcement ribbon');
+
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('content="Custom neighborhood promise"', false)
+            ->assertSee('Custom announcement ribbon')
+            ->assertDontSee('بقالة طازجة ومستلزمات يومية من الحي الذي تسكن فيه.');
+
+        $this->withSession(['locale' => 'en'])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('content="Custom neighborhood promise"', false)
+            ->assertSee('Custom announcement ribbon');
     }
 }

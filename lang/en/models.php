@@ -28,6 +28,9 @@ return [
     'address.building' => 'Bldg :value',
     'address.floor' => 'Floor :value',
     'address.apartment' => 'Apt :value',
+    'address.label.home' => 'Home',
+    'address.label.work' => 'Work',
+    'address.near_landmark' => 'Near :place',
 
     'product.default_unit' => '1 pc',
 

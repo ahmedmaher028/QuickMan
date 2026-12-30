@@ -41,4 +41,9 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public function displayUnitLabel(): ?string
+    {
+        return Product::translateUnitLabel($this->unit_label);
+    }
 }

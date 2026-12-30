@@ -58,6 +58,42 @@ class Address extends Model
         });
     }
 
+    public function displayLabel(): ?string
+    {
+        $label = $this->label;
+
+        if ($label === null || $label === '') {
+            return $label;
+        }
+
+        return translate_exact_map([
+            'Home' => __('models.address.label.home'),
+            'Work' => __('models.address.label.work'),
+        ], (string) $label);
+    }
+
+    public function displayLandmark(): ?string
+    {
+        $landmark = $this->landmark;
+
+        if (! is_string($landmark) || $landmark === '' || app()->getLocale() === 'en') {
+            return $landmark;
+        }
+
+        if (! str_starts_with($landmark, 'Near ')) {
+            return $landmark;
+        }
+
+        $place = substr($landmark, strlen('Near '));
+        $translatedPlace = translate_location_name('hubs', $place);
+
+        if ($translatedPlace === $place) {
+            return $landmark;
+        }
+
+        return __('models.address.near_landmark', ['place' => $translatedPlace]);
+    }
+
     public function toSnapshot(): array
     {
         return [

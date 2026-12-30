@@ -111,14 +111,14 @@
                     <div class="adm-list-row">
                         <div class="adm-list-row-main">
                             <div class="adm-row-title">
-                                {{ $address->label }}
+                                {{ $address->displayLabel() }}
                                 @if($address->is_default)
                                     <span class="badge badge-teal">{{ __('admin/customers/show.default') }}</span>
                                 @endif
                             </div>
                             <div class="adm-list-row-sub">{{ $address->formatted_address }}</div>
                             @if($address->landmark)
-                                <div class="adm-list-row-sub">{{ __('admin/customers/show.landmark', ['value' => $address->landmark]) }}</div>
+                                <div class="adm-list-row-sub">{{ __('admin/customers/show.landmark', ['value' => $address->displayLandmark()]) }}</div>
                             @endif
                         </div>
                         <div class="adm-list-row-end adm-muted adm-small">{{ $address->phone }}</div>
