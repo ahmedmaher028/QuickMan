@@ -109,7 +109,7 @@
                         @foreach($order->items as $item)
                             <tr>
                                 <td>
-                                    <strong>{{ $item->product_name }}</strong>
+                                    <strong>{{ $item->displayProductName() }}</strong>
                                     @if($item->unit_label)
                                         <div class="list-row-sub">{{ $item->displayUnitLabel() }}</div>
                                     @endif

@@ -312,11 +312,11 @@
                     <article class="wishlist-item">
                         <a href="{{ route('products.show', $product) }}">
                             @if($imageUrl)
-                                <img src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy">
+                                <img src="{{ $imageUrl }}" alt="{{ $product->displayName() }}" loading="lazy">
                             @endif
                         </a>
                         <div class="wishlist-item-body">
-                            <a href="{{ route('products.show', $product) }}"><strong>{{ $product->name }}</strong></a>
+                            <a href="{{ route('products.show', $product) }}"><strong>{{ $product->displayName() }}</strong></a>
                             <span>{{ format_egp($product->price, false) }}</span>
                             <form method="POST" action="{{ route('account.wishlist.toggle', $product) }}" style="margin-top: 8px;">
                                 @csrf

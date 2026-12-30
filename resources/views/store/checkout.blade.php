@@ -152,7 +152,7 @@
             <ul class="mini-list">
                 @foreach($cart->items as $item)
                     <li class="mini-item">
-                        <span>{{ $item->quantity }}× {{ $item->product?->name }}</span>
+                        <span>{{ $item->quantity }}× {{ $item->product?->displayName() }}</span>
                         <strong>{{ format_egp($item->lineTotal(), false) }}</strong>
                     </li>
                 @endforeach

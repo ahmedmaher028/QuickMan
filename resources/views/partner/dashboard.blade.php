@@ -157,7 +157,7 @@
                         <tbody>
                             @forelse($topProducts as $item)
                                 <tr>
-                                    <td class="adm-row-title">{{ $item->product_name }}</td>
+                                    <td class="adm-row-title">{{ \App\Models\Product::translateName($item->product_name) ?? $item->product_name }}</td>
                                     <td>{{ number_format((int) $item->units_sold) }}</td>
                                     <td><strong>{{ format_egp($item->revenue, false) }}</strong></td>
                                 </tr>
@@ -204,8 +204,8 @@
                 @forelse($lowStockProducts as $product)
                     <div class="adm-list-row">
                         <div class="adm-list-row-main">
-                            <div class="adm-row-title">{{ $product->name }}</div>
-                            <div class="adm-row-sub">{{ $product->category?->name ?? __('partner/dashboard.uncategorized') }} · {{ $product->sku }}</div>
+                            <div class="adm-row-title">{{ $product->displayName() }}</div>
+                            <div class="adm-row-sub">{{ $product->category?->displayName() ?? __('partner/dashboard.uncategorized') }} · {{ $product->sku }}</div>
                         </div>
                         <div class="adm-list-row-end">
                             <span class="badge badge-{{ $product->stock_quantity > 0 ? 'amber' : 'rose' }}">

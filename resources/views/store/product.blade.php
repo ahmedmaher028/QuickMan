@@ -1,5 +1,5 @@
 @extends('layouts.store')
-@section('title', $product->name.' — QuickMan')
+@section('title', $product->displayName().' — QuickMan')
 
 @section('content')
     @php
@@ -13,16 +13,16 @@
         <a href="{{ route('shop.index') }}">{{ __('store/product.shop') }}</a>
         @if($product->category)
             <span class="sep">/</span>
-            <a href="{{ route('categories.show', $product->category) }}">{{ $product->category->name }}</a>
+            <a href="{{ route('categories.show', $product->category) }}">{{ $product->category->displayName() }}</a>
         @endif
         <span class="sep">/</span>
-        <strong>{{ $product->name }}</strong>
+        <strong>{{ $product->displayName() }}</strong>
     </nav>
 
     <div class="product-layout">
         <div class="product-gallery">
             @if($imageUrl)
-                <img src="{{ $imageUrl }}" alt="{{ $product->name }}">
+                <img src="{{ $imageUrl }}" alt="{{ $product->displayName() }}">
             @else
                 <span class="fallback"><x-icon name="bag" :size="58" /></span>
             @endif
@@ -44,7 +44,7 @@
                 @endif
             </div>
 
-            <h1>{{ $product->name }}</h1>
+            <h1>{{ $product->displayName() }}</h1>
 
             <div class="rating-inline">
                 <span class="stars">{{ str_repeat('★', (int) round((float) $product->rating_avg)) }}{{ str_repeat('☆', max(0, 5 - (int) round((float) $product->rating_avg))) }}</span>
@@ -102,7 +102,7 @@
 
             <div class="product-meta-list">
                 <div class="meta-item">{{ __('store/product.sku_label') }}<strong>{{ $product->sku }}</strong></div>
-                <div class="meta-item">{{ __('store/product.category_label') }}<strong>{{ $product->category?->name ?? __('store/product.uncategorized') }}</strong></div>
+                <div class="meta-item">{{ __('store/product.category_label') }}<strong>{{ $product->category?->displayName() ?? __('store/product.uncategorized') }}</strong></div>
                 @if($product->weight_grams)
                     <div class="meta-item">{{ __('store/product.weight_label') }}<strong>{{ __('store/product.weight_value', ['count' => $product->weight_grams]) }}</strong></div>
                 @endif
@@ -224,7 +224,7 @@
             <div class="section-head">
                 <div>
                     <span class="eyebrow">{{ __('store/product.more_to_explore') }}</span>
-                    <h2>{{ __('store/product.more_from', ['category' => $product->category?->name ?? __('store/product.market_fallback')]) }}</h2>
+                    <h2>{{ __('store/product.more_from', ['category' => $product->category?->displayName() ?? __('store/product.market_fallback')]) }}</h2>
                 </div>
             </div>
             <div class="product-grid">

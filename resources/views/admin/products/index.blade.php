@@ -20,7 +20,7 @@
         <select name="category" class="adm-select" aria-label="{{ __('admin/products/index.filter_category_aria') }}">
             <option value="">{{ __('admin/products/index.all_categories') }}</option>
             @foreach($categories as $category)
-                <option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>
+                <option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->displayName() }}</option>
             @endforeach
         </select>
         <select name="brand" class="adm-select" aria-label="{{ __('admin/products/index.filter_brand_aria') }}">
@@ -67,13 +67,13 @@
                                         <span class="adm-thumb-fallback"><x-icon name="bag" :size="18" /></span>
                                     @endif
                                     <div>
-                                        <div class="adm-row-title">{{ $product->name }}</div>
+                                        <div class="adm-row-title">{{ $product->displayName() }}</div>
                                         <div class="adm-row-sub">{{ $product->displayUnitLabel() }}@if($product->brand) · {{ $product->brand->name }}@endif</div>
                                     </div>
                                 </div>
                             </td>
                             <td><span class="adm-code">{{ $product->sku }}</span></td>
-                            <td>{{ $product->category?->name }}</td>
+                            <td>{{ $product->category?->displayName() }}</td>
                             <td>
                                 <strong>{{ format_egp($product->price, false) }}</strong>
                                 @if($product->isOnSale())
@@ -83,7 +83,7 @@
                             <td>
                                 <form method="POST" action="{{ route('admin.products.stock', $product) }}" class="adm-inline-form">
                                     @csrf
-                                    <input type="number" name="stock_quantity" value="{{ $product->stock_quantity }}" min="0" class="adm-input" aria-label="{{ __('admin/products/index.stock_aria', ['name' => $product->name]) }}">
+                                    <input type="number" name="stock_quantity" value="{{ $product->stock_quantity }}" min="0" class="adm-input" aria-label="{{ __('admin/products/index.stock_aria', ['name' => $product->displayName()]) }}">
                                     <button type="submit" class="adm-btn adm-btn-light adm-btn-sm">{{ __('admin/products/index.save') }}</button>
                                 </form>
                             </td>
@@ -98,7 +98,7 @@
                             <td>
                                 <div class="adm-table-actions">
                                     <a href="{{ route('admin.products.edit', $product) }}" class="adm-btn adm-btn-light adm-btn-sm">{{ __('admin/products/index.edit') }}</a>
-                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-confirm="{{ __('admin/products/index.delete_confirm', ['name' => $product->name]) }}">
+                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-confirm="{{ __('admin/products/index.delete_confirm', ['name' => $product->displayName()]) }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">{{ __('admin/products/index.delete') }}</button>

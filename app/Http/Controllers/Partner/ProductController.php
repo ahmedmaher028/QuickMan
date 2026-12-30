@@ -48,7 +48,7 @@ class ProductController extends Controller
         $product = Product::query()->create($validated);
 
         return redirect()->route('partner.products.index')
-            ->with('success', __('flash.partner.product_added', ['name' => $product->name]));
+            ->with('success', __('flash.partner.product_added', ['name' => $product->displayName()]));
     }
 
     public function edit(Product $product): View
@@ -71,7 +71,7 @@ class ProductController extends Controller
         $product->update($validated);
 
         return redirect()->route('partner.products.index')
-            ->with('success', __('flash.partner.product_updated', ['name' => $product->name]));
+            ->with('success', __('flash.partner.product_updated', ['name' => $product->displayName()]));
     }
 
     public function toggle(Product $product): RedirectResponse
@@ -81,8 +81,8 @@ class ProductController extends Controller
         $product->update(['is_active' => ! $product->is_active]);
 
         return back()->with('success', $product->is_active
-            ? __('flash.partner.product_available', ['name' => $product->name])
-            : __('flash.partner.product_hidden', ['name' => $product->name]));
+            ? __('flash.partner.product_available', ['name' => $product->displayName()])
+            : __('flash.partner.product_hidden', ['name' => $product->displayName()]));
     }
 
     public function storeCategory(Request $request): RedirectResponse
@@ -108,7 +108,7 @@ class ProductController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', __('flash.partner.category_created', ['name' => $category->name]));
+        return back()->with('success', __('flash.partner.category_created', ['name' => $category->displayName()]));
     }
 
     private function currentStore(): Store

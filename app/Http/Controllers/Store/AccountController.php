@@ -102,12 +102,12 @@ class AccountController extends Controller
         if ($existing) {
             $existing->delete();
 
-            return back()->with('success', __('flash.account.wishlist_removed', ['name' => $product->name]));
+            return back()->with('success', __('flash.account.wishlist_removed', ['name' => $product->displayName()]));
         }
 
         Wishlist::query()->create(['user_id' => $request->user()->id, 'product_id' => $product->id]);
 
-        return back()->with('success', __('flash.account.wishlist_saved', ['name' => $product->name]));
+        return back()->with('success', __('flash.account.wishlist_saved', ['name' => $product->displayName()]));
     }
 
     public function storeTicket(Request $request): RedirectResponse

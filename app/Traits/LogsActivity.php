@@ -37,6 +37,10 @@ trait LogsActivity
             ?? $this->getAttribute('code')
             ?? '#'.$this->getKey();
 
+        if (method_exists($this, 'displayName')) {
+            $label = $this->displayName();
+        }
+
         $subject = class_basename($this);
         $subjectKey = 'audit.subjects.'.$subject;
 

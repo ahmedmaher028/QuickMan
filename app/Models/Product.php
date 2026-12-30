@@ -191,6 +191,34 @@ class Product extends Model
         return translate_known_copy($this->storage_instructions, self::STORAGE_INSTRUCTIONS);
     }
 
+    public function displayName(): string
+    {
+        return (string) translate_seeded_value('products.names.'.$this->slug, $this->name);
+    }
+
+    public static function translateName(?string $value): ?string
+    {
+        if ($value === null || $value === '' || app()->getLocale() === 'en') {
+            return $value;
+        }
+
+        $english = Lang::get('products.names', [], 'en');
+
+        if (! is_array($english)) {
+            return $value;
+        }
+
+        $slug = array_search($value, $english, true);
+
+        if ($slug === false) {
+            return $value;
+        }
+
+        $localized = Lang::get('products.names.'.$slug);
+
+        return is_string($localized) && $localized !== '' ? $localized : $value;
+    }
+
     public static function translateUnitLabel(?string $value): ?string
     {
         if ($value === null || $value === '') {

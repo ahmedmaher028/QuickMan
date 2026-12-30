@@ -14,7 +14,7 @@ class InventoryService
     public function decrement(Product $product, int $quantity): Product
     {
         if ($product->stock_quantity < $quantity) {
-            throw new InsufficientStockException($product->name, $quantity, $product->stock_quantity);
+            throw new InsufficientStockException($product->displayName(), $quantity, $product->stock_quantity);
         }
 
         $product->decrement('stock_quantity', $quantity);

@@ -6,7 +6,7 @@
 @section('content')
     <div class="adm-page-head">
         <div>
-            <h2 style="font-size: 20px;">{{ $product->exists ? $product->name : __('admin/products/form.create_heading') }}</h2>
+            <h2 style="font-size: 20px;">{{ $product->exists ? $product->displayName() : __('admin/products/form.create_heading') }}</h2>
             <p>{{ $product->exists ? __('admin/products/form.edit_subtitle') : __('admin/products/form.create_subtitle') }}</p>
         </div>
         <a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn-light">{{ __('admin/products/form.back') }}</a>
@@ -32,7 +32,7 @@
                 <label class="adm-label" for="category_id">{{ __('admin/products/form.category') }}</label>
                 <select id="category_id" name="category_id" required class="adm-select">
                     @foreach($categories as $category)
-                        <option value="{{ $category->id }}" @selected((int) old('category_id', $product->category_id) === $category->id)>{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" @selected((int) old('category_id', $product->category_id) === $category->id)>{{ $category->displayName() }}</option>
                     @endforeach
                 </select>
                 @error('category_id')<span class="adm-error">{{ $message }}</span>@enderror

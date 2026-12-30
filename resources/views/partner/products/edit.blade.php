@@ -1,5 +1,5 @@
 @extends('layouts.partner')
-@section('title', __('partner/products/edit.title', ['product' => $product->name]))
+@section('title', __('partner/products/edit.title', ['product' => $product->displayName()]))
 @section('section', __('partner/products/edit.section'))
 @section('heading', __('partner/products/edit.heading'))
 
@@ -12,8 +12,8 @@
 
     <div class="adm-detail-head">
         <div>
-            <h2>{{ $product->name }}</h2>
-            <p>{{ $product->sku }} · {{ $product->category?->name ?? __('partner/products/edit.uncategorized') }} · {{ __('partner/products/edit.updated', ['time' => $product->updated_at?->diffForHumans()]) }}</p>
+            <h2>{{ $product->displayName() }}</h2>
+            <p>{{ $product->sku }} · {{ $product->category?->displayName() ?? __('partner/products/edit.uncategorized') }} · {{ __('partner/products/edit.updated', ['time' => $product->updated_at?->diffForHumans()]) }}</p>
         </div>
         <div class="adm-toolbar">
             <span class="badge badge-{{ $product->is_active ? 'teal' : 'slate' }}">{{ $product->is_active ? __('partner/products/edit.active') : __('partner/products/edit.hidden') }}</span>
@@ -57,7 +57,7 @@
                     <label class="adm-label" for="edit-category">{{ __('partner/products/edit.category') }}</label>
                     <select id="edit-category" name="category_id" required class="adm-select">
                         @foreach($categories as $category)
-                            <option value="{{ $category->id }}" @selected((int) old('category_id', $product->category_id) === $category->id)>{{ $category->name }}</option>
+                            <option value="{{ $category->id }}" @selected((int) old('category_id', $product->category_id) === $category->id)>{{ $category->displayName() }}</option>
                         @endforeach
                     </select>
                     @error('category_id')<span class="adm-error">{{ $message }}</span>@enderror
@@ -132,11 +132,11 @@
                 </div>
                 @php $imageUrl = product_image_url($product->image_path); @endphp
                 @if($imageUrl)
-                    <img src="{{ $imageUrl }}" alt="{{ $product->name }}" style="width: 100%; height: 170px; object-fit: cover; border-radius: 12px; margin-bottom: 12px;">
+                    <img src="{{ $imageUrl }}" alt="{{ $product->displayName() }}" style="width: 100%; height: 170px; object-fit: cover; border-radius: 12px; margin-bottom: 12px;">
                 @else
                     <div class="adm-thumb-fallback" style="width: 100%; height: 150px; margin-bottom: 12px;"><x-icon name="bag" :size="28" /></div>
                 @endif
-                <div class="adm-row-title" style="font-size: 15px;">{{ $product->name }}</div>
+                <div class="adm-row-title" style="font-size: 15px;">{{ $product->displayName() }}</div>
                 <div class="adm-row-sub">{{ $product->displayUnitLabel() }} @if($product->short_description) · {{ $product->displayShortDescription() }} @endif</div>
                 <div class="adm-detail-head" style="margin: 12px 0 0;">
                     <strong>{{ format_egp($product->price) }}</strong>

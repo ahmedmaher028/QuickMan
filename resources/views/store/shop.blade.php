@@ -4,7 +4,7 @@
     $activeCategory = $filters['category'] ? $categories->firstWhere('slug', $filters['category']) : null;
 @endphp
 
-@section('title', ($activeCategory?->name ?? __('store/shop.default_title')).' — QuickMan')
+@section('title', ($activeCategory?->displayName() ?? __('store/shop.default_title')).' — QuickMan')
 
 @section('content')
     <nav class="breadcrumbs" aria-label="{{ __('store/shop.breadcrumb_aria') }}">
@@ -13,7 +13,7 @@
         @if($activeCategory)
             <a href="{{ route('shop.index') }}">{{ __('store/shop.shop') }}</a>
             <span class="sep">/</span>
-            <strong>{{ $activeCategory->name }}</strong>
+            <strong>{{ $activeCategory->displayName() }}</strong>
         @else
             <strong>{{ __('store/shop.shop') }}</strong>
         @endif
@@ -21,7 +21,7 @@
 
     <div class="page-head">
         <div>
-            <h1>{{ $activeCategory?->name ?? __('store/shop.all_groceries') }}</h1>
+            <h1>{{ $activeCategory?->displayName() ?? __('store/shop.all_groceries') }}</h1>
             <p>
                 {{ $products->total() === 1 ? __('store/shop.product_count_one', ['count' => $products->total()]) : __('store/shop.product_count_many', ['count' => $products->total()]) }}
                 @if($filters['search'])
@@ -69,7 +69,7 @@
                         <option value="">{{ __('store/shop.all_categories') }}</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->slug }}" @selected($filters['category'] === $category->slug)>
-                                {{ $category->name }} ({{ $category->products_count }})
+                                {{ $category->displayName() }} ({{ $category->products_count }})
                             </option>
                         @endforeach
                     </select>

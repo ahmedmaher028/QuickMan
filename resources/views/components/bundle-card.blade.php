@@ -37,7 +37,7 @@
         <ul class="bundle-items">
             @foreach($items as $item)
                 <li>
-                    <span>{{ $item->pivot->quantity }}× {{ $item->name }}</span>
+                    <span>{{ $item->pivot->quantity }}× {{ $item->displayName() }}</span>
                     <span>{{ $item->displayUnitLabel() }}</span>
                 </li>
             @endforeach

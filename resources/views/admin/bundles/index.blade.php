@@ -31,7 +31,7 @@
                                     </div>
                                     <div class="adm-row-sub">
                                         @if($bundle->products->isNotEmpty())
-                                            {{ $bundle->products->map(fn ($product) => max(1, (int) $product->pivot->quantity).'× '.$product->name)->implode(', ') }}
+                                            {{ $bundle->products->map(fn ($product) => max(1, (int) $product->pivot->quantity).'× '.$product->displayName())->implode(', ') }}
                                         @else
                                             {{ $bundle->displayTagline() ?: __('admin/bundles/index.no_products_attached') }}
                                         @endif

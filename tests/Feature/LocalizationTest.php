@@ -25,8 +25,10 @@ use App\Models\Store;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\InventoryService;
 use App\Services\SettingService;
 use Carbon\Carbon;
+use Database\Seeders\CatalogSeeder;
 use Database\Seeders\DeliveryZoneSeeder;
 use Database\Seeders\LocationSeeder;
 use Database\Seeders\MarketingSeeder;
@@ -34,6 +36,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SubscriptionPlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Lang;
 use Tests\TestCase;
 
 class LocalizationTest extends TestCase
@@ -626,6 +629,12 @@ class LocalizationTest extends TestCase
         $this->assertSame('500 جم', Product::translateUnitLabel('500g'));
         $this->assertSame('1 pc', Product::translateUnitLabel('1 pc'));
         $this->assertNull(Product::translateUnitLabel(null));
+        $this->assertSame('المخبوزات', $category->displayName());
+        $this->assertSame('رغيف ساوردو ريفي', $product->displayName());
+        $this->assertSame('المخبوزات', Category::translateName('QuickBakery'));
+        $this->assertSame('رغيف ساوردو ريفي', Product::translateName('Country Sourdough Boule'));
+        $this->assertSame('Custom Category', Category::translateName('Custom Category'));
+        $this->assertSame('Custom Product', Product::translateName('Custom Product'));
 
         $user = User::factory()->create();
         $order = Order::factory()->create(['user_id' => $user->id]);
@@ -642,24 +651,37 @@ class LocalizationTest extends TestCase
 
         $this->assertSame('650g loaf', $item->unit_label);
         $this->assertSame('رغيف 650 جم', $item->displayUnitLabel());
+        $this->assertSame('رغيف ساوردو ريفي', $item->displayProductName());
 
         $this->withSession(['locale' => 'ar'])
             ->get(route('products.show', $product))
             ->assertOk()
+            ->assertSee('<title>رغيف ساوردو ريفي — QuickMan</title>', false)
+            ->assertSee('<strong>رغيف ساوردو ريفي</strong>', false)
+            ->assertSee('المخبوزات')
             ->assertSee('رغيف 650 جم')
             ->assertSee('خبز ساوردو مخمّر طبيعيًا لمدة 36 ساعة بقشرة مقرمشة.')
             ->assertSee('مصر')
+            ->assertDontSee('Country Sourdough Boule')
+            ->assertDontSee('QuickBakery')
             ->assertDontSee('Naturally leavened 36-hour sourdough with crackling crust.');
 
         $this->actingAs($user)
             ->withSession(['locale' => 'ar'])
             ->get(route('orders.show', $order))
             ->assertOk()
-            ->assertSee('رغيف 650 جم');
+            ->assertSee('رغيف ساوردو ريفي')
+            ->assertSee('رغيف 650 جم')
+            ->assertDontSee('Country Sourdough Boule');
 
         App::setLocale('en');
 
         $this->assertSame('650g loaf', $product->displayUnitLabel());
+        $this->assertSame('Country Sourdough Boule', $product->displayName());
+        $this->assertSame('QuickBakery', $category->displayName());
+        $this->assertSame('Country Sourdough Boule', Product::translateName('Country Sourdough Boule'));
+        $this->assertSame('QuickBakery', Category::translateName('QuickBakery'));
+        $this->assertSame('Country Sourdough Boule', $item->displayProductName());
         $this->assertSame('Egypt', $product->displayOrigin());
         $this->assertSame('Ethiopia / Egypt', $brand->displayOriginCountry());
         $this->assertSame($product->description, $product->displayDescription());
@@ -667,17 +689,24 @@ class LocalizationTest extends TestCase
         App::setLocale('ar');
 
         $product->update([
+            'name' => 'Hand-written product name',
             'short_description' => 'Hand-written product summary',
             'description' => 'Hand-written product story',
             'unit_label' => '1 pc',
             'origin' => 'Fayoum',
         ]);
         $brand->update(['description' => 'Hand-written brand story', 'origin_country' => 'Customland']);
-        $category->update(['description' => 'Hand-written category story']);
+        $category->update(['name' => 'Hand-written category name', 'description' => 'Hand-written category story']);
         $product->refresh();
         $brand->refresh();
         $category->refresh();
 
+        $this->assertSame('Hand-written product name', $product->displayName());
+        $this->assertSame('Hand-written category name', $category->displayName());
+        $this->assertSame('Hand-written product name', Product::translateName('Hand-written product name'));
+        $this->assertSame('Hand-written category name', Category::translateName('Hand-written category name'));
+        $this->assertSame('رغيف ساوردو ريفي', $item->fresh()->displayProductName());
+        $this->assertSame('Country Sourdough Boule', $item->fresh()->product_name);
         $this->assertSame('Hand-written product summary', $product->displayShortDescription());
         $this->assertSame('Hand-written product story', $product->displayDescription());
         $this->assertSame('1 pc', $product->displayUnitLabel());
@@ -685,6 +714,279 @@ class LocalizationTest extends TestCase
         $this->assertSame('Hand-written brand story', $brand->displayDescription());
         $this->assertSame('Customland', $brand->displayOriginCountry());
         $this->assertSame('Hand-written category story', $category->displayDescription());
+    }
+
+    public function test_seeded_catalog_name_maps_match_catalog_seeder(): void
+    {
+        App::setLocale('en');
+        $this->seed(CatalogSeeder::class);
+
+        $categories = Category::query()->get();
+        $products = Product::query()->get();
+
+        $this->assertCount(10, $categories);
+        $this->assertCount(44, $products);
+
+        foreach ($categories as $category) {
+            $key = 'categories.names.'.$category->slug;
+
+            $this->assertTrue(Lang::has($key, 'en'), $key);
+            $this->assertTrue(Lang::has($key, 'ar'), $key);
+            $this->assertSame($category->name, Lang::get($key, [], 'en'), $key);
+
+            $arabic = Lang::get($key, [], 'ar');
+            $this->assertIsString($arabic, $key);
+            $this->assertNotSame('', $arabic, $key);
+            $this->assertNotSame($category->name, $arabic, $key);
+            $this->assertMatchesRegularExpression('/\p{Arabic}/u', $arabic, $key);
+
+            App::setLocale('ar');
+            $this->assertSame($arabic, $category->displayName(), $key);
+            $this->assertSame($arabic, Category::translateName($category->name), $key);
+            App::setLocale('en');
+        }
+
+        foreach ($products as $product) {
+            $key = 'products.names.'.$product->slug;
+
+            $this->assertTrue(Lang::has($key, 'en'), $key);
+            $this->assertTrue(Lang::has($key, 'ar'), $key);
+            $this->assertSame($product->name, Lang::get($key, [], 'en'), $key);
+
+            $arabic = Lang::get($key, [], 'ar');
+            $this->assertIsString($arabic, $key);
+            $this->assertNotSame('', $arabic, $key);
+            $this->assertNotSame($product->name, $arabic, $key);
+            $this->assertMatchesRegularExpression('/\p{Arabic}/u', $arabic, $key);
+
+            App::setLocale('ar');
+            $this->assertSame($arabic, $product->displayName(), $key);
+            $this->assertSame($arabic, Product::translateName($product->name), $key);
+            App::setLocale('en');
+        }
+    }
+
+    public function test_seeded_catalog_names_render_localized_on_storefront_and_admin_pages(): void
+    {
+        App::setLocale('en');
+        $this->seed(CatalogSeeder::class);
+
+        $dairy = Category::query()->where('slug', 'dairy-eggs')->firstOrFail();
+        $milk = Product::query()->where('slug', 'whole-farm-fresh-milk')->firstOrFail();
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'is_active' => true,
+        ]);
+
+        $this->withSession(['locale' => 'ar']);
+
+        $this->get(route('categories.show', $dairy))
+            ->assertOk()
+            ->assertSee('<title>الألبان والبيض — QuickMan</title>', false)
+            ->assertSee('<strong>الألبان والبيض</strong>', false)
+            ->assertSee('<h1>الألبان والبيض</h1>', false)
+            ->assertSee('حليب مزرعة طازج كامل الدسم')
+            ->assertSee('المخبوزات')
+            ->assertDontSee('Dairy & Eggs')
+            ->assertDontSee('Whole Farm Fresh Milk')
+            ->assertDontSee('QuickBakery');
+
+        $this->get(route('products.show', $milk))
+            ->assertOk()
+            ->assertSee('<title>حليب مزرعة طازج كامل الدسم — QuickMan</title>', false)
+            ->assertSee('<strong>حليب مزرعة طازج كامل الدسم</strong>', false)
+            ->assertSee('<h1>حليب مزرعة طازج كامل الدسم</h1>', false)
+            ->assertSee('الألبان والبيض')
+            ->assertDontSee('Whole Farm Fresh Milk')
+            ->assertDontSee('Dairy & Eggs');
+
+        $this->actingAs($admin)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('المخبوزات')
+            ->assertSee('الألبان والبيض')
+            ->assertDontSee('QuickBakery')
+            ->assertDontSee('Dairy & Eggs');
+
+        $this->actingAs($admin)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('admin.products.index', ['category' => 'dairy-eggs']))
+            ->assertOk()
+            ->assertSee('حليب مزرعة طازج كامل الدسم')
+            ->assertSee('بيض بني حر')
+            ->assertSee('الألبان والبيض')
+            ->assertSee('المخبوزات')
+            ->assertDontSee('Whole Farm Fresh Milk')
+            ->assertDontSee('Free-Range Brown Eggs')
+            ->assertDontSee('Dairy & Eggs')
+            ->assertDontSee('QuickBakery');
+
+        $this->actingAs($admin)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('admin.products.edit', $milk))
+            ->assertOk()
+            ->assertSee('<h2 style="font-size: 20px;">حليب مزرعة طازج كامل الدسم</h2>', false)
+            ->assertSee('value="Whole Farm Fresh Milk"', false)
+            ->assertSee('الألبان والبيض')
+            ->assertSee('المخبوزات')
+            ->assertDontSee('Dairy & Eggs');
+    }
+
+    public function test_seeded_catalog_names_render_localized_in_partner_dashboard(): void
+    {
+        App::setLocale('en');
+        $this->seed(CatalogSeeder::class);
+
+        $store = Store::defaultStore();
+        $milk = Product::query()->where('slug', 'whole-farm-fresh-milk')->firstOrFail();
+        $owner = User::factory()->create([
+            'role' => UserRole::StoreOwner,
+            'is_active' => true,
+        ]);
+        $store->update(['owner_id' => $owner->id, 'status' => 'approved', 'is_active' => true]);
+        $owner->update(['store_id' => $store->id]);
+
+        $this->actingAs($owner)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('partner.products.index', ['search' => 'Whole']))
+            ->assertOk()
+            ->assertSee('حليب مزرعة طازج كامل الدسم')
+            ->assertSee('الألبان والبيض')
+            ->assertSee('المخبوزات')
+            ->assertDontSee('Whole Farm Fresh Milk')
+            ->assertDontSee('Dairy & Eggs')
+            ->assertDontSee('QuickBakery');
+
+        $this->actingAs($owner)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('partner.products.edit', $milk))
+            ->assertOk()
+            ->assertSee('<title>تعديل حليب مزرعة طازج كامل الدسم — شريك QuickMan</title>', false)
+            ->assertSee('<h2>حليب مزرعة طازج كامل الدسم</h2>', false)
+            ->assertSee('value="Whole Farm Fresh Milk"', false)
+            ->assertSee('الألبان والبيض')
+            ->assertSee('المخبوزات')
+            ->assertDontSee('Dairy & Eggs');
+    }
+
+    public function test_activity_log_translates_seeded_catalog_subjects_and_stock_descriptions(): void
+    {
+        App::setLocale('en');
+
+        $category = Category::query()->create([
+            'name' => 'Dairy & Eggs',
+            'slug' => 'dairy-eggs',
+            'is_active' => true,
+        ]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Whole Farm Fresh Milk',
+            'slug' => 'whole-farm-fresh-milk',
+            'stock_quantity' => 74,
+            'low_stock_threshold' => 10,
+            'is_active' => true,
+        ]);
+        $customCategory = Category::query()->create([
+            'name' => 'Custom Pantry',
+            'slug' => 'custom-pantry',
+            'is_active' => true,
+        ]);
+        $customProduct = Product::factory()->create([
+            'category_id' => $customCategory->id,
+            'name' => 'House Granola',
+            'slug' => 'house-granola',
+            'stock_quantity' => 5,
+            'is_active' => true,
+        ]);
+
+        $createdProductLog = ActivityLog::query()
+            ->where('description', 'Created Product Whole Farm Fresh Milk')
+            ->firstOrFail();
+        $createdCategoryLog = ActivityLog::query()
+            ->where('description', 'Created Category Dairy & Eggs')
+            ->firstOrFail();
+
+        $legacyArabicLog = ActivityLog::query()->create([
+            'event' => 'updated',
+            'description' => 'تم التحديث: منتج Whole Farm Fresh Milk',
+        ]);
+        $legacyArabicCategoryLog = ActivityLog::query()->create([
+            'event' => 'updated',
+            'description' => 'تم الحذف: فئة Dairy & Eggs',
+        ]);
+        $customLog = ActivityLog::query()->create([
+            'event' => 'created',
+            'description' => 'Created Product House Granola',
+        ]);
+        $englishRestockLog = ActivityLog::query()->create([
+            'event' => 'stock_adjusted',
+            'description' => 'Restocked Whole Farm Fresh Milk (+7)',
+        ]);
+        $englishStockLog = ActivityLog::query()->create([
+            'event' => 'stock_adjusted',
+            'description' => 'Updated stock for Whole Farm Fresh Milk (12 → 3)',
+        ]);
+
+        App::setLocale('ar');
+
+        $this->assertSame('تم الإنشاء: منتج حليب مزرعة طازج كامل الدسم', $createdProductLog->displayDescription());
+        $this->assertSame('تم الإنشاء: فئة الألبان والبيض', $createdCategoryLog->displayDescription());
+        $this->assertSame('تم التحديث: منتج حليب مزرعة طازج كامل الدسم', $legacyArabicLog->displayDescription());
+        $this->assertSame('تم الحذف: فئة الألبان والبيض', $legacyArabicCategoryLog->displayDescription());
+        $this->assertSame('تم الإنشاء: منتج House Granola', $customLog->displayDescription());
+        $this->assertSame(
+            'تمت إعادة تعبئة المخزون لـ حليب مزرعة طازج كامل الدسم (+7)',
+            $englishRestockLog->displayDescription()
+        );
+        $this->assertSame(
+            'تم تحديث مخزون حليب مزرعة طازج كامل الدسم (12 → 3)',
+            $englishStockLog->displayDescription()
+        );
+
+        $inventory = app(InventoryService::class);
+
+        $inventory->restock($product, 10, 'Morning delivery');
+        $restockLog = ActivityLog::query()
+            ->where('event', 'stock_adjusted')
+            ->where('description', 'تمت إعادة تعبئة المخزون لـ Whole Farm Fresh Milk (+10)')
+            ->firstOrFail();
+
+        $this->assertSame(
+            'تمت إعادة تعبئة المخزون لـ حليب مزرعة طازج كامل الدسم (+10)',
+            $restockLog->displayDescription()
+        );
+
+        $inventory->setExact($product->fresh(), 5, 'Stock count');
+        $stockUpdatedLog = ActivityLog::query()
+            ->where('event', 'stock_adjusted')
+            ->where('description', 'تم تحديث مخزون Whole Farm Fresh Milk (84 → 5)')
+            ->firstOrFail();
+
+        $this->assertSame(
+            'تم تحديث مخزون حليب مزرعة طازج كامل الدسم (84 → 5)',
+            $stockUpdatedLog->displayDescription()
+        );
+
+        $inventory->restock($customProduct, 3);
+        $customStockLog = ActivityLog::query()
+            ->where('event', 'stock_adjusted')
+            ->where('description', 'تمت إعادة تعبئة المخزون لـ House Granola (+3)')
+            ->firstOrFail();
+
+        $this->assertSame('تمت إعادة تعبئة المخزون لـ House Granola (+3)', $customStockLog->displayDescription());
+
+        App::setLocale('en');
+
+        $this->assertSame('Created Product Whole Farm Fresh Milk', $createdProductLog->displayDescription());
+        $this->assertSame('Created Category Dairy & Eggs', $createdCategoryLog->displayDescription());
+        $this->assertSame('Updated Product Whole Farm Fresh Milk', $legacyArabicLog->displayDescription());
+        $this->assertSame('Deleted Category Dairy & Eggs', $legacyArabicCategoryLog->displayDescription());
+        $this->assertSame('Restocked Whole Farm Fresh Milk (+7)', $englishRestockLog->displayDescription());
+        $this->assertSame('Updated stock for Whole Farm Fresh Milk (12 → 3)', $englishStockLog->displayDescription());
+        $this->assertSame('Restocked Whole Farm Fresh Milk (+10)', $restockLog->displayDescription());
+        $this->assertSame('Updated stock for Whole Farm Fresh Milk (84 → 5)', $stockUpdatedLog->displayDescription());
+        $this->assertSame('Restocked House Granola (+3)', $customStockLog->displayDescription());
     }
 
     public function test_address_labels_landmarks_and_mansoura_zone_translate(): void

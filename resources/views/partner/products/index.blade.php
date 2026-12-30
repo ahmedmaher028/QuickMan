@@ -60,12 +60,12 @@
                                                 <span class="adm-thumb-fallback"><x-icon name="bag" :size="16" /></span>
                                             @endif
                                             <div>
-                                                <div class="adm-row-title">{{ $product->name }}</div>
+                                                <div class="adm-row-title">{{ $product->displayName() }}</div>
                                                 <div class="adm-row-sub">{{ $product->sku }} · {{ $product->displayUnitLabel() }}</div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td>{{ $product->category?->name ?? '—' }}</td>
+                                    <td>{{ $product->category?->displayName() ?? '—' }}</td>
                                     <td><strong>{{ format_egp($product->price, false) }}</strong></td>
                                     <td>
                                         <span class="badge badge-{{ $product->stock_quantity > 0 ? ($product->isLowStock() ? 'amber' : 'teal') : 'rose' }}">
@@ -133,7 +133,7 @@
                             <select id="new-product-category" name="category_id" required class="adm-select">
                                 <option value="">{{ __('partner/products/index.choose_category') }}</option>
                                 @foreach($categories as $category)
-                                    <option value="{{ $category->id }}" @selected((int) old('category_id') === $category->id)>{{ $category->name }}</option>
+                                    <option value="{{ $category->id }}" @selected((int) old('category_id') === $category->id)>{{ $category->displayName() }}</option>
                                 @endforeach
                             </select>
                             @error('category_id')<span class="adm-error">{{ $message }}</span>@enderror

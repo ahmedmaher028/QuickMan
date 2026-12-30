@@ -59,6 +59,36 @@ class ActivityLog extends Model
             return __('audit.seeded_description');
         }
 
+        if (preg_match('/^Restocked (.+) \(\+(\d+)\)$/u', $description, $matches) === 1) {
+            return __('flash.activity.restocked', [
+                'product' => Product::translateName($matches[1]) ?? $matches[1],
+                'quantity' => $matches[2],
+            ]);
+        }
+
+        if (preg_match('/^Updated stock for (.+) \((\d+) → (\d+)\)$/u', $description, $matches) === 1) {
+            return __('flash.activity.stock_updated', [
+                'product' => Product::translateName($matches[1]) ?? $matches[1],
+                'previous' => $matches[2],
+                'quantity' => $matches[3],
+            ]);
+        }
+
+        if (preg_match('/^تمت إعادة تعبئة المخزون لـ (.+) \(\+(\d+)\)$/u', $description, $matches) === 1) {
+            return __('flash.activity.restocked', [
+                'product' => Product::translateName($matches[1]) ?? $matches[1],
+                'quantity' => $matches[2],
+            ]);
+        }
+
+        if (preg_match('/^تم تحديث مخزون (.+) \((\d+) → (\d+)\)$/u', $description, $matches) === 1) {
+            return __('flash.activity.stock_updated', [
+                'product' => Product::translateName($matches[1]) ?? $matches[1],
+                'previous' => $matches[2],
+                'quantity' => $matches[3],
+            ]);
+        }
+
         if (preg_match('/^(Created|Updated|Deleted) (.+)$/u', $description, $matches) === 1) {
             $verb = match ($matches[1]) {
                 'Created' => 'flash.activity.created',
@@ -79,18 +109,6 @@ class ActivityLog extends Model
             return __($verb, ['subject' => $this->translateSubject($matches[2])]);
         }
 
-        if (preg_match('/^Restocked (.+) \(\+(\d+)\)$/u', $description, $matches) === 1) {
-            return __('flash.activity.restocked', ['product' => $matches[1], 'quantity' => $matches[2]]);
-        }
-
-        if (preg_match('/^Updated stock for (.+) \((\d+) → (\d+)\)$/u', $description, $matches) === 1) {
-            return __('flash.activity.stock_updated', [
-                'product' => $matches[1],
-                'previous' => $matches[2],
-                'quantity' => $matches[3],
-            ]);
-        }
-
         if (preg_match('/^Assigned rider (.+) to (.+)$/u', $description, $matches) === 1) {
             return __('flash.order.rider_assigned_activity', ['rider' => $matches[1], 'order' => $matches[2]]);
         }
@@ -104,6 +122,24 @@ class ActivityLog extends Model
 
     private function translateSubject(string $subject): string
     {
+        foreach (['Product ', 'منتج '] as $prefix) {
+            if (str_starts_with($subject, $prefix)) {
+                $name = substr($subject, strlen($prefix));
+                $translated = Product::translateName($name);
+
+                return __('audit.subjects.Product').' '.($translated ?? $name);
+            }
+        }
+
+        foreach (['Category ', 'فئة '] as $prefix) {
+            if (str_starts_with($subject, $prefix)) {
+                $name = substr($subject, strlen($prefix));
+                $translated = Category::translateName($name);
+
+                return __('audit.subjects.Category').' '.($translated ?? $name);
+            }
+        }
+
         if (str_starts_with($subject, 'Banner ')) {
             $title = substr($subject, strlen('Banner '));
             $translated = $this->translateBannerTitle($title);
@@ -118,7 +154,7 @@ class ActivityLog extends Model
             return __('audit.subjects.Coupon').' '.($translated ?: $title);
         }
 
-        foreach (['DeliveryZone ', 'Delivery zone '] as $prefix) {
+        foreach (['DeliveryZone ', 'Delivery zone ', 'منطقة توصيل '] as $prefix) {
             if (str_starts_with($subject, $prefix)) {
                 $name = substr($subject, strlen($prefix));
                 $translated = translate_location_name('zones', $name);

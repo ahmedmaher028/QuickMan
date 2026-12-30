@@ -157,7 +157,7 @@
                     <a href="{{ route('join.rider') }}" class="nav-link {{ active_route('join.rider') }}">{{ __('layouts/store.ride_with_quickman') }}</a>
                     @foreach($navCategories ?? [] as $navCat)
                         <a href="{{ route('categories.show', $navCat) }}" class="nav-link {{ request()->route('category')?->id === $navCat->id ? 'is-active' : '' }}">
-                            {{ $navCat->name }}
+                            {{ $navCat->displayName() }}
                         </a>
                     @endforeach
                 </div>
@@ -185,7 +185,7 @@
                 <a href="{{ route('join.store') }}">{{ __('layouts/store.sell_on_quickman') }}</a>
                 <a href="{{ route('join.rider') }}">{{ __('layouts/store.ride_with_quickman') }}</a>
                 @foreach($navCategories ?? [] as $navCat)
-                    <a href="{{ route('categories.show', $navCat) }}">{{ $navCat->name }}</a>
+                    <a href="{{ route('categories.show', $navCat) }}">{{ $navCat->displayName() }}</a>
                 @endforeach
             </nav>
             @if($storeOptions->count() > 1 && ! $lockedStoreAdmin)

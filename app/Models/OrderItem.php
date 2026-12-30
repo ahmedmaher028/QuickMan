@@ -42,6 +42,11 @@ class OrderItem extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function displayProductName(): string
+    {
+        return (string) (Product::translateName($this->product_name) ?? $this->product_name);
+    }
+
     public function displayUnitLabel(): ?string
     {
         return Product::translateUnitLabel($this->unit_label);

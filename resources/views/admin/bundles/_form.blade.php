@@ -63,7 +63,7 @@
                     <label class="adm-check adm-offer-product-name">
                         <input type="checkbox" name="product_ids[]" value="{{ $product->id }}" @checked($selectedIds->contains($product->id))>
                         <span>
-                            {{ $product->name }}
+                            {{ $product->displayName() }}
                             <span class="adm-muted">· {{ format_egp($product->price, false) }} · {{ __('admin/bundles/_form.stock', ['count' => $product->stock_quantity]) }}</span>
                             @if(! $product->is_active)
                                 <span class="badge badge-slate">{{ __('admin/bundles/_form.hidden') }}</span>

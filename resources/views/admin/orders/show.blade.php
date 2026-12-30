@@ -46,7 +46,7 @@
                             @forelse($order->items as $item)
                                 <tr>
                                     <td>
-                                        <div class="adm-row-title">{{ $item->product_name }}</div>
+                                        <div class="adm-row-title">{{ $item->displayProductName() }}</div>
                                         <div class="adm-row-sub">{{ $item->product_sku }}@if($item->unit_label) · {{ $item->displayUnitLabel() }}@endif</div>
                                     </td>
                                     <td>{{ $item->quantity }}</td>

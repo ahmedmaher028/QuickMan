@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Lang;
 
 #[Fillable([
     'store_id',
@@ -63,6 +64,34 @@ class Category extends Model
     public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true)->orderBy('sort_order');
+    }
+
+    public function displayName(): string
+    {
+        return (string) translate_seeded_value('categories.names.'.$this->slug, $this->name);
+    }
+
+    public static function translateName(?string $value): ?string
+    {
+        if ($value === null || $value === '' || app()->getLocale() === 'en') {
+            return $value;
+        }
+
+        $english = Lang::get('categories.names', [], 'en');
+
+        if (! is_array($english)) {
+            return $value;
+        }
+
+        $slug = array_search($value, $english, true);
+
+        if ($slug === false) {
+            return $value;
+        }
+
+        $localized = Lang::get('categories.names.'.$slug);
+
+        return is_string($localized) && $localized !== '' ? $localized : $value;
     }
 
     public function displayDescription(): ?string

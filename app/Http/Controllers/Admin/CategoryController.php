@@ -58,13 +58,13 @@ class CategoryController extends Controller
 
         $category->update($data);
 
-        return back()->with('success', __('flash.admin.category_updated', ['name' => $category->name]));
+        return back()->with('success', __('flash.admin.category_updated', ['name' => $category->displayName()]));
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         $category->delete();
 
-        return back()->with('success', __('flash.admin.category_deleted', ['name' => $category->name]));
+        return back()->with('success', __('flash.admin.category_deleted', ['name' => $category->displayName()]));
     }
 }

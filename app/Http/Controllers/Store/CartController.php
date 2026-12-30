@@ -58,7 +58,7 @@ class CartController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', __('flash.cart.product_added', ['name' => $product->name]));
+        return back()->with('success', __('flash.cart.product_added', ['name' => $product->displayName()]));
     }
 
     public function addBundle(Bundle $bundle, CartService $cartService): RedirectResponse

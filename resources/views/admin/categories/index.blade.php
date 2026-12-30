@@ -25,17 +25,17 @@
                                     <div class="adm-cell-main" style="min-width: 150px;">
                                         <span style="width: 12px; height: 12px; border-radius: 4px; background: {{ $category->color_hex ?: '#1f6f50' }}; flex-shrink: 0;"></span>
                                         <div>
-                                            <div class="adm-row-title">{{ $category->name }}</div>
+                                            <div class="adm-row-title">{{ $category->displayName() }}</div>
                                             <div class="adm-row-sub">{{ __('admin/categories/index.order', ['order' => $category->sort_order]) }}</div>
                                         </div>
                                     </div>
                                 </td>
                                 <td><span class="adm-code">{{ $category->slug }}</span></td>
-                                <td>{{ $category->parent?->name ?? '—' }}</td>
+                                <td>{{ $category->parent?->displayName() ?? '—' }}</td>
                                 <td>{{ $category->products_count }}</td>
                                 <td><span class="badge badge-{{ $category->is_featured ? 'teal' : 'slate' }}">{{ $category->is_featured ? __('admin/categories/index.featured') : __('admin/categories/index.standard') }}</span></td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-confirm="{{ __('admin/categories/index.delete_confirm', ['name' => $category->name]) }}">
+                                    <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-confirm="{{ __('admin/categories/index.delete_confirm', ['name' => $category->displayName()]) }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">{{ __('admin/categories/index.delete') }}</button>
@@ -70,7 +70,7 @@
                     <select id="cat-parent" name="parent_id" class="adm-select">
                         <option value="">{{ __('admin/categories/index.none_top') }}</option>
                         @foreach($parents as $parent)
-                            <option value="{{ $parent->id }}" @selected((int) old('parent_id') === $parent->id)>{{ $parent->name }}</option>
+                            <option value="{{ $parent->id }}" @selected((int) old('parent_id') === $parent->id)>{{ $parent->displayName() }}</option>
                         @endforeach
                     </select>
                     @error('parent_id')<span class="adm-error">{{ $message }}</span>@enderror

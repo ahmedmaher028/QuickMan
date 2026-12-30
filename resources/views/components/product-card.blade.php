@@ -4,12 +4,13 @@
     $imageUrl = product_image_url($product->image_path);
     $discount = $product->discount_percentage;
     $categorySlug = $product->category?->slug;
+    $displayName = $product->displayName();
 @endphp
 
 <article class="product-card">
-    <a href="{{ route('products.show', $product) }}" class="product-media" aria-label="{{ $product->name }}">
+    <a href="{{ route('products.show', $product) }}" class="product-media" aria-label="{{ $displayName }}">
         @if($imageUrl)
-            <img src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy">
+            <img src="{{ $imageUrl }}" alt="{{ $displayName }}" loading="lazy">
         @else
             <span class="fallback"><x-icon name="bag" :size="34" /></span>
         @endif
@@ -29,7 +30,7 @@
 
     <div class="product-body">
         <div class="product-meta">
-            <span>{{ $product->category?->name ?? __('components/product-card.market') }}</span>
+            <span>{{ $product->category?->displayName() ?? __('components/product-card.market') }}</span>
             @if($product->reviews_count > 0)
                 <span class="product-rating">
                     <x-icon name="star" :size="12" />
@@ -38,7 +39,7 @@
             @endif
         </div>
 
-        <a href="{{ route('products.show', $product) }}" class="product-title">{{ $product->name }}</a>
+        <a href="{{ route('products.show', $product) }}" class="product-title">{{ $displayName }}</a>
         <span class="product-unit">{{ $product->displayUnitLabel() }}</span>
 
         <div class="product-footer">
@@ -52,7 +53,7 @@
             @if($product->isInStock())
                 <form method="POST" action="{{ route('cart.add', $product) }}">
                     @csrf
-                    <button type="submit" class="add-button" aria-label="{{ __('components/product-card.add_to_cart_aria', ['name' => $product->name]) }}">
+                    <button type="submit" class="add-button" aria-label="{{ __('components/product-card.add_to_cart_aria', ['name' => $displayName]) }}">
                         <x-icon name="plus" :size="17" />
                     </button>
                 </form>

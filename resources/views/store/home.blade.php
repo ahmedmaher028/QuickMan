@@ -177,7 +177,7 @@
                         <span class="cat-icon" style="--cat-color: {{ $category->color_hex ?: '#1f6f50' }};">
                             <x-icon :name="$categoryIcons[$category->slug] ?? 'bag'" :size="23" />
                         </span>
-                        <h3>{{ $category->name }}</h3>
+                        <h3>{{ $category->displayName() }}</h3>
                         <span>{{ $category->products_count === 1 ? __('store/home.item_one', ['count' => $category->products_count]) : __('store/home.item_many', ['count' => $category->products_count]) }}</span>
                     </a>
                 @endforeach

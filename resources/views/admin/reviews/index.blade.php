@@ -30,7 +30,7 @@
                         <tr>
                             <td>
                                 @if($review->product)
-                                    <a href="{{ route('admin.products.edit', $review->product) }}" class="adm-row-title">{{ $review->product->name }}</a>
+                                    <a href="{{ route('admin.products.edit', $review->product) }}" class="adm-row-title">{{ $review->product->displayName() }}</a>
                                 @else
                                     <span class="adm-muted">{{ __('admin/reviews/index.deleted_product') }}</span>
                                 @endif

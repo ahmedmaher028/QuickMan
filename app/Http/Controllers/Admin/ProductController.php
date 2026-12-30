@@ -55,7 +55,7 @@ class ProductController extends Controller
         $product = Product::query()->create($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', __('flash.admin.product_created', ['name' => $product->name]));
+            ->with('success', __('flash.admin.product_created', ['name' => $product->displayName()]));
     }
 
     public function edit(Product $product): View
@@ -82,14 +82,14 @@ class ProductController extends Controller
         $product->update($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', __('flash.admin.product_updated', ['name' => $product->name]));
+            ->with('success', __('flash.admin.product_updated', ['name' => $product->displayName()]));
     }
 
     public function destroy(Product $product): RedirectResponse
     {
         $product->delete();
 
-        return back()->with('success', __('flash.admin.product_trashed', ['name' => $product->name]));
+        return back()->with('success', __('flash.admin.product_trashed', ['name' => $product->displayName()]));
     }
 
     public function adjustStock(Request $request, Product $product, InventoryService $inventory): RedirectResponse
@@ -101,7 +101,7 @@ class ProductController extends Controller
 
         $inventory->setExact($product, (int) $validated['stock_quantity'], $validated['note'] ?? null);
 
-        return back()->with('success', __('flash.admin.stock_updated', ['name' => $product->name, 'quantity' => $validated['stock_quantity']]));
+        return back()->with('success', __('flash.admin.stock_updated', ['name' => $product->displayName(), 'quantity' => $validated['stock_quantity']]));
     }
 
     public function toggleActive(Product $product): RedirectResponse
@@ -109,8 +109,8 @@ class ProductController extends Controller
         $product->update(['is_active' => ! $product->is_active]);
 
         return back()->with('success', $product->is_active
-            ? __('flash.admin.product_active', ['name' => $product->name])
-            : __('flash.admin.product_hidden', ['name' => $product->name]));
+            ? __('flash.admin.product_active', ['name' => $product->displayName()])
+            : __('flash.admin.product_hidden', ['name' => $product->displayName()]));
     }
 
     public function export(ProductsCsvExport $export): StreamedResponse

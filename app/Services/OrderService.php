@@ -68,7 +68,7 @@ class OrderService
         foreach ($cart->items as $item) {
             if (! $item->product || ! $item->product->is_active || $item->quantity > $item->product->stock_quantity) {
                 throw new InsufficientStockException(
-                    $item->product?->name ?? 'Item',
+                    $item->product?->displayName() ?? 'Item',
                     $item->quantity,
                     $item->product?->stock_quantity ?? 0,
                 );

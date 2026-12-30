@@ -32,8 +32,8 @@ class CheckLowStockCommand extends Command
                 $rows[] = [
                     $store->name,
                     $product->sku,
-                    $product->name,
-                    $product->category?->name,
+                    $product->displayName(),
+                    $product->category?->displayName(),
                     $product->stock_quantity,
                     $product->low_stock_threshold,
                 ];

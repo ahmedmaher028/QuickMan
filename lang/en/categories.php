@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'names' => [
+        'quick-bakery' => 'QuickBakery',
+        'farm-produce' => 'Farm Produce',
+        'dairy-eggs' => 'Dairy & Eggs',
+        'roastery-coffee' => 'Roastery & Coffee',
+        'quick-kitchen' => 'QuickKitchen Meals',
+        'meat-poultry' => 'Meat & Poultry',
+        'pantry-staples' => 'Pantry Staples',
+        'snacks-drinks' => 'Snacks & Drinks',
+        'home-cleaning' => 'Home & Cleaning',
+        'quickrx-care' => 'QuickRx & Care',
+    ],
+
     'descriptions' => [
         'quick-bakery' => 'Warm sourdough, flaky croissants, and traditional baladi baked before sunrise.',
         'farm-produce' => 'Crisp fruits, herbs, and leafy greens picked daily from Egyptian farms.',

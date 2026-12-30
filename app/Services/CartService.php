@@ -49,7 +49,7 @@ class CartService
         $newQty = ($existing?->quantity ?? 0) + $quantity;
 
         if ($newQty > $product->stock_quantity) {
-            throw new InsufficientStockException($product->name, $newQty, $product->stock_quantity);
+            throw new InsufficientStockException($product->displayName(), $newQty, $product->stock_quantity);
         }
 
         $item = $cart->items()->updateOrCreate(
@@ -82,7 +82,7 @@ class CartService
             $requiredQty = max(1, (int) $product->pivot->quantity);
 
             if (! $product->is_active) {
-                $skipped[] = $product->name;
+                $skipped[] = $product->displayName();
 
                 continue;
             }
@@ -91,7 +91,7 @@ class CartService
             $targetQty = $existingQty + $requiredQty;
 
             if ($targetQty > $product->stock_quantity || $targetQty > $maxPerItem) {
-                $skipped[] = $product->name;
+                $skipped[] = $product->displayName();
 
                 continue;
             }
@@ -119,7 +119,7 @@ class CartService
 
         $product = $item->product;
         if ($product && $quantity > $product->stock_quantity) {
-            throw new InsufficientStockException($product->name, $quantity, $product->stock_quantity);
+            throw new InsufficientStockException($product->displayName(), $quantity, $product->stock_quantity);
         }
 
         $item->update(['quantity' => min($quantity, (int) config('quickman.cart.max_quantity_per_item', 25))]);

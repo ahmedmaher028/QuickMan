@@ -37,21 +37,21 @@
                         <article class="cart-item">
                             <a href="{{ $product ? route('products.show', $product) : '#' }}" class="cart-thumb">
                                 @if($imageUrl)
-                                    <img src="{{ $imageUrl }}" alt="{{ $product?->name }}">
+                                    <img src="{{ $imageUrl }}" alt="{{ $product?->displayName() }}">
                                 @else
                                     <x-icon name="bag" :size="26" />
                                 @endif
                             </a>
 
                             <div class="cart-info">
-                                <h3><a href="{{ $product ? route('products.show', $product) : '#' }}">{{ $product?->name ?? __('store/cart.unavailable_product') }}</a></h3>
+                                <h3><a href="{{ $product ? route('products.show', $product) : '#' }}">{{ $product?->displayName() ?? __('store/cart.unavailable_product') }}</a></h3>
                                 <p>{{ $product?->displayUnitLabel() }} · {{ __('store/cart.price_each', ['price' => format_egp($item->effectivePrice())]) }}</p>
 
                                 <div class="cart-item-controls">
                                     <form method="POST" action="{{ route('cart.update', $item) }}" class="cart-qty-form">
                                         @csrf
                                         @method('PATCH')
-                                        <label class="visually-hidden" for="qty-{{ $item->id }}">{{ __('store/cart.quantity_for', ['name' => $product?->name]) }}</label>
+                                        <label class="visually-hidden" for="qty-{{ $item->id }}">{{ __('store/cart.quantity_for', ['name' => $product?->displayName()]) }}</label>
                                         <input id="qty-{{ $item->id }}" type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ min($product?->stock_quantity ?? 25, 25) }}" class="form-control">
                                         <button type="submit" class="btn btn-outline btn-sm">{{ __('store/cart.update') }}</button>
                                     </form>
